@@ -39,8 +39,10 @@ on the R+D Dashboard API plus an alert channel and a PiShock.
 | Lock time display | Hidden (`isTimeDisplayed: false`); confirmed hidden on the trainee's dashboard too |
 | Who sets limits | Keyholder settings only; the trainee cannot change them |
 | Alerts | ntfy (free), Android |
-| Physical feedback | PiShock: vibrate/beep to wake, shock for punishment |
+| Physical feedback | Vibration to wake, electric for punishment; **device not chosen yet** (PiShock under review, other options being looked at) |
 | Travel | Phone hotspot powers all devices; going offline is penalised |
+| Response window | Acknowledge within 10 minutes; complete by due + 20 minutes + session length |
+| Late lock-in | +60 minutes after a 10-minute grace period |
 | Hosting | Serverless scheduled function (e.g. Cloudflare Workers), every 1–2 minutes, always on |
 
 ## 2. Platform facts this design relies on
@@ -129,7 +131,7 @@ max_wakeups_per_night: 3        # keyholder setting
 1. **20:00, lock-in.** The service starts a self-lock from the nightly lock
    template (10-hour duration, emergency unlock off, time hidden, built-in XP
    deduction off). It stays `pending` until the box confirms.
-   - Confirmed within the grace period (default 10 minutes): fine. The timer
+   - Confirmed within the 10-minute grace period: fine. The timer
      runs from confirmation, so a late lock-in also ends later.
    - Not confirmed: late lock-in, +60 minutes debt, and the alerter nags
      until it is.
@@ -179,8 +181,8 @@ due:
    Not Disturb on Android) with an **"I'm awake"** button that calls the
    service. Re-sent every minute until acknowledged.
 2. After 3 minutes without acknowledgement: PiShock beep + vibrate, repeated.
-3. Response window (defaults, to confirm): acknowledge within 10 minutes,
-   complete by due time + 20 minutes + the session's planned length.
+3. Response window: acknowledge within 10 minutes, complete by due time +
+   20 minutes + the session's planned length.
    - Not acknowledged in time: +60 minutes debt (slow acknowledgement).
    - No results by the deadline: missed session, +60 minutes.
 - ntfy setup: a long random topic name (public ntfy.sh topics are readable
@@ -188,17 +190,24 @@ due:
 
 ## 6. Hidden goal
 
-Drawn each night from keyholder ranges, never shown:
+Both the **type** of goal and its **target** are drawn at random each night
+from keyholder settings, and never shown:
 
 ```yaml
 goal:
-  type: xp               # or: sessions_passed, minutes_in_zone, mix
-  xp_range: [300, 600]   # example; tuned from history
-  raise_after_punishment_night: 1   # step(s) added to the range after a punishment night
+  types:                       # one is drawn each night, by weight
+    xp:              { weight: 1, range: [300, 600] }      # dashboard points earned
+    sessions_passed: { weight: 1, range: [2, 4] }          # sessions with every graded segment passed
+    minutes_in_zone: { weight: 1, range: [20, 45] }        # sum of grade × measured duration
+    mix:             { weight: 1, picks: 2 }               # two of the above, both required
+  raise_after_punishment_night: 1   # step(s) added to every range after a punishment night
 ```
 
+- Ranges are examples; the starting values are tuned from the trainee's
+  history so a typical night is achievable but not certain.
 - The number of sessions follows from the goal; the maximum per night is
-  random within the keyholder range, so the count cannot be learned.
+  random within the keyholder range, so neither the goal nor the count can
+  be learned.
 - Carried-over debt (§7) and "tougher next night" raise the next night's goal.
 
 ## 7. Debt ledger
@@ -315,7 +324,13 @@ pishock:
 - Every plan, level change, debt change, extension and shock is written to
   the audit log with its reason and seed.
 
-## 11. PiShock
+## 11. Physical feedback device (not chosen yet)
+
+PiShock is the reference design below; other devices are being evaluated.
+Whatever is chosen must offer vibration (waking), electric output
+(punishment), control the service can reach from the cloud, and limits
+enforced on the device itself.
+
 
 - Hub (Wi-Fi, USB power) plus a battery shocker controlled by radio. The
   service calls PiShock's web API; nothing runs locally.
@@ -371,11 +386,8 @@ hotspot or the phone therefore costs debt.
 
 ## 14. Open questions
 
-1. Response window: acknowledge within 10 minutes and complete by due + 20
-   minutes + session length?
-2. Late lock-in penalty (+60 minutes) and grace period (10 minutes)?
-3. PiShock triggers and default limits (§10, §11)?
-4. Goal type and starting range (§6)?
-5. Built-in XP deduction off on the nightly lock, with XP offsetting debt
-   instead (§7) — confirm.
-6. Lockout if Give Up Control blocks the API token (§13.1).
+1. Physical feedback device: PiShock or an alternative (§11), then its
+   triggers and limits (§10).
+2. Starting goal ranges, tuned from the trainee's history (§6).
+3. Lockout if Give Up Control blocks the API token (§13.1). Test planned
+   this week.
