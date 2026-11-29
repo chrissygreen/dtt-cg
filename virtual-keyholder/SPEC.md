@@ -284,7 +284,36 @@ ceilings:
 3. **Live layer (optional):** phone app over Bluetooth for live adjustment and
    performance-linked punishment, with hard device-enforced limits.
 
-## 11. Open questions
+## 11. API test results (2026-11-29, single trainee account, Give Up Control off)
+
+| Check | Result |
+|---|---|
+| Read account, templates, active template, active lock | Works |
+| Write a DTT template (`PATCH /dtt/templates/{id}`, name and full segment list) | Works |
+| Self-lock: add time (`durationChange: +60`) | Works; end date moves |
+| Self-lock: remove time (`durationChange: -60`) | Refused, 403 "Self-locks can only be extended, not shortened." |
+| Start a lock via API (`POST /lkbx/session/current`, `action: lock`, `lockSettingsId`) | Works (201); tested with `isTestLock: true` |
+| Unlock a test lock via API (`action: unlock`) | Works |
+| Lock state before the box confirms | `pending`, no `startDate`/`endDate`; becomes `locked` and starts the countdown only when the box reports locking. Usable for lock-in compliance |
+
+Lock fields seen that the design can use: `isDeepthroatEnabled` and
+`deepthroatTimeReduction` (built-in XP deduction), `dtt_condition_is_enabled`,
+`dtt_condition_goal_seconds` and `dtt_cumulative_seconds` (built-in training-time
+condition), `isShameEnabled`/`shameTimeAdd`, `isFrozen`/`freezeReason`,
+`requiresUnlockPermission`, `breakPenalty`, `isRandomDuration`,
+`isTimeDisplayed`, `revealTimeBeforeUnlock`.
+
+The account's template list contains ~100 AI Schedule-generated templates
+("Balanced …"), consistent with the AI Schedule creating sessions in batches.
+
+**Still to test:**
+- Give Up Control: do personal API tokens keep working, and can the owner
+  still create or revoke tokens? (Postponed: it locks the owner out of the
+  dashboard for 72 hours. Ask R+D, or test when convenient.)
+- Built-in XP deduction on a self-lock.
+- Whether pass/fail retries are uploaded separately or overwrite each other.
+
+## 12. Open questions
 
 1. **Keyholder account:** a dedicated account for the virtual keyholder, or
    the real partner's account? Either way it needs Ultra.
