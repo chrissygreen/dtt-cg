@@ -1,30 +1,47 @@
-# Virtual Keyholder — Design Spec (draft 2)
+# Virtual Keyholder — Design Spec (draft 3)
 
-A service that acts as the trainee's keyholder: it plans Deepthroat Trainer
-(DTT) sessions, reads the results, adapts difficulty, and adjusts the Lockbox
-(LKBX) lock time. Phase 1 needs no firmware change; it runs entirely on the
-R+D Dashboard API.
+A service that acts as the trainee's keyholder every night: it locks the
+Lockbox (LKBX), plans Deepthroat Trainer (DTT) sessions one at a time from the
+previous results, wakes the trainee when a session is due, keeps a hidden
+goal and a hidden debt, and decides each morning whether the trainee is
+released or faces a punishment session.
 
-## 1. Goals and decisions
+Stock firmware on every device. All value is in the orchestration, which runs
+on the R+D Dashboard API plus an alert channel and a PiShock.
+
+## 1. Decisions
 
 | Topic | Decision |
 |---|---|
-| Training goal | Overall improvement across all four modes, weighted towards weaknesses |
-| Feel | A virtual keyholder: sessions vary unpredictably; some segments deliberately push boundaries |
-| Session length | 15–30 minutes in total, **always** including a warm-up and a cool-down |
-| Frequency | Default 2 sessions per window; adjustable up or down; several per day allowed |
-| Window | 20:00–06:00 Europe/London (follows GMT/BST); daytime is a break |
-| Who sets limits | The keyholder only. The trainee cannot change limits, templates or schedule |
-| Bad sessions | Pass/fail is part of the response |
-| Failed segment | +1 hour, including failed push segments |
-| Three strikes | Counts as 3 failures (+3 hours); that session is not repeated |
-| Deliberate stop | Punished (see §8) |
-| Missed session | +1 hour per session missed when a window closes |
-| Reward | 1 XP (dashboard `points`) = 1 minute off the lock |
-| Lock reaches zero | Unlocks automatically |
-| Daily cap | None |
-| Failure visibility | Count every failure (see §6) |
-| Hosting | Always on; choice still open (see §11) |
+| Firmware | Stock firmware on trainer and Lockbox |
+| Accounts | One account (the trainee's). No keyholder account |
+| Lock type | Self-lock, started by the service |
+| Lockout | Must not rely on honour. Give Up Control is the intended mechanism; its effect on API tokens is still to be tested (§13) |
+| Nightly cycle | Lock 20:00–06:00 Europe/London, training required inside it |
+| Goal | Hidden, randomised each night |
+| Number of sessions | Hidden; sessions keep coming until the goal is met or time runs out |
+| Planning | On the fly: each session is planned from the previous results |
+| Gaps between sessions | Random: some back to back, some hours apart |
+| Session length | 15–30 minutes, always with a warm-up and a cool-down |
+| End-of-night signal | The trainer shows a session named "Done for tonight" |
+| Protected sleep | A random 4-hour block between 00:00 and 06:00, no alerts; 20:00–00:00 always available |
+| Wake-ups | Limited per night (keyholder setting) |
+| Failed segment | +60 minutes of debt, including push segments |
+| Three strikes | +180 minutes (3 failures); that segment is not repeated |
+| Deliberate stop / abandoned session | Punished: +60 minutes per segment not completed |
+| Missed session | +60 minutes per session |
+| XP | Dashboard `points`; 1 XP = 1 minute off the debt |
+| Morning | Goal missed or debt left → lock extended to 07:00 and a punishment session 06:00–07:00 |
+| Beyond 07:00 | Never. Remaining debt carries over to the next night |
+| Failed punishment session | Carries over |
+| Punishment session | Remedial drill scaled to debt, no XP credit, tougher next night |
+| Emergency unlock | Off in the lock template. The hardware backplate is the only (costly) emergency |
+| Lock time display | Hidden (`isTimeDisplayed: false`); confirmed hidden on the trainee's dashboard too |
+| Who sets limits | Keyholder settings only; the trainee cannot change them |
+| Alerts | ntfy (free), Android |
+| Physical feedback | PiShock: vibrate/beep to wake, shock for punishment |
+| Travel | Phone hotspot powers all devices; going offline is penalised |
+| Hosting | Serverless scheduled function (e.g. Cloudflare Workers), every 1–2 minutes, always on |
 
 ## 2. Platform facts this design relies on
 
@@ -34,141 +51,197 @@ R+D Dashboard API.
   filter). Per segment: `type`, `passed`, `percentGrade`, `points`,
   `durationMeasured/Target`, `repsMeasured/Target`, `speedMeasured/Target`,
   `targetDepth`, `targetWindow`, `longestDeepthroat`, `strokeLength`,
-  `distanceTravelled`, `order`.
+  `distanceTravelled`, `order`. Only **completed** results appear; there is
+  no "session started" record.
 - Plans: `PATCH /api/v1/dtt/templates/{id}` replaces the whole segment list
-  (1–100 segments); `POST /api/v1/dtt/templates/{id}` activates it. There is
-  no create endpoint, so the service rewrites pre-made "slot" templates.
+  (1–100 segments); `POST /api/v1/dtt/templates/{id}` activates it.
+  Activating switches the dashboard's schedule type (`auto` = AI Schedule,
+  `weekly`) to `single`. There is no create endpoint, so the service rewrites
+  one pre-made slot template, **`VK slot`**.
 - **Per segment:** `type`, `duration` (reps for Repetition/Bounce, seconds for
   Endurance/Freeform), `speed` (1–1000), `repeat`, `passFailEnabled`,
   `passGradeThreshold`, `failureText`.
 - **Per template only:** `targetDepth` (% of calibrated range), `targetWindow`,
-  `handsFreeMode`, `name`, `message`. Depth and zone size vary per *session*,
-  not per segment.
+  `handsFreeMode`, `name`, `message`. Depth and zone size vary per *session*.
 - The device downloads the active template at session start (Preflight).
   Offline, it replays its cached last session and queues results.
-- **Three strikes (stock firmware):** after the third failure of a segment the
-  device shows "YOU FAIL" for 5 s, then goes back to Preflight, downloads the
-  active template again and **restarts the session**
-  (`software/firmware/src/state/machine.h`). The firmware already counts
-  failures per segment (`session.segmentFailureCounts`) but does not upload
-  that count.
-- Advanced template features (more than 3 segments, repeat, pass/fail,
-  hands-free) depend on the **editing account's** Ultra subscription, not the
-  trainee's.
+- Three strikes on stock firmware restarts the same session after 5 s
+  (`software/firmware/src/state/machine.h`), so on-device pass/fail is not
+  used (§8).
+- `GET /api/v1/dtt` gives each trainer's `lastVisited` (last connection).
 
 ### Lockbox (LKBX)
-- **Lock types:**
+- Self-lock via API: `POST /api/v1/lkbx/session/current` with
+  `action: lock` and `lockSettingsId`. The duration comes from the lock
+  template; it cannot be set at start.
+- Self-lock time can only be **extended**: `PATCH .../session/current` with
+  `durationChange` > 0. Shortening is refused (403).
+- A self-lock ends on its own when its timer runs out. It cannot be
+  abandoned or unlocked remotely.
+- The lock is `pending` (no start or end date) until the box confirms it is
+  locked; only then does the countdown start. This shows whether the
+  trainee locked in.
+- Lock template options available: `isTimeDisplayed`,
+  `isEmergencyUnlockEnabled`, `isDeepthroatEnabled` +
+  `deepthroatTimeReduction` (built-in XP deduction), `dtt_condition_*`
+  (built-in training-time condition), shame add-time, freeze,
+  `requiresUnlockPermission`, breaks, random duration.
+- Changes reach the box live while it is online; while offline the box keeps
+  counting down and syncs on reconnect.
 
-  | Type | Who can edit, shorten or unlock remotely |
-  |---|---|
-  | Keyholder lock | The keyholder only |
-  | Test lock | Any authorised user; no stats or leaderboard |
-  | Self-lock | Nobody. Cannot be edited, shortened, abandoned or unlocked remotely (the API allows the owner to *extend* only) |
-  | Local lock (started on the device) | Cannot be changed from the dashboard at all |
+### General
+- Ultra required for API tokens and advanced template features.
+- 60 requests/minute per token. No webhooks: everything is polled.
+- The dashboard's own email and push notifications cannot be sent through
+  the API, so they are not used for alerts.
 
-  **So the virtual keyholder must run a keyholder lock.** A self-lock would
-  block rewards and automatic unlocking, and could only take penalties.
-- Keyholders must be assigned **before** a lock starts; they cannot be added
-  to a running self-lock.
-- API: `PATCH /api/v1/lkbx/session/current` with `durationChange` (seconds,
-  +/-) and `targetUserId`; `POST /api/v1/lkbx/session/current` with
-  `action: lock|unlock`; `GET /api/v1/lkbx/session/current?targetUserId=`.
-  Changes reach the box live.
-- **Built-in trainer link:** a lock template can **Enable Deepthroat
-  Training**, deducting a set number of minutes per training XP.
-- **Give Up Control** (trainee's Settings → Advanced): transfers control of
-  all the trainee's devices to the keyholder. Permanent consent means only the
-  keyholder can return control.
-- Emergency unlock: software unlock on the device can be hidden by the
-  keyholder in the lock template; the hardware backplate fail-safe can never
-  be disabled. Tamper sensors notify the keyholder.
-- Limits: Ultra token required; 60 requests/minute; no webhooks (poll).
-
-## 3. Accounts and control
+## 3. Components
 
 ```
- Trainee account ──partner link + Give Up Control (permanent)──▶ Keyholder account
-   owns the DTT and LKBX                                         Ultra subscription
-   no editing rights                                             API token used by the service
+ Serverless scheduled function (every 1–2 min), trainee's token
+ ├─ Night controller   lock-in at 20:00, 05:45 decision, 06:00–07:00 punishment
+ ├─ Planner            next session from previous results (on the fly)
+ ├─ Template writer    PATCH + activate VK slot ("Session" / "Not yet" / "Done for tonight")
+ ├─ Poller             new results, device online status, lock state
+ ├─ Evaluator          pass/fail, failures, misses, stops, XP
+ ├─ Debt ledger        hidden debt and carry-over
+ ├─ Alerter            ntfy + acknowledgement + PiShock escalation
+ ├─ Punisher           PiShock shocks within limits
+ └─ Store + audit log  every decision with its reason and random seed
 ```
 
-- The service acts **as the keyholder account**, using its token. That account
-  needs Ultra (API tokens, and advanced templates on the trainee's behalf).
-- Locks are started as **keyholder locks** with the keyholder account in
-  `keyholderIds`.
-- **XP reward:** the lock template's built-in **Enable Deepthroat Training** is
-  set to 1 minute per XP, so the platform applies rewards itself, live. The
-  service then handles penalties and unlocking only, and must **not** also
-  deduct XP (that would count it twice). If the built-in deduction turns out
-  not to work with API-written templates, the service deducts XP instead.
+The service's settings (goal ranges, ceilings, limits, penalties) are the
+keyholder settings. Nothing in the trainer, Lockbox or dashboard shows the
+goal, the number of sessions or the debt.
 
-## 4. Architecture
-
-```
-            ┌──────────── Virtual Keyholder service (keyholder token) ─────────────┐
- Scheduler ─┤ Planner (difficulty + randomness) → Template writer (PATCH+activate) │
-            │ Poller → Result store → Evaluator → Consequence engine (lock time)   │
-            │ Audit log + notifications                                            │
-            └──────────────────────────────────────────────────────────────────────┘
-                     │ Dashboard API                         │ Dashboard API
-                  DTT (fetches template at session start)  LKBX (live)
-```
-
-- The result store keeps every session permanently.
-- Each planned session stores its random seed, so any session can be
-  explained and reproduced.
-
-## 5. Schedule
+## 4. The night
 
 ```yaml
 timezone: Europe/London
-windows:
-  - days: [mon, tue, wed, thu, fri, sat, sun]
-    opens: "20:00"
-    closes: "06:00"            # crosses midnight; belongs to the evening it opened
-sessions_per_window: 2         # keyholder can change; may differ per day
-min_gap_minutes: 20            # rest between sessions in a window
-session_minutes: { min: 15, max: 30 }
-missed_session_penalty_minutes: 60
+lock_window: { start: "20:00", end: "06:00" }
+last_session_must_end: "05:45"
+punishment_window: { start: "06:00", end: "07:00" }
+always_available: { start: "20:00", end: "00:00" }
+protected_sleep_hours: 4        # placed at random inside 00:00–06:00
+max_wakeups_per_night: 3        # keyholder setting
 ```
 
-- **Session N+1 is planned as soon as session N's results arrive.** The poller
-  runs every 2 minutes inside a window and every 30 minutes outside it.
-- **Replay guard:** a session started before the next plan is active, or run
-  offline from the cache, is matched to the template version it ran. Replays
-  earn no progression and no XP reward from the service; their failures still
-  count. (Built-in XP deduction cannot tell replays apart; acceptable, or the
-  service adds back the minutes.)
-- **Fitting the window:** if the remaining sessions plus gaps will not fit
-  before 06:00, later sessions shrink towards 15 minutes; none is dropped.
-- **Missed session:** when a window closes, each planned session not completed
-  adds 60 minutes.
-- **Outside windows:** nothing is due. A session done then is accepted and
-  counted but never required.
+1. **20:00, lock-in.** The service starts a self-lock from the nightly lock
+   template (10-hour duration, emergency unlock off, time hidden, built-in XP
+   deduction off). It stays `pending` until the box confirms.
+   - Confirmed within the grace period (default 10 minutes): fine. The timer
+     runs from confirmation, so a late lock-in also ends later.
+   - Not confirmed: late lock-in, +60 minutes debt, and the alerter nags
+     until it is.
+2. **Night planning.** The service draws tonight's hidden goal (§6), places
+   the protected sleep block (start between 00:00 and 02:00), and sets
+   `VK slot` to "Not yet".
+3. **Sessions** (§5) follow at random times until the goal is met or no
+   session fits before 05:45. Then `VK slot` becomes "Done for tonight".
+4. **05:45, decision.**
+   - Goal met and debt ≤ 0: nothing to do. The lock ends at 06:00.
+   - Otherwise: the lock is extended to 07:00 and the punishment session is
+     written to `VK slot` for 06:00 (§9).
+5. **07:00.** The lock ends. Remaining debt carries over (§7).
 
-## 6. Counting failures and three strikes
+Because the lock can only be extended, the 05:45 extension must be sent
+before 06:00. If the service is down, the lock simply ends at 06:00 (fails
+safe); the missed decision is applied the next night.
 
-Two problems with on-device pass/fail on stock firmware:
-1. Retries after a failure most likely **overwrite** each other in the upload,
-   so the API may only show the final attempt.
-2. After three strikes the device **restarts the same session** within about
-   5 seconds, far faster than the service can swap in a new plan.
+## 5. Sessions, gaps and alerts
 
-| Option | How | Every failure counted? | Three strikes ends the session? | Firmware change |
-|---|---|---|---|---|
-| A. Test | Deliberate fail-then-pass and three-strike sessions; inspect the API | Shows whether B/C are needed | — | No |
-| B. Service pass/fail | Pass/fail off on the device; the service applies the threshold to each segment's grade. A failed segment returns in the next session; its third failure costs the third hour and it is then dropped | Yes | Yes (across sessions, not immediately) | No |
-| C. Own firmware | Upload each attempt with its failure count; after three strikes go to the finish screen instead of restarting | Yes, with immediate retries | Yes, immediately | Yes (small: `machine.h` and the upload payload) |
+### Gaps
+After each session's results arrive, the planner picks when the next one is
+due:
 
-Plan: run A; use B in phase 1; move to C in phase 2. C matches the intended
-behaviour exactly: immediate retries on the device, three strikes = +3 hours,
-session ends and is not repeated.
+| Gap | Share | Range |
+|---|---|---|
+| Back to back | ~1/3 | 0–5 minutes |
+| Short | ~1/3 | 20–60 minutes |
+| Long | ~1/3 | 1–3 hours |
 
-## 7. Planner — difficulty and randomness
+- The first session's due time after lock-in is random too.
+- Nothing is due inside the protected sleep block.
+- After midnight, each due session counts as a wake-up; none beyond
+  `max_wakeups_per_night`.
+- Gaps shrink as 05:45 approaches so the remaining sessions still fit.
 
-### 7.1 Skill model
-For each mode (Repetition, Bounce, Endurance, Freeform) track a level for each
-setting, plus session-wide `targetDepth` and `targetWindow`:
+### Template states shown on the trainer
+
+| `VK slot` | When | Effect if started |
+|---|---|---|
+| "Not yet" (one tiny segment) | Between sessions | Nothing; not counted |
+| "Session" (the planned session) | Session is due | Counted |
+| "Done for tonight" (one short cool-down) | Goal met or no time left | Not required |
+
+### Alerts and response
+1. When a session is due: ntfy notification at max priority (overrides Do
+   Not Disturb on Android) with an **"I'm awake"** button that calls the
+   service. Re-sent every minute until acknowledged.
+2. After 3 minutes without acknowledgement: PiShock beep + vibrate, repeated.
+3. Response window (defaults, to confirm): acknowledge within 10 minutes,
+   complete by due time + 20 minutes + the session's planned length.
+   - Not acknowledged in time: +60 minutes debt (slow acknowledgement).
+   - No results by the deadline: missed session, +60 minutes.
+- ntfy setup: a long random topic name (public ntfy.sh topics are readable
+  by anyone who knows the name), DND override allowed for that topic.
+
+## 6. Hidden goal
+
+Drawn each night from keyholder ranges, never shown:
+
+```yaml
+goal:
+  type: xp               # or: sessions_passed, minutes_in_zone, mix
+  xp_range: [300, 600]   # example; tuned from history
+  raise_after_punishment_night: 1   # step(s) added to the range after a punishment night
+```
+
+- The number of sessions follows from the goal; the maximum per night is
+  random within the keyholder range, so the count cannot be learned.
+- Carried-over debt (§7) and "tougher next night" raise the next night's goal.
+
+## 7. Debt ledger
+
+| Event | Debt |
+|---|---|
+| Failed segment (incl. push) | +60 min |
+| Three strikes on a segment | +180 min (3 failures), segment dropped |
+| Deliberate stop / abandoned session | +60 min per planned segment with no result |
+| Missed session | +60 min |
+| Late lock-in | +60 min (default) |
+| Slow acknowledgement | +60 min (default) |
+| Device offline during the window | treated as missed sessions for the time offline |
+| XP earned (normal sessions) | −1 min per XP |
+| XP earned (punishment session) | 0 (no credit) |
+
+- Debt is hidden. Lock time does not change during the night.
+- A stop cannot be told apart from a flat battery or crash: both count.
+- **Carry-over:** the punishment hour clears up to 60 minutes of debt; any
+  remainder carries to the next night, added to its starting debt and its
+  goal. Failed punishment segments add to the carry-over.
+- **Built-in XP deduction is off** on the nightly lock template: it would
+  shorten the lock and release the trainee before 06:00. XP offsets debt in
+  the service instead.
+
+## 8. Pass/fail (stock firmware)
+
+Pass/fail is applied **by the service**, not on the device, because on stock
+firmware the device restarts the session after three strikes and retries may
+overwrite each other in the results.
+
+- On the device `passFailEnabled` is off; the service compares each
+  segment's `percentGrade` with its hidden threshold.
+- A failed segment costs 60 minutes and returns in a later session (on the
+  fly). Its third failure costs the third hour and the segment is dropped.
+- Thresholds: main segments drawn from 65–80%, push segments 50–60%.
+  Warm-up and cool-down are not graded.
+
+## 9. Planner
+
+### 9.1 Skill model
+For each mode (Repetition, Bounce, Endurance, Freeform) a level per setting,
+plus session-wide depth and zone:
 
 | Setting | Step | Harder when |
 |---|---|---|
@@ -177,81 +250,46 @@ setting, plus session-wide `targetDepth` and `targetWindow`:
 | targetWindow | −0.25 cm | smaller |
 | targetDepth | +5 points | higher |
 
-All values are clamped to the keyholder's ceilings (§9).
+All values are clamped to the ceilings (§10).
 
-### 7.2 Progression (staircase)
-Per mode, on the average grade of its **main** segments over its last 3
-counted sessions:
+### 9.2 Progression (staircase)
+Per mode, average grade of its main segments over its last 3 counted
+sessions:
 
 | Condition | Action |
 |---|---|
-| average ≥ 88% and all segments completed | raise one setting one step (rotate duration → speed → window; depth every 3rd raise) |
+| ≥ 88% and all completed | raise one setting one step (rotate duration → speed → window; depth every 3rd raise) |
 | 70–88% | hold |
-| < 70% | lower the setting last raised by one step |
-| stopped or abandoned session | lower one step; no raises for the next 2 sessions |
-| no counted session for 7+ days | lower one step per week missed |
+| < 70% | lower the setting last raised |
+| stopped or abandoned session | lower one step; no raises for 2 sessions |
+| 7+ days without a counted session | lower one step per week |
 | every 4th week | deload: one step down everywhere for the week |
 
-At most one raise per mode per session. Push segments never move levels on
-their own.
+### 9.3 Session shape (15–30 minutes, length random)
+1. **Warm-up** (always first): 1–2 easy segments, 2 steps below level,
+   15–20% of the time. Also a readiness check: >15 points below usual marks
+   an "off day", whose main segments are not used to lower levels.
+2. **Main block:** 2–6 segments. Modes weighted towards the weakest, at least
+   two modes, values jittered ±1 step. Previously failed segments return
+   here.
+3. **Push segment** (~20% of sessions, never the last of the night): 2–3
+   steps above level on one setting, inside the ceilings. Depth push at most
+   once a week.
+4. **Cool-down** (always last): 1–2 easy segments, 10–15% of the time.
 
-### 7.3 Session shape
-Every session is 15–30 minutes (the length itself is random) and always has:
+Main and push segments are shuffled. Rep-based durations are timed from each
+mode's history (`durationMeasured / repsMeasured`). Neutral names, hands-free
+on, failure and completion texts drawn from a keyholder-written list.
 
-1. **Warm-up** (always first): 1–2 easy segments, 2 steps below level, about
-   15–20% of the session's time. Also a readiness check: >15 points below
-   its usual grade marks an "off day", and that session's main segments are
-   not used to lower levels.
-2. **Main block:** as many segments as fit, typically 2–6. Mode chosen with
-   weights inversely proportional to each mode's recent grade (weakest most
-   likely), at least 2 different modes. Each value jitters ±1 step around the
-   level.
-3. **Push segment** (~20% of sessions; never in the last session of a window):
-   one segment 2–3 steps above level on one setting, inside the ceilings.
-   Depth pushes at most once a week.
-4. **Cool-down** (always last): 1–2 easy segments, about 10–15% of the time.
+### 9.4 Punishment session (06:00–07:00)
+- Warm-up, then a **remedial drill**: the night's failed segments again, one
+  step harder, repeated to fill time **scaled to the debt** (more debt,
+  longer and harder, up to the full hour minus warm-up and cool-down).
+- **No XP credit.** Failures add to the carry-over.
+- The next night is **tougher**: goal range raised (§6).
+- Cool-down last.
 
-Main and push segments are shuffled between the warm-up and cool-down.
-Session-wide depth and zone are drawn around the current levels (±1 step),
-occasionally (~15%) a harder-depth session.
-
-**Timing estimates:** Endurance and Freeform durations are in seconds. For
-Repetition and Bounce the planner estimates seconds per rep from that mode's
-history (`durationMeasured / repsMeasured`), with a conservative default until
-there is enough history, and keeps the total inside 15–30 minutes.
-
-**Anti-anticipation:** neutral names on the device (`name: "Session"`), hands-
-free on, completion and failure texts drawn from a keyholder-written list, and
-no fixed weekly pattern; the only fixed points are the windows.
-
-### 7.4 Pass/fail thresholds
-- Main segments: threshold drawn from a keyholder range (default 65–80%).
-- Push segments: default 50–60%; a failure costs the full hour.
-- Warm-up and cool-down: no pass/fail.
-
-## 8. Consequence engine (lock time)
-
-| Event | Default | Applied by |
-|---|---|---|
-| XP earned | −1 min per XP | Built-in Lockbox setting (service as fallback) |
-| Failed segment (incl. push) | +60 min | Service |
-| Three strikes | +180 min (3 failures); session not repeated | Service |
-| Deliberate stop / abandoned session | +60 min per segment not completed | Service |
-| Missed session (window closed) | +60 min per session | Service |
-
-- **Stop vs abandoned:** the API cannot tell a deliberate stop from a flat
-  battery or a crash, because the device simply stops uploading. Both count
-  the same: each planned segment with no result when the session times out
-  (planned length + 30 minutes, or the window closing) counts as failed.
-- Penalties for one session are combined into one `durationChange` call.
-- **Automatic unlock:** after every change the service reads the active lock.
-  If the remaining time is zero or below, it sends `action: unlock`. A
-  `durationChange` can never take the duration to zero itself, so the service
-  limits a reduction to the time remaining and then unlocks.
-- No daily cap. A notification goes out when the lock grows by more than 24
-  hours in a day, so large changes are never unseen.
-
-## 9. Keyholder ceilings and safety
+## 10. Keyholder settings and limits
 
 ```yaml
 ceilings:
@@ -260,72 +298,84 @@ ceilings:
   speed_max: { repetition: 40, bounce: 30 }
   freeform_rpm_max: 60
   endurance_seconds_max: 120
-  session_minutes_max: 30
-  sessions_per_window_max: 4
+  session_minutes: { min: 15, max: 30 }
+  sessions_per_night_max: 6
   push_steps_max: 3
+pishock:
+  shock_intensity_max: 30       # also set on PiShock's side, lower or equal
+  shock_duration_max_s: 2
+  shock_cooldown_s: 120
+  shocks_per_night_max: 10
+  never_during_sleep_block: true
+  wake_with: [beep, vibrate]
 ```
 
-- Nothing ever exceeds the ceilings, including push segments.
-- Depth never rises straight after a failure, an off day, or a gap.
-- No push segment in the last session of a window (fatigue late at night).
-- **Recommendation:** because stopping is now punished, keep the Lockbox's
-  software Emergency Unlock enabled in the lock template, so a real emergency
-  never depends on the service. The hardware fail-safe always remains.
-- Every change (plan, level, lock time, unlock) goes to the audit log with its
-  reason and seed.
+- Nothing exceeds the ceilings, push segments included.
+- Depth never rises straight after a failure, an off day or a gap.
+- Every plan, level change, debt change, extension and shock is written to
+  the audit log with its reason and seed.
 
-## 10. Phases
+## 11. PiShock
 
-1. **API only:** scheduler, planner, poller, store, evaluator, consequence
-   engine, audit log, notifications. Service pass/fail (§6 B). Run test A.
-2. **Own firmware:** upload attempt counts; three strikes ends the session;
-   close device-side escape routes (Wi-Fi reset and skip presses only with
-   keyholder approval; record stopped and offline sessions).
-3. **Live layer (optional):** phone app over Bluetooth for live adjustment and
-   performance-linked punishment, with hard device-enforced limits.
+- Hub (Wi-Fi, USB power) plus a battery shocker controlled by radio. The
+  service calls PiShock's web API; nothing runs locally.
+- **Waking:** beep + vibrate (§5).
+- **Punishment:** shock within the limits in §10, triggered by (defaults, to
+  confirm): failed segment, missed session, slow acknowledgement, and debt at
+  05:45. Applied when the results arrive (within ~2 minutes), never during a
+  session.
+- Device-side limits on PiShock are the real safety net; the service's limits
+  are the second layer. Keep shock away from the chest and head.
+- A failed PiShock call (hub offline) is logged and alerted, never assumed
+  delivered.
+- Later option: DG-Lab Coyote (two-channel e-stim, Bluetooth only) through a
+  phone bridge app; no vibration motor.
 
-## 11. API test results (2026-11-29, single trainee account, Give Up Control off)
+## 12. Travel and connectivity
+
+Away from home, the phone's hotspot runs all night and serves the trainer,
+the Lockbox and the PiShock hub.
+
+- Hotspot band **2.4 GHz**; same name and password as the home Wi-Fi (WPA2),
+  so no device needs reconfiguring.
+- Turn off the hotspot auto-off timeout and battery saving for it; keep the
+  phone charging.
+- Data use is small.
+
+**Offline rule:** the service watches the trainer's `lastVisited`, the
+Lockbox's online state and PiShock call results. Any device offline during
+the window counts as missed sessions for that time (§7). Turning off the
+hotspot or the phone therefore costs debt.
+
+## 13. API test results (2026-11-29)
 
 | Check | Result |
 |---|---|
 | Read account, templates, active template, active lock | Works |
-| Write a DTT template (`PATCH /dtt/templates/{id}`, name and full segment list) | Works |
+| Write a DTT template (name and full segment list) | Works |
 | Self-lock: add time (`durationChange: +60`) | Works; end date moves |
-| Self-lock: remove time (`durationChange: -60`) | Refused, 403 "Self-locks can only be extended, not shortened." |
-| Start a lock via API (`POST /lkbx/session/current`, `action: lock`, `lockSettingsId`) | Works (201); tested with `isTestLock: true` |
-| Unlock a test lock via API (`action: unlock`) | Works |
-| Lock state before the box confirms | `pending`, no `startDate`/`endDate`; becomes `locked` and starts the countdown only when the box reports locking. Usable for lock-in compliance |
-
-Lock fields seen that the design can use: `isDeepthroatEnabled` and
-`deepthroatTimeReduction` (built-in XP deduction), `dtt_condition_is_enabled`,
-`dtt_condition_goal_seconds` and `dtt_cumulative_seconds` (built-in training-time
-condition), `isShameEnabled`/`shameTimeAdd`, `isFrozen`/`freezeReason`,
-`requiresUnlockPermission`, `breakPenalty`, `isRandomDuration`,
-`isTimeDisplayed`, `revealTimeBeforeUnlock`.
-
-The account's template list contains ~100 AI Schedule-generated templates
-("Balanced …"), consistent with the AI Schedule creating sessions in batches.
+| Self-lock: remove time | Refused, 403 "Self-locks can only be extended, not shortened." |
+| Start a lock via API (`action: lock`, `lockSettingsId`) | Works (201); tested as a test lock |
+| Unlock a test lock via API | Works |
+| Lock before the box confirms | `pending`, no dates; `locked` with countdown once the box reports |
+| Lock time hidden on the trainee's dashboard | Confirmed by the user |
 
 **Still to test:**
-- Give Up Control: do personal API tokens keep working, and can the owner
-  still create or revoke tokens? (Postponed: it locks the owner out of the
-  dashboard for 72 hours. Ask R+D, or test when convenient.)
-- Built-in XP deduction on a self-lock.
-- Whether pass/fail retries are uploaded separately or overwrite each other.
+1. Give Up Control: do personal API tokens keep working (templates, lock
+   start and extension), and can the owner still create or revoke tokens?
+   Postponed (72-hour lockout); alternatively ask R+D.
+2. Whether pass/fail retries are uploaded separately (affects §8 only if
+   on-device pass/fail is reconsidered).
+3. Whether a 1-second lock extension sends the trainee a dashboard push
+   (possible extra nudge).
 
-## 12. Open questions
+## 14. Open questions
 
-1. **Keyholder account:** a dedicated account for the virtual keyholder, or
-   the real partner's account? Either way it needs Ultra.
-2. **Hosting** (always on):
-
-   | Option | Rough running cost | Notes |
-   |---|---|---|
-   | Serverless cron (e.g. Cloudflare Workers + D1) | Free tier likely enough; ~US$5/month paid plan | No server to maintain; 2-minute polling fits easily |
-   | Small VPS (e.g. Hetzner, DigitalOcean) | ~£4–6/month | Full control; you maintain the OS |
-   | Home machine (e.g. Raspberry Pi) | One-off hardware + electricity | Depends on home power and internet |
-
-   Prices are approximate and need checking before deciding. Recommended:
-   serverless cron.
-3. **Built-in XP deduction:** confirm it works with API-written templates and
-   counts replays (affects §3 and §5).
+1. Response window: acknowledge within 10 minutes and complete by due + 20
+   minutes + session length?
+2. Late lock-in penalty (+60 minutes) and grace period (10 minutes)?
+3. PiShock triggers and default limits (§10, §11)?
+4. Goal type and starting range (§6)?
+5. Built-in XP deduction off on the nightly lock, with XP offsetting debt
+   instead (§7) — confirm.
+6. Lockout if Give Up Control blocks the API token (§13.1).
