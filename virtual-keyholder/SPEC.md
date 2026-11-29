@@ -7,7 +7,7 @@ goal and a hidden debt, and decides each morning whether the trainee is
 released or faces a punishment session.
 
 Stock firmware on every device. All value is in the orchestration, which runs
-on the R+D Dashboard API plus an alert channel and a PiShock.
+on the R+D Dashboard API plus an alert channel and a DG-Lab Coyote 3.
 
 ## 1. Decisions
 
@@ -39,8 +39,8 @@ on the R+D Dashboard API plus an alert channel and a PiShock.
 | Lock time display | Hidden (`isTimeDisplayed: false`); confirmed hidden on the trainee's dashboard too |
 | Who sets limits | Keyholder settings only; the trainee cannot change them |
 | Alerts | ntfy (free), Android |
-| Physical feedback | Vibration to wake, electric for punishment; **device not chosen yet** (PiShock under review, other options being looked at) |
-| Travel | Phone hotspot powers all devices; going offline is penalised |
+| Physical feedback | **DG-Lab Coyote 3** (electric only): subtle pulses to wake, stronger output for punishment, through the DG-Lab phone app |
+| Travel | Phone hotspot serves the trainer and Lockbox; the phone also bridges the Coyote; going offline is penalised |
 | Response window | Acknowledge within 10 minutes; complete by due + 20 minutes + session length |
 | Late lock-in | +60 minutes after a 10-minute grace period |
 | Hosting | Serverless scheduled function (e.g. Cloudflare Workers), every 1–2 minutes, always on |
@@ -107,8 +107,9 @@ on the R+D Dashboard API plus an alert channel and a PiShock.
  ├─ Poller             new results, device online status, lock state
  ├─ Evaluator          pass/fail, failures, misses, stops, XP
  ├─ Debt ledger        hidden debt and carry-over
- ├─ Alerter            ntfy + acknowledgement + PiShock escalation
- ├─ Punisher           PiShock shocks within limits
+ ├─ Alerter            ntfy + acknowledgement + Coyote wake pulses
+ ├─ Punisher           Coyote output within limits
+ ├─ Coyote relay       WebSocket endpoint the DG-Lab app connects to
  └─ Store + audit log  every decision with its reason and random seed
 ```
 
@@ -180,7 +181,8 @@ due:
 1. When a session is due: ntfy notification at max priority (overrides Do
    Not Disturb on Android) with an **"I'm awake"** button that calls the
    service. Re-sent every minute until acknowledged.
-2. After 3 minutes without acknowledgement: PiShock beep + vibrate, repeated.
+2. After 3 minutes without acknowledgement: Coyote wake pattern (§11),
+   starting very low and stepping up gently, repeated until acknowledged.
 3. Response window: acknowledge within 10 minutes, complete by due time +
    20 minutes + the session's planned length.
    - Not acknowledged in time: +60 minutes debt (slow acknowledgement).
@@ -310,13 +312,19 @@ ceilings:
   session_minutes: { min: 15, max: 30 }
   sessions_per_night_max: 6
   push_steps_max: 3
-pishock:
-  shock_intensity_max: 30       # also set on PiShock's side, lower or equal
-  shock_duration_max_s: 2
-  shock_cooldown_s: 120
-  shocks_per_night_max: 10
-  never_during_sleep_block: true
-  wake_with: [beep, vibrate]
+coyote:
+  soft_limit: { a: 60, b: 60 }     # written to the device on every connection (0–200)
+  wake:
+    start_intensity: 5
+    step: 3
+    max_intensity: 25              # waking never goes above this
+    pattern: short pulses, 2 s on / 4 s off
+  punish:
+    max_intensity: 60              # never above the soft limit
+    max_duration_s: 5
+    cooldown_s: 120
+    per_night_max: 10
+  never_during_sleep_block: true   # punishment; wake pulses only when a session is due
 ```
 
 - Nothing exceeds the ceilings, push segments included.
@@ -324,41 +332,50 @@ pishock:
 - Every plan, level change, debt change, extension and shock is written to
   the audit log with its reason and seed.
 
-## 11. Physical feedback device (not chosen yet)
+## 11. Physical feedback: DG-Lab Coyote 3
 
-PiShock is the reference design below; other devices are being evaluated.
-Whatever is chosen must offer vibration (waking), electric output
-(punishment), control the service can reach from the cloud, and limits
-enforced on the device itself.
+Two-channel e-stim, Bluetooth only. The official **DG-LAB app** on the
+trainee's phone is the bridge: it connects to the service's **WebSocket
+endpoint** (paired once by scanning a QR code) and relays commands to the
+Coyote over Bluetooth. No hub.
 
-
-- Hub (Wi-Fi, USB power) plus a battery shocker controlled by radio. The
-  service calls PiShock's web API; nothing runs locally.
-- **Waking:** beep + vibrate (§5).
-- **Punishment:** shock within the limits in §10, triggered by (defaults, to
-  confirm): failed segment, missed session, slow acknowledgement, and debt at
-  05:45. Applied when the results arrive (within ~2 minutes), never during a
-  session.
-- Device-side limits on PiShock are the real safety net; the service's limits
-  are the second layer. Keep shock away from the chest and head.
-- A failed PiShock call (hub offline) is logged and alerted, never assumed
-  delivered.
-- Later option: DG-Lab Coyote (two-channel e-stim, Bluetooth only) through a
-  phone bridge app; no vibration motor.
+- **Waking:** a gentle pulse pattern (§10 `coyote.wake`), starting barely
+  noticeable and stepping up slowly until "I'm awake" is pressed, capped well
+  below punishment levels.
+- **Punishment:** stronger output within the limits in §10, triggered by
+  (defaults, to confirm): failed segment, missed session, slow
+  acknowledgement, and debt at 05:45. Applied when results arrive (within ~2
+  minutes), never during a session.
+- **Limits:** the service writes the per-channel soft limit to the device on
+  every connection (the device keeps it across power cycles); the service's
+  own caps are a second layer. Electrodes below the waist; never a current
+  path across the chest.
+- **Connection state:** if the app's WebSocket drops, the service logs it,
+  alerts via ntfy, and treats it as the device being offline (§12). A
+  command is never assumed delivered without the app's response.
+- **Hosting impact:** the serverless function needs a long-lived WebSocket
+  endpoint (on Cloudflare: a Durable Object), in addition to the scheduled
+  checks.
+- **To verify before relying on it:** the DG-LAB app stays connected all
+  night with the screen off (Android battery optimisation disabled for it);
+  the current official SOCKET control protocol (V3) document.
+- Alternatives considered: PiShock and OpenShock (hub-based; vibration and
+  shock), Lovense (vibration only), XToys (needs a session kept open). Kept as
+  fallbacks.
 
 ## 12. Travel and connectivity
 
 Away from home, the phone's hotspot runs all night and serves the trainer,
-the Lockbox and the PiShock hub.
+the Lockbox; the same phone runs the DG-LAB app that bridges the Coyote.
 
 - Hotspot band **2.4 GHz**; same name and password as the home Wi-Fi (WPA2),
   so no device needs reconfiguring.
-- Turn off the hotspot auto-off timeout and battery saving for it; keep the
-  phone charging.
+- Turn off the hotspot auto-off timeout and battery saving for it and for
+  the DG-LAB and ntfy apps; keep the phone charging.
 - Data use is small.
 
 **Offline rule:** the service watches the trainer's `lastVisited`, the
-Lockbox's online state and PiShock call results. Any device offline during
+Lockbox's online state and the Coyote app connection. Any device offline during
 the window counts as missed sessions for that time (§7). Turning off the
 hotspot or the phone therefore costs debt.
 
@@ -386,8 +403,8 @@ hotspot or the phone therefore costs debt.
 
 ## 14. Open questions
 
-1. Physical feedback device: PiShock or an alternative (§11), then its
-   triggers and limits (§10).
+1. Coyote triggers and default limits (§10, §11), after an overnight
+   connection test of the DG-LAB app.
 2. Starting goal ranges, tuned from the trainee's history (§6).
 3. Lockout if Give Up Control blocks the API token (§13.1). Test planned
    this week.
