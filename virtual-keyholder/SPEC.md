@@ -109,7 +109,7 @@ on the R+D Dashboard API plus an alert channel and a DG-Lab Coyote 3.
  ├─ Debt ledger        hidden debt and carry-over
  ├─ Alerter            ntfy + acknowledgement + Coyote wake pulses
  ├─ Punisher           Coyote output within limits
- ├─ Coyote relay       WebSocket endpoint the DG-Lab app connects to
+ ├─ Coyote relay       always-on Durable Object: V4 relay + controller, fixed ID
  └─ Store + audit log  every decision with its reason and random seed
 ```
 
@@ -221,6 +221,7 @@ goal:
 | Deliberate stop / abandoned session | +60 min per planned segment with no result |
 | Missed session | +60 min |
 | Late lock-in | +60 min (default) |
+| Coyote tampering (app limit below minimum, channel muted, electrodes off) | +60 min |
 | Slow acknowledgement | +60 min (default) |
 | Device offline during the window | treated as missed sessions for the time offline |
 | XP earned (normal sessions) | −1 min per XP |
@@ -313,7 +314,7 @@ ceilings:
   sessions_per_night_max: 6
   push_steps_max: 3
 coyote:
-  soft_limit: { a: 60, b: 60 }     # written to the device on every connection (0–200)
+  app_limit_min: { a: 60, b: 60 }  # required minimum Comfort Limit in the app; lower = tampering
   wake:
     start_intensity: 5
     step: 3
@@ -334,34 +335,84 @@ coyote:
 
 ## 11. Physical feedback: DG-Lab Coyote 3
 
-Two-channel e-stim, Bluetooth only. The official **DG-LAB app** on the
-trainee's phone is the bridge: it connects to the service's **WebSocket
-endpoint** (paired once by scanning a QR code) and relays commands to the
-Coyote over Bluetooth. No hub.
+Two-channel e-stim, Bluetooth only. The **DG-LAB 4 app** on the trainee's
+phone is the bridge: it connects to a **WebSocket relay** and relays commands
+to the Coyote over Bluetooth. No hub. DG-Lab publish the relay
+(`dungeonlab-open/dglab-websocket-server`) and a TypeScript SDK
+(`dungeonlab-open/dglab-kit`), both GPL-3.0. Use the **V4** protocol.
 
-- **Waking:** a gentle pulse pattern (§10 `coyote.wake`), starting barely
-  noticeable and stepping up slowly until "I'm awake" is pressed, capped well
-  below punishment levels.
-- **Punishment:** stronger output within the limits in §10, triggered by
-  (defaults, to confirm): failed segment, missed session, slow
-  acknowledgement, and debt at 05:45. Applied when results arrive (within ~2
-  minutes), never during a session.
-- **Limits:** the service writes the per-channel soft limit to the device on
-  every connection (the device keeps it across power cycles); the service's
-  own caps are a second layer. Electrodes below the waist; never a current
-  path across the chest.
-- **Connection state:** if the app's WebSocket drops, the service logs it,
-  alerts via ntfy, and treats it as the device being offline (§12). A
-  command is never assumed delivered without the app's response.
-- **Hosting impact:** the serverless function needs a long-lived WebSocket
-  endpoint (on Cloudflare: a Durable Object), in addition to the scheduled
-  checks.
-- **To verify before relying on it:** the DG-LAB app stays connected all
-  night with the screen off (Android battery optimisation disabled for it);
-  the current official SOCKET control protocol (V3) document.
-- Alternatives considered: PiShock and OpenShock (hub-based; vibration and
-  shock), Lovense (vibration only), XToys (needs a session kept open). Kept as
-  fallbacks.
+### How V4 works
+- A **controller** (our service) connects to the relay and gets an ID; the app
+  connects with `?tid=<controller ID>`, paired by scanning a QR code
+  (`https://dungeon-lab.cn/s/?v=1&action=socket&url=<encoded wss URL>`).
+- The app then sends a device snapshot and live updates; the controller sends
+  RPC commands (set/add intensity, temporary intensity, send pulse, clear)
+  and gets responses, so every command is confirmed.
+- Heartbeat every 30 s. **If the controller disconnects, the relay closes the
+  app's connection** (close code 4000); a controller with no app attached
+  times out after 5 minutes.
+
+### Consequence for hosting
+The controller must stay connected all night, and its ID must not change, or
+the trainee would have to re-scan the QR code. So the service runs **its own
+V4-compatible relay with the controller built in**, in one always-on
+Cloudflare Durable Object:
+- a **fixed controller ID**, so the QR code is scanned once and the app can
+  reconnect to the same URL;
+- the scheduled checks hand commands to the Durable Object, which holds the
+  live connection;
+- `dglab-kit`'s manual transport mode lets the SDK run on our own socket.
+
+DG-Lab also run a public relay (`wss://trex.dungeon-lab.cn/v4`), but its
+controller IDs change per connection and commands would pass through their
+server, so it is only useful for a first try.
+
+### What the app reports (usable for rules)
+
+| Field | Use |
+|---|---|
+| `hasDevice`, `connectState` | Coyote connected to the phone → offline rule (§12) |
+| `power` | Battery level → warn before the night; flat during the window counts as offline |
+| `channelAStatus` / `channelBStatus` (0 none, 1 open circuit, 2 normal, 3 fault, 4 blocked) | **Electrodes not attached** (open circuit) during the window → treated as offline |
+| `isMuted` | Channel muted in the app → tampering |
+| `comfortLimit.comfortMax` / `absoluteMax`, `intensityMax` | Limits the **trainee sets in the app** → see below |
+
+### Limits
+- The effective maximum is the **app's Comfort/Absolute Limit**, set by
+  whoever holds the phone, plus the Coyote's own soft limit. The trainee can
+  therefore lower them to escape punishment.
+- Keyholder settings define a **required minimum** for the app limits
+  (`coyote.app_limit_min`). Limits below it, a muted channel, or an open
+  circuit during the window count as tampering: +60 minutes debt and an
+  alert.
+- The service's own caps (§10) stay below the app limits: waking never above
+  `wake.max_intensity`, punishment never above `punish.max_intensity`.
+- Electrodes below the waist; never a current path across the chest.
+
+### Waking and punishment
+- **Waking:** a gentle pulse pattern starting barely noticeable and stepping
+  up slowly until "I'm awake" is pressed (§5), capped at
+  `wake.max_intensity`. The DG-LAB app also supports the **Opossum vibration
+  controller**, which can be added later for true vibration waking.
+- **Punishment:** stronger output within the limits, triggered by (defaults,
+  to confirm) failed segment, missed session, slow acknowledgement, tampering
+  and debt at 05:45. Applied when results arrive (within ~2 minutes), never
+  during a session. Never during the protected sleep block.
+
+### To verify
+- The DG-LAB 4 app stays connected all night with the screen off (battery
+  optimisation off), and reconnects on its own after a drop.
+- Whether the Coyote V3 soft limit can be set through the app over V4, or
+  only directly over Bluetooth.
+
+### Licence
+`dglab-kit` and the relay are GPL-3.0. Running them privately is fine; if the
+service is ever distributed, its source must be offered under GPL-3.0 too
+(or the protocol reimplemented from the documentation).
+
+Alternatives considered: PiShock and OpenShock (hub-based; vibration and
+shock), Lovense (vibration only), XToys (needs a session kept open). Kept as
+fallbacks.
 
 ## 12. Travel and connectivity
 
