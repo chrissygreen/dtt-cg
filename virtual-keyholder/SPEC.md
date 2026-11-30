@@ -7,7 +7,8 @@ goal and a hidden debt, and decides each morning whether the trainee is
 released or faces a punishment session.
 
 Stock firmware on every device. All value is in the orchestration, which runs
-on the R+D Dashboard API plus an alert channel and a DG-Lab Coyote 3.
+on the R+D Dashboard API plus a phone alarm. E-stim (DG-Lab Coyote 3) is a
+later iteration (§11).
 
 ## 1. Decisions
 
@@ -38,9 +39,9 @@ on the R+D Dashboard API plus an alert channel and a DG-Lab Coyote 3.
 | Emergency unlock | Off in the lock template. The hardware backplate is the only (costly) emergency |
 | Lock time display | Hidden (`isTimeDisplayed: false`); confirmed hidden on the trainee's dashboard too |
 | Who sets limits | Keyholder settings only; the trainee cannot change them |
-| Alerts | ntfy (free), Android |
-| Physical feedback | **DG-Lab Coyote 3** (electric only): subtle pulses to wake, stronger output for punishment, through the DG-Lab phone app |
-| Travel | Phone hotspot serves the trainer and Lockbox; the phone also bridges the Coyote; going offline is penalised |
+| Alerts (iteration 1) | Phone alarm with sound and vibration through MacroDroid (free, Android), set in advance, "I'm awake" callback; ntfy as backup |
+| Physical feedback | None in iteration 1: debt and the punishment session carry the consequences. E-stim (DG-Lab Coyote 3) in a later iteration (§11) |
+| Travel | Phone hotspot serves the trainer and Lockbox; going offline is penalised |
 | Response window | Acknowledge within 10 minutes; complete by due + 20 minutes + session length |
 | Late lock-in | +60 minutes after a 10-minute grace period |
 | Hosting | Serverless scheduled function (e.g. Cloudflare Workers), every 1–2 minutes, always on |
@@ -107,9 +108,7 @@ on the R+D Dashboard API plus an alert channel and a DG-Lab Coyote 3.
  ├─ Poller             new results, device online status, lock state
  ├─ Evaluator          pass/fail, failures, misses, stops, XP
  ├─ Debt ledger        hidden debt and carry-over
- ├─ Alerter            ntfy + acknowledgement + Coyote wake pulses
- ├─ Punisher           Coyote output within limits
- ├─ Coyote relay       always-on Durable Object: V4 relay + controller, fixed ID
+ ├─ Alerter            phone alarm (MacroDroid webhook) + acknowledgement, ntfy backup
  └─ Store + audit log  every decision with its reason and random seed
 ```
 
@@ -178,17 +177,34 @@ due:
 | "Done for tonight" (one short cool-down) | Goal met or no time left | Not required |
 
 ### Alerts and response
-1. When a session is due: ntfy notification at max priority (overrides Do
-   Not Disturb on Android) with an **"I'm awake"** button that calls the
-   service. Re-sent every minute until acknowledged.
-2. After 3 minutes without acknowledgement: Coyote wake pattern (§11),
-   starting very low and stepping up gently, repeated until acknowledged.
-3. Response window: acknowledge within 10 minutes, complete by due time +
+1. **Alarm set in advance.** As soon as the next session is planned, the
+   service calls the phone's MacroDroid webhook with the due time. A
+   MacroDroid macro schedules the alarm on the phone, so it still goes off
+   if the phone is offline at that moment. A changed plan re-sends the time;
+   "Done for tonight" cancels it.
+2. **Alarm.** At the due time the phone plays an alarm on the **alarm audio
+   channel** (allowed through Do Not Disturb by default), full volume,
+   looping, **with vibration**, and shows an **"I'm awake"** button. Tapping
+   it stops the alarm and calls the service's acknowledgement endpoint.
+3. **Backup.** If there is no acknowledgement after 3 minutes, the service
+   also sends an ntfy notification at max priority every minute until
+   acknowledged.
+4. Response window: acknowledge within 10 minutes, complete by due time +
    20 minutes + the session's planned length.
    - Not acknowledged in time: +60 minutes debt (slow acknowledgement).
    - No results by the deadline: missed session, +60 minutes.
+- MacroDroid setup (about three macros: set alarm, cancel alarm,
+  acknowledge): webhook trigger; alarm stream, maximum volume, vibration on;
+  battery optimisation off for MacroDroid. Check the free tier's macro and
+  webhook limits.
+- The webhook URL and the acknowledgement endpoint are secrets: anyone who
+  knows them could set or silence alarms. The acknowledgement carries a
+  per-alarm token.
 - ntfy setup: a long random topic name (public ntfy.sh topics are readable
   by anyone who knows the name), DND override allowed for that topic.
+- **Alarm silenced without acknowledging** (e.g. MacroDroid disabled): the
+  response window still applies, so it ends as slow acknowledgement and a
+  missed session.
 
 ## 6. Hidden goal
 
@@ -221,7 +237,7 @@ goal:
 | Deliberate stop / abandoned session | +60 min per planned segment with no result |
 | Missed session | +60 min |
 | Late lock-in | +60 min (default) |
-| Coyote tampering (app limit below minimum, channel muted, electrodes off) | +60 min |
+| Coyote tampering (later iteration: app limit below minimum, channel muted, electrodes off) | +60 min |
 | Slow acknowledgement | +60 min (default) |
 | Device offline during the window | treated as missed sessions for the time offline |
 | XP earned (normal sessions) | −1 min per XP |
@@ -313,7 +329,7 @@ ceilings:
   session_minutes: { min: 15, max: 30 }
   sessions_per_night_max: 6
   push_steps_max: 3
-coyote:
+coyote:                            # later iteration (§11)
   app_limit_min: { a: 60, b: 60 }  # required minimum Comfort Limit in the app; lower = tampering
   wake:
     start_intensity: 5
@@ -333,7 +349,11 @@ coyote:
 - Every plan, level change, debt change, extension and shock is written to
   the audit log with its reason and seed.
 
-## 11. Physical feedback: DG-Lab Coyote 3
+## 11. Physical feedback: DG-Lab Coyote 3 (later iteration)
+
+Not part of iteration 1. Kept here so the design is ready when it is added;
+the wake pattern then becomes an extra escalation step after the phone alarm.
+
 
 Two-channel e-stim, Bluetooth only. The **DG-LAB 4 app** on the trainee's
 phone is the bridge: it connects to a **WebSocket relay** and relays commands
@@ -416,17 +436,17 @@ fallbacks.
 
 ## 12. Travel and connectivity
 
-Away from home, the phone's hotspot runs all night and serves the trainer,
-the Lockbox; the same phone runs the DG-LAB app that bridges the Coyote.
+Away from home, the phone's hotspot runs all night and serves the trainer
+and the Lockbox. The same phone receives the alarms.
 
 - Hotspot band **2.4 GHz**; same name and password as the home Wi-Fi (WPA2),
   so no device needs reconfiguring.
 - Turn off the hotspot auto-off timeout and battery saving for it and for
-  the DG-LAB and ntfy apps; keep the phone charging.
+  MacroDroid and ntfy; keep the phone charging.
 - Data use is small.
 
 **Offline rule:** the service watches the trainer's `lastVisited`, the
-Lockbox's online state and the Coyote app connection. Any device offline during
+Lockbox's online state (and, later, the Coyote app connection). Any device offline during
 the window counts as missed sessions for that time (§7). Turning off the
 hotspot or the phone therefore costs debt.
 
@@ -454,8 +474,8 @@ hotspot or the phone therefore costs debt.
 
 ## 14. Open questions
 
-1. Coyote triggers and default limits (§10, §11), after an overnight
-   connection test of the DG-LAB app.
+1. MacroDroid on the trainee's phone: free-tier limits, alarm through Do
+   Not Disturb, stays running overnight.
 2. Starting goal ranges, tuned from the trainee's history (§6).
 3. Lockout if Give Up Control blocks the API token (§13.1). Test planned
    this week.
