@@ -54,8 +54,11 @@ later iteration (§11).
   filter). Per segment: `type`, `passed`, `percentGrade`, `points`,
   `durationMeasured/Target`, `repsMeasured/Target`, `speedMeasured/Target`,
   `targetDepth`, `targetWindow`, `longestDeepthroat`, `strokeLength`,
-  `distanceTravelled`, `order`. Only **completed** results appear; there is
-  no "session started" record.
+  `distanceTravelled`, `order`. Each **attempt** is its own record: a failed
+  pass/fail attempt and its retry both appear (same `order`). A session
+  record appears with no segments as soon as a session starts, so starts
+  and abandoned sessions are visible (observed 2026-12-01; confirm on more
+  sessions).
 - Plans: `PATCH /api/v1/dtt/templates/{id}` replaces the whole segment list
   (1–100 segments); `POST /api/v1/dtt/templates/{id}` activates it.
   Activating switches the dashboard's schedule type (`auto` = AI Schedule,
@@ -214,15 +217,18 @@ from keyholder settings, and never shown:
 ```yaml
 goal:
   types:                       # one is drawn each night, by weight
-    xp:              { weight: 1, range: [300, 600] }      # dashboard points earned
-    sessions_passed: { weight: 1, range: [2, 4] }          # sessions with every graded segment passed
-    minutes_in_zone: { weight: 1, range: [20, 45] }        # sum of grade × measured duration
+    xp:              { weight: 1, range: [1800, 2400] }    # dashboard points earned
+    sessions_passed: { weight: 1, range: [2, 3] }          # sessions with every graded segment passed
+    minutes_in_zone: { weight: 1, range: [30, 40] }        # sum of grade × measured duration
     mix:             { weight: 1, picks: 2 }               # two of the above, both required
   raise_after_punishment_night: 1   # step(s) added to every range after a punishment night
 ```
 
-- Ranges are examples; the starting values are tuned from the trainee's
-  history so a typical night is achievable but not certain.
+- Starting ranges come from the baseline in §9.5: one ~20-minute session at
+  the current level earns about 1,000 XP and about 17 minutes in the zone,
+  so two sessions a night are roughly 2,000 XP and 34 minutes. The ranges
+  sit around that, so a typical night is achievable but not certain, and
+  are re-tuned as levels rise.
 - The number of sessions follows from the goal; the maximum per night is
   random within the keyholder range, so neither the goal nor the count can
   be learned.
@@ -254,16 +260,22 @@ goal:
 
 ## 8. Pass/fail (stock firmware)
 
-Pass/fail is applied **by the service**, not on the device, because on stock
-firmware the device restarts the session after three strikes and retries may
-overwrite each other in the results.
+Observed on 2026-12-01: every attempt is uploaded as its own record, so
+failures are visible either way. The remaining difference is what happens
+after three strikes: on stock firmware the device restarts the whole session
+within about 5 seconds, far faster than the service can swap in a new plan.
 
-- On the device `passFailEnabled` is off; the service compares each
-  segment's `percentGrade` with its hidden threshold.
-- A failed segment costs 60 minutes and returns in a later session (on the
-  fly). Its third failure costs the third hour and the segment is dropped.
-- Thresholds: main segments drawn from 65–80%, push segments 50–60%.
-  Warm-up and cool-down are not graded.
+| Option | Retry | Every failure counted | Three strikes |
+|---|---|---|---|
+| **On device** (`passFailEnabled` on) | Immediate, on the device | Yes | Device restarts the same session (the service cannot prevent it) |
+| **By the service** (`passFailEnabled` off; service compares `percentGrade` with a hidden threshold) | In a later session | Yes | Segment dropped after its third failure; session not repeated |
+
+**Decision needed** (§14). Until then the design assumes **by the service**,
+which matches "that session is not repeated". Either way:
+- each failed attempt costs 60 minutes of debt; three strikes on a segment
+  cost 180 minutes;
+- thresholds: main segments 80–85%, push segments 70–75%, punishment drill
+  85%; warm-up and cool-down are not graded (from the baseline, §9.5).
 
 ## 9. Planner
 
@@ -316,6 +328,26 @@ on, failure and completion texts drawn from a keyholder-written list.
 - **No XP credit.** Failures add to the carry-over.
 - The next night is **tougher**: goal range raised (§6).
 - Cool-down last.
+
+### 9.5 Baseline (2026-12-01)
+
+Manual sessions written to `VK slot` through the API, hands-free:
+
+| Session | Depth | Segments | Graded result | Length | XP |
+|---|---|---|---|---|---|
+| "Easy" (not run) | 20 | 8 | — | ~16 min planned | — |
+| "A bit harder" + surprise | 22 | 9 (incl. surprise 50-rep burst at speed 125) | All passed first time, 91–100% | ~20 min | 1,064 |
+
+- Grades sit at 90–100% at this level, against pass marks of 75–80%:
+  the starting level is too easy. Endurance scores 100% (hold of 110 s).
+- Freeform improved to 91% (history average 86%); measured 166 strokes per
+  minute against a target of 140.
+- Timing for planning: Repetition ~1.8 s per rep at speed 105 (~1.6 s at
+  125), Bounce ~2.2 s per rep, Endurance and Freeform run to their set
+  duration. Freeform `duration` is in minutes.
+- The API's template `speed` values (Repetition/Bounce ~100, Endurance ~10,
+  Freeform = strokes per minute) do not map directly to measured speeds
+  (~30 cm/s for Repetition); levels are kept in template units.
 
 ## 10. Keyholder settings and limits
 
@@ -462,20 +494,22 @@ hotspot or the phone therefore costs debt.
 | Unlock a test lock via API | Works |
 | Lock before the box confirms | `pending`, no dates; `locked` with countdown once the box reports |
 | Lock time hidden on the trainee's dashboard | Confirmed by the user |
+| Pass/fail retries (2026-12-01) | Each attempt uploaded separately; failed attempt and retry both visible |
+| Session start (2026-12-01) | A session record with no segments appears when a session starts |
 
 **Still to test:**
 1. Give Up Control: do personal API tokens keep working (templates, lock
    start and extension), and can the owner still create or revoke tokens?
    Postponed (72-hour lockout); alternatively ask R+D.
-2. Whether pass/fail retries are uploaded separately (affects §8 only if
-   on-device pass/fail is reconsidered).
-3. Whether a 1-second lock extension sends the trainee a dashboard push
+2. Whether a 1-second lock extension sends the trainee a dashboard push
    (possible extra nudge).
 
 ## 14. Open questions
 
-1. MacroDroid on the trainee's phone: free-tier limits, alarm through Do
+1. Pass/fail on the device (immediate retry; three strikes restarts the
+   session) or by the service (retry in a later session; session not
+   repeated)? (§8)
+2. MacroDroid on the trainee's phone: free-tier limits, alarm through Do
    Not Disturb, stays running overnight.
-2. Starting goal ranges, tuned from the trainee's history (§6).
 3. Lockout if Give Up Control blocks the API token (§13.1). Test planned
    this week.
