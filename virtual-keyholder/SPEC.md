@@ -337,7 +337,11 @@ Manual sessions written to `VK slot` through the API, hands-free:
 |---|---|---|---|---|---|
 | "Easy" (not run) | 20 | 8 | — | ~16 min planned | — |
 | "A bit harder" + surprise | 22 | 9 (incl. surprise 50-rep burst at speed 125) | All passed first time, 91–100% | ~20 min | 1,064 |
+| "Harder" + surprise | 24, zone 2.6 | 9 (incl. surprise 180 s hold) | All passed first time, 93–100% ("too easy") | ~21 min | 1,034 |
 
+- Raising depth to 24, narrowing the zone to 2.6 cm and pass marks to
+  80–85% changed little: grades stayed at 93–100%. Endurance holds are
+  100% even at 180 s; Freeform runs faster than its target (171 vs 150).
 - Grades sit at 90–100% at this level, against pass marks of 75–80%:
   the starting level is too easy. Endurance scores 100% (hold of 110 s).
 - Freeform improved to 91% (history average 86%); measured 166 strokes per
