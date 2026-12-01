@@ -178,6 +178,23 @@ Runs only on nights before a workday (Sunday–Thursday nights). **Hard cap:
   If the store is lost, the fallback goal is "at least 2 sessions with every
   graded segment passed".
 
+## 4b. Gambles
+
+All four are active. Each draw is random, stored with its seed, and revealed
+only as described.
+
+| Gamble | Rule | When the trainee learns of it |
+|---|---|---|
+| **Double or nothing** | Sometimes offered after a failed attempt (default 1 in 3). Accept → a harder bonus segment is added to the next session: pass it and that failure's debt is cancelled; fail it and that debt doubles. Declining or ignoring leaves the debt as it is | Offer shown in the `VK slot` screen text ("Not yet" / "Session" name or completion message), later by phone notification; accepted by replying before the next session |
+| **Secret rule of the night** | Some nights (default 1 in 3) one hidden rule applies, e.g. one segment counts double, Freeform pass marks +5, a failed attempt costs 90 min, or the first session's XP counts double towards the goal | Revealed in the morning report |
+| **Wheel at lock-in** | A random night type at lock-in: standard (most likely), decoy (easy night), marathon (fewer, longer sessions), punishment-lite (higher goal) | Never stated; felt through the night |
+| **Bonus credits** | Beating the night's goal by a margin (default 25%) banks a credit; a credit cancels one future failed attempt (oldest first). Maximum 3 banked | Mentioned in the morning report |
+
+- Gambles never override the keyholder ceilings, the protected sleep block
+  or the 08:00 cap.
+- Double or nothing is never offered on a redemption session.
+- Errand tasks were considered and dropped for now.
+
 ## 5. Sessions, gaps and alerts
 
 ### Gaps
