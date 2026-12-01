@@ -154,6 +154,30 @@ Because the lock can only be extended, the 05:45 extension must be sent
 before 06:00. If the service is down, the lock simply ends at 06:00 (fails
 safe); the missed decision is applied the next night.
 
+## 4a. Morning, redemption and carry-over (current rules, replace §4 steps 4–5)
+
+Runs only on nights before a workday (Sunday–Thursday nights). **Hard cap:
+08:00** (work); the lock is never extended past it.
+
+| Time | Check |
+|---|---|
+| 05:40 | Goal met and debt 0 → nothing; the lock ends at 06:00. Otherwise extend the lock to **07:00** and write **redemption session 1** |
+| 06:00–06:45 | Redemption session 1: long (~40–45 min incl. warm-up and cool-down) and achievable (segments 2 steps below current level) but high pass marks (88–90%); three strikes on any segment fails it |
+| 06:50 | Passed → **all debt cleared**, lock ends 07:00. Failed or not done → extend the lock to **08:00** and write **redemption session 2** for 07:00–07:45 |
+| 07:50 | Passed → all debt cleared. Failed or not done → debt stays and carries over; the lock ends at 08:00 (cap) |
+
+- Sessions must finish by :45 so a failure can still be caught before the
+  lock ends: a self-lock can only be extended while it is running.
+- **Carry-over:** the next night is a **punishment night** (higher goal, more
+  sessions, extra wake-ups outside the protected sleep block) and its
+  **lock-in starts 1 hour earlier per carried hour** (earliest 18:00).
+- Debt is no longer paid off by the hour; only a passed redemption clears
+  it. XP counts towards the hidden goal and does not offset debt.
+- Debt can always be rebuilt from the API (failed attempts and abandoned
+  sessions are recorded); the hidden goal lives only in the service's store.
+  If the store is lost, the fallback goal is "at least 2 sessions with every
+  graded segment passed".
+
 ## 5. Sessions, gaps and alerts
 
 ### Gaps
