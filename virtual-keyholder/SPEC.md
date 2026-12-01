@@ -37,7 +37,7 @@ later iteration (§11).
 | Beyond 07:00 | Never. Remaining debt carries over to the next night |
 | Failed punishment session | Carries over |
 | Punishment session | Remedial drill scaled to debt, no XP credit, tougher next night |
-| Emergency unlock | Off in the lock template. The hardware backplate is the only (costly) emergency |
+| Emergency unlock | On in the lock template, with a penalty when used (§4a-2). The hardware backplate remains the last resort |
 | Lock time display | Hidden (`isTimeDisplayed: false`); confirmed hidden on the trainee's dashboard too |
 | Who sets limits | Keyholder settings only; the trainee cannot change them |
 | Alerts (iteration 1) | Phone alarm with sound and vibration through MacroDroid (free, Android), set in advance, "I'm awake" callback; ntfy as backup |
@@ -177,6 +177,23 @@ Runs only on nights before a workday (Sunday–Thursday nights). **Hard cap:
   sessions are recorded); the hidden goal lives only in the service's store.
   If the store is lost, the fallback goal is "at least 2 sessions with every
   graded segment passed".
+
+## 4a-2. Emergency unlock
+
+Software emergency unlock is **enabled** on the lock template. Using it ends
+the lock immediately and the Lockbox cannot lock again for 24 hours. The
+service detects it (no active lock, or an emergency end in the lock record)
+and applies, together:
+
+- **Debt:** the larger of +3 hours or doubling the current debt
+  (`debt = max(debt + 180, debt × 2)`).
+- **Cooldown night:** training is still required on the night the box cannot
+  lock; failures and missed sessions still add debt.
+- **Next lockable night** is a punishment night, with the earlier lock-in.
+- **All banked bonus credits are lost.**
+
+The service never starts or extends a lock after an emergency unlock; the
+next lock-in happens after the cooldown.
 
 ## 4b. Gambles
 
