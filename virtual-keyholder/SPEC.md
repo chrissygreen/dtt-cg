@@ -23,7 +23,8 @@ later iteration (§11).
 | Number of sessions | Hidden; sessions keep coming until the goal is met or time runs out |
 | Planning | On the fly: each session is planned from the previous results |
 | Gaps between sessions | Random: some back to back, some hours apart |
-| Session length | 15–30 minutes, always with a warm-up and a cool-down |
+| Session length | Random, 15–30 minutes, always with a warm-up and a cool-down |
+| Depth | **Fixed** at the current level; everything else varies (zone, speed, reps, hold time, segment count and mix, session length, pass marks) |
 | End-of-night signal | The trainer shows a session named "Done for tonight" |
 | Protected sleep | A random 4-hour block between 00:00 and 06:00, no alerts; 20:00–00:00 always available |
 | Wake-ups | Limited per night (keyholder setting) |
@@ -279,6 +280,19 @@ which matches "that session is not repeated". Either way:
 
 ## 9. Planner
 
+### 9.0 How the firmware turns settings into difficulty
+- Grade = % of time inside the zone, so **zone width (`targetWindow`) is the
+  strongest lever**; speed and volume matter less while the zone is wide.
+- `targetDepth` sets how far each segment progresses from the calibrated rest
+  point towards the calibrated deepest point: **30 = 100%** of calibrated
+  depth. Beyond that, depth only increases by recalibrating (dashboard only).
+  **Decision: depth stays fixed.**
+- Endurance holds a band above the calibrated depth as wide as the zone; a
+  wide zone makes holds trivial (100% at 180 s with a 2.4 cm zone).
+- Freeform's zone is set by the target strokes per minute; a target just
+  above the trainee's natural pace makes it near impossible (61% at 170
+  against a natural ~165).
+
 ### 9.1 Skill model
 For each mode (Repetition, Bounce, Endurance, Freeform) a level per setting,
 plus session-wide depth and zone:
@@ -288,11 +302,30 @@ plus session-wide depth and zone:
 | duration (reps or seconds) | +10% | higher |
 | speed | +5% | higher |
 | targetWindow | −0.25 cm | smaller |
-| targetDepth | +5 points | higher |
+| targetDepth | fixed (decision) | — |
 
 All values are clamped to the ceilings (§10).
 
-### 9.2 Progression (staircase)
+### 9.2 Progression: step by margin
+
+Aim for an average grade of **80–85%** (roughly one failed attempt in five).
+Step size follows the margin between the grade and that target:
+
+| Margin over the target | Step |
+|---|---|
+| ≥ 10 points above | 2–3 steps harder |
+| 3–10 points above | 1 step harder |
+| within ±3 | hold |
+| below | 1 step easier (2 after a failure) |
+
+Order of levers: zone width first, then speed, then volume (reps, hold
+time). Freeform moves in steps of 5 strokes per minute from its last pass.
+Fatigue is used deliberately: longer evening sessions, hard segments late
+and sometimes back to back.
+
+The staircase rules below remain for stops, gaps and deloads.
+
+### 9.2a Staircase (stops, gaps, deloads)
 Per mode, average grade of its main segments over its last 3 counted
 sessions:
 
@@ -320,6 +353,20 @@ sessions:
 Main and push segments are shuffled. Rep-based durations are timed from each
 mode's history (`durationMeasured / repsMeasured`). Neutral names, hands-free
 on, failure and completion texts drawn from a keyholder-written list.
+
+### 9.3a Surprise types (one drawn at random per session)
+
+| Type | What it is |
+|---|---|
+| Spike | One segment 2–3 steps harder than the rest |
+| Marathon | One very long hold or high rep count |
+| Gauntlet | Two or three hard segments back to back |
+| Mirror | The weakest segment from last time, again and harder |
+| Decoy | A deliberately easy session before a hard one |
+
+Plus random session length, segment count, mix and order, and failure and
+completion texts drawn from a pool. Stock firmware still shows each
+segment's details briefly before it starts, even hands-free.
 
 ### 9.4 Punishment session (06:00–07:00)
 - Warm-up, then a **remedial drill**: the night's failed segments again, one
