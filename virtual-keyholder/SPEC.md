@@ -647,5 +647,10 @@ hotspot or the phone therefore costs debt.
 2. MacroDroid on the trainee's phone (needed for alarms and night-time
    wake-ups on punishment nights).
 3. Lockout if Give Up Control blocks the API token (§13.1).
-4. The always-on service itself (until then the keyholder is run manually
+4. Lock extensions on 2 Dec: the box asked to unlock at 07:00, i.e. one hour
+   after the original 06:00 end, although the platform's +1 hour penalty and
+   the service's +1 hour extension (06:43, accepted by the API while the box
+   was offline) should have made it 08:00. Test extensions with an empty box
+   and a visible-time template before relying on them.
+5. The always-on service itself (until then the keyholder is run manually
    from a Claude session with scheduled checks).
