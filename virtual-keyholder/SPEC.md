@@ -97,6 +97,8 @@ later iteration (§11).
   counting down and syncs on reconnect.
 
 ### General
+- Session starts are visible in the API as session records with no
+  segments; failed attempts are separate records (same `order`).
 - Ultra required for API tokens and advanced template features.
 - 60 requests/minute per token. No webhooks: everything is polled.
 - The dashboard's own email and push notifications cannot be sent through
@@ -156,27 +158,34 @@ safe); the missed decision is applied the next night.
 
 ## 4a. Morning, redemption and carry-over (current rules, replace §4 steps 4–5)
 
-Runs only on nights before a workday (Sunday–Thursday nights). **Hard cap:
-08:00** (work); the lock is never extended past it.
+Runs only on training nights before a workday. **Hard cap: 08:00** (work);
+the lock is never extended past it. **One redemption session only.**
 
 | Time | Check |
 |---|---|
-| 05:40 | Goal met and debt 0 → nothing; the lock ends at 06:00. Otherwise extend the lock to **07:00** and write **redemption session 1** |
-| 06:00–06:45 | Redemption session 1: long (~40–45 min incl. warm-up and cool-down) and achievable (segments 2 steps below current level) but high pass marks (88–90%); three strikes on any segment fails it |
-| 06:50 | Passed → **all debt cleared**, lock ends 07:00. Failed or not done → extend the lock to **08:00** and write **redemption session 2** for 07:00–07:45 |
-| 07:50 | Passed → all debt cleared. Failed or not done → debt stays and carries over; the lock ends at 08:00 (cap) |
+| 05:40 | Goal met and debt 0 → nothing; the lock ends when its timer does. Otherwise make sure the lock runs to **07:00** (add time only if it would end earlier) and write the **redemption session** |
+| 05:40–06:45 | Redemption: long (~40 min incl. warm-up and cool-down), achievable (segments 2 steps below current level) but high pass marks (88–90%). The trainee may start as soon as it is written. Pass/fail is judged by the service, not the device (§8) |
+| 06:50 (or as soon as the result is in) | **Passed** → all debt cleared; the lock ends ~07:00. **Failed, incomplete or skipped** → see below |
 
-- Sessions must finish by :45 so a failure can still be caught before the
-  lock ends: a self-lock can only be extended while it is running.
-- **Carry-over:** the next night is a **punishment night** (higher goal, more
-  sessions, extra wake-ups outside the protected sleep block) and its
-  **lock-in starts 1 hour earlier per carried hour** (earliest 18:00).
-- Debt is no longer paid off by the hour; only a passed redemption clears
-  it. XP counts towards the hidden goal and does not offset debt.
-- Debt can always be rebuilt from the API (failed attempts and abandoned
-  sessions are recorded); the hidden goal lives only in the service's store.
-  If the store is lost, the fallback goal is "at least 2 sessions with every
-  graded segment passed".
+**Failed redemption (more costly than before):**
+- the lock is extended by 1 hour, to ~08:00 (the cap);
+- **the debt doubles** and carries over;
+- the next training night is a **punishment night** and its lock-in is at
+  **18:00**, whatever the debt.
+
+Other rules:
+- The redemption must finish before 06:50 so a failure is caught while the
+  lock is still running: a self-lock can only be extended while it runs.
+- **Carry-over** keeps until the next training night, however many days
+  away (no training nights are scheduled in between).
+- Debt is only cleared by a passed redemption. XP counts towards the hidden
+  goal and does not offset debt.
+- Debt can always be rebuilt from the API (every failed attempt and every
+  session start is recorded); the hidden goal lives only in the service's
+  store. If the store is lost, the fallback goal is "at least 2 sessions with
+  every graded segment passed".
+- **Schedule:** training nights are chosen by the trainee (the next is
+  Tuesday 8 December). Nights without training have no lock and no checks.
 
 ## 4a-2. Emergency unlock
 
@@ -591,6 +600,20 @@ Lockbox's online state (and, later, the Coyote app connection). Any device offli
 the window counts as missed sessions for that time (§7). Turning off the
 hotspot or the phone therefore costs debt.
 
+## 12a. Lessons from the first real night (1–2 Dec 2026)
+
+| Finding | Consequence for the design |
+|---|---|
+| **The platform adds lock time automatically for each failed on-device pass/fail attempt** (a `time_penalty` lock event at the exact second of each failure: 6 events). The trainee's dashboard showed a single **+1 hour** in total. Not documented; amounts are not exposed through the API | **On-device pass/fail stays off**; the service judges pass/fail (§8). Investigate the dashboard setting behind it; it could later be used deliberately as an instant consequence |
+| **Hidden time also hides `endDate` and `duration` from the owner's API token** | The service computes the lock's end: start + template duration + every extension it made (+ any platform penalties) and records each extension |
+| The lock template's duration only matters at start; the service extends a short template (2 h 45) to the target end right after the box confirms | Any short self-lock template works |
+| The Lockbox **disconnected** several times overnight (hotspot/hotel Wi-Fi); changes reach it only when it reconnects | Alert the trainee when the box goes offline in the window; avoid relying on an extension right at the end time |
+| **Freeform's stroke threshold rises through the segment** (0.5 cm → ~2.2 cm at depth 25); short strokes stop counting near the end, which feels like the sensor missing movement | Freeform targets in small steps; tell the trainee to lengthen strokes late in the segment |
+| After **three strikes** the trainer restarts with the template it already has; a session written in the meantime is only picked up after switching the trainer off and on | With on-device pass/fail off this no longer happens |
+| Every failed attempt and every session start (even empty) appear in the session list | Failures are always countable; abandoned starts are visible |
+| A full evening: 5 training sessions, ~4,800 XP; grades 80–95% after margin-based steps; redemption at 88–90% pass marks failed on 2 of 12 graded segments | Redemption pass marks are hard but fair; keep |
+| The trainee may start the redemption early | Allowed (§4a) |
+
 ## 13. API test results (2026-11-29)
 
 | Check | Result |
@@ -615,10 +638,10 @@ hotspot or the phone therefore costs debt.
 
 ## 14. Open questions
 
-1. Pass/fail on the device (immediate retry; three strikes restarts the
-   session) or by the service (retry in a later session; session not
-   repeated)? (§8)
-2. MacroDroid on the trainee's phone: free-tier limits, alarm through Do
-   Not Disturb, stays running overnight.
-3. Lockout if Give Up Control blocks the API token (§13.1). Test planned
-   this week.
+1. Which dashboard setting adds lock time for failed trainer attempts, and how
+   much per failure? Switch it off, or use it deliberately.
+2. MacroDroid on the trainee's phone (needed for alarms and night-time
+   wake-ups on punishment nights).
+3. Lockout if Give Up Control blocks the API token (§13.1).
+4. The always-on service itself (until then the keyholder is run manually
+   from a Claude session with scheduled checks).
