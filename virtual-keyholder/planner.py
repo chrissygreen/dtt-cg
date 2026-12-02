@@ -38,16 +38,16 @@ def seconds(seg):
     return seg["duration"] + OVERHEAD_S
 
 
-def segment(r, kind, hard=0, graded=True, pass_mark=None):
+def segment(r, kind, hard=0, graded=True, pass_mark=None, allow_rare=True):
     lv = LEVELS[kind]
     if kind in ("repetition", "bounce"):
         seg = {"type": kind, "duration": r.randint(*lv["reps"]) + hard * 12,
                "speed": lv["speed"] + hard * 6 + r.choice([-3, 0, 3])}
     elif kind == "endurance":
-        rare = r.random() < 1 / 6
+        rare = allow_rare and r.random() < 1 / 6
         seg = {"type": kind, "duration": r.randint(*(lv["rare_hold"] if rare else lv["hold"])), "speed": 10}
     else:
-        rare = r.random() < 1 / 6
+        rare = allow_rare and r.random() < 1 / 6
         seg = {"type": kind, "duration": 1, "speed": r.randint(*(lv["rare_rpm"] if rare else lv["rpm"]))}
     seg.update({"repeat": 1, "passFailEnabled": False})  # pass/fail judged by the service
     if graded:
@@ -75,7 +75,7 @@ def plan(redemption=False, punishment=False, seed=None):
     while used < minutes * 60 - 45:
         kind = r.choices(list(weights), list(weights.values()))[0]
         mark = r.choice([86, 88, 90]) if redemption else None
-        seg = segment(r, kind, -1 if redemption else hard, True, mark)
+        seg = segment(r, kind, -1 if redemption else hard, True, mark, allow_rare=not redemption)
         if used + seconds(seg) > minutes * 60 + 60:
             break
         body.append(seg)
