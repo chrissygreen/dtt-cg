@@ -10,6 +10,37 @@ Stock firmware on every device. All value is in the orchestration, which runs
 on the R+D Dashboard API plus a phone alarm. E-stim (DG-Lab Coyote 3) is a
 later iteration (§11).
 
+## 0. Current rules (v2, from Tuesday 8 December 2026)
+
+These override anything below that disagrees. Aim: **a balance of enjoyment
+and challenge**, with little impact on sleep.
+
+**Training nights:** usually **Tuesday and Wednesday** (chosen by the
+trainee). Other nights: no lock, no training, no checks.
+
+| Time | What happens |
+|---|---|
+| 20:00 (18:00 on a punishment night) | Lock-in. The lock is set to end at 06:00; the extension is sent straight away, while the box is online |
+| 20:00–22:30 | Training. **2–3 sessions, about 60–75 minutes of training in total**, at random times within the evening. The hidden goal is set so it can be met within that |
+| ~22:00 | If there is debt, the **last session of the evening is the redemption** (long-ish, achievable, high pass marks). Passed → all debt cleared |
+| By 22:30 | Training finished. "Done for tonight". **Nothing overnight: no alarms, no wake-ups** |
+| Failed or skipped redemption (decided by ~22:30) | The lock is extended straight away to the **07:30 cap**; the **debt doubles** and carries over; the next training night is a **punishment night** (18:00 lock-in, harder goal within the same 75-minute cap) |
+| 06:00 / 07:30 | The lock ends by itself. No morning session |
+
+**Difficulty:**
+- Aim for average grades of **85–90%** (fewer failures; the challenge comes
+  from variety, surprises and the occasional hard segment).
+- **Freeform:** normally 60 s at **100–120 strokes per minute**; faster than
+  120 only rarely (at most 1 Freeform segment in 6). Remember its stroke
+  threshold rises during the segment (§12a).
+- **Endurance:** normally **60–120 s** holds; longer holds only rarely (at most
+  1 Endurance segment in 6). Long holds are manageable but dull.
+- Keep sessions varied: Repetition and Bounce carry most of the volume;
+  surprises, decoy nights and bonus credits stay, to keep it enjoyable.
+
+**Why:** night 1 (1–2 Dec) needed 5 sessions (~2 hours), an early-morning
+redemption and a lock to 07:30, which was too demanding to repeat weekly.
+
 ## 1. Decisions
 
 | Topic | Decision |
@@ -18,23 +49,23 @@ later iteration (§11).
 | Accounts | One account (the trainee's). No keyholder account |
 | Lock type | Self-lock, started by the service |
 | Lockout | Must not rely on honour. Give Up Control is the intended mechanism; its effect on API tokens is still to be tested (§13) |
-| Nightly cycle | Lock 20:00–06:00 Europe/London, training required inside it |
+| Nightly cycle | Lock from 20:00 (18:00 on punishment nights) to 06:00 Europe/London; training 20:00–22:30 only (§0) |
 | Goal | Hidden, randomised each night |
-| Number of sessions | Hidden; sessions keep coming until the goal is met or time runs out |
+| Number of sessions | Hidden; capped at 2–3 sessions / ~60–75 min of training per night (§0) |
 | Planning | On the fly: each session is planned from the previous results |
-| Gaps between sessions | Random: some back to back, some hours apart |
-| Session length | Random, 15–30 minutes, always with a warm-up and a cool-down |
+| Gaps between sessions | Random within the evening; no night-time sessions (§0) |
+| Session length | Random, 15–25 minutes, always with a warm-up and a cool-down |
 | Depth | **Fixed** at the current level; everything else varies (zone, speed, reps, hold time, segment count and mix, session length, pass marks) |
 | End-of-night signal | The trainer shows a session named "Done for tonight" |
-| Protected sleep | A random 4-hour block between 00:00 and 06:00, no alerts; 20:00–00:00 always available |
-| Wake-ups | Limited per night (keyholder setting) |
+| Protected sleep | The whole night: no alarms or sessions after 22:30 (§0) |
+| Wake-ups | None (§0) |
 | Failed segment | +60 minutes of debt, including push segments |
 | Three strikes | +180 minutes (3 failures); that segment is not repeated |
 | Deliberate stop / abandoned session | Punished: +60 minutes per segment not completed |
 | Missed session | +60 minutes per session |
 | XP | Dashboard `points`; 1 XP = 1 minute off the debt |
-| Morning | Goal missed or debt left → redemption session; a failed redemption extends the lock to the 07:30 cap (§4a) |
-| Beyond 07:00 | Never. Remaining debt carries over to the next night |
+| Morning | No morning session. Redemption is the last session of the evening (§0); a failed redemption extends the lock to the 07:30 cap |
+| Beyond 07:30 | Never. Remaining debt carries over to the next training night |
 | Failed punishment session | Carries over |
 | Punishment session | Remedial drill scaled to debt, no XP credit, tougher next night |
 | Emergency unlock | On in the lock template, with a penalty when used (§4a-2). The hardware backplate remains the last resort |
@@ -285,9 +316,9 @@ from keyholder settings, and never shown:
 ```yaml
 goal:
   types:                       # one is drawn each night, by weight
-    xp:              { weight: 1, range: [1800, 2400] }    # dashboard points earned
-    sessions_passed: { weight: 1, range: [2, 3] }          # sessions with every graded segment passed
-    minutes_in_zone: { weight: 1, range: [30, 40] }        # sum of grade × measured duration
+    xp:              { weight: 1, range: [1600, 2400] }    # dashboard points earned
+    sessions_passed: { weight: 1, range: [2, 2] }          # sessions with every graded segment passed
+    minutes_in_zone: { weight: 1, range: [28, 38] }        # sum of grade × measured duration
     mix:             { weight: 1, picks: 2 }               # two of the above, both required
   raise_after_punishment_night: 1   # step(s) added to every range after a punishment night
 ```
