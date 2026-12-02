@@ -638,8 +638,12 @@ hotspot or the phone therefore costs debt.
 
 ## 14. Open questions
 
-1. Which dashboard setting adds lock time for failed trainer attempts, and how
-   much per failure? Switch it off, or use it deliberately.
+1. Failed-attempt lock penalty: the dashboard's pass/fail settings for a
+   segment show a **+1 hour** lock penalty (not exposed in the template API).
+   Six failure events on 1 Dec showed as a single +1 hour on the dashboard, so
+   whether it applies per attempt, per segment or once per lock is unclear.
+   Kept unused (on-device pass/fail off); test with an empty box before using
+   it deliberately.
 2. MacroDroid on the trainee's phone (needed for alarms and night-time
    wake-ups on punishment nights).
 3. Lockout if Give Up Control blocks the API token (§13.1).
