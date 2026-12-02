@@ -33,7 +33,7 @@ later iteration (§11).
 | Deliberate stop / abandoned session | Punished: +60 minutes per segment not completed |
 | Missed session | +60 minutes per session |
 | XP | Dashboard `points`; 1 XP = 1 minute off the debt |
-| Morning | Goal missed or debt left → lock extended to 07:00 and a punishment session 06:00–07:00 |
+| Morning | Goal missed or debt left → redemption session; a failed redemption extends the lock to the 07:30 cap (§4a) |
 | Beyond 07:00 | Never. Remaining debt carries over to the next night |
 | Failed punishment session | Carries over |
 | Punishment session | Remedial drill scaled to debt, no XP credit, tougher next night |
@@ -158,8 +158,8 @@ safe); the missed decision is applied the next night.
 
 ## 4a. Morning, redemption and carry-over (current rules, replace §4 steps 4–5)
 
-Runs only on training nights before a workday. **Hard cap: 08:00** (work);
-the lock is never extended past it. **One redemption session only.**
+Runs only on training nights before a workday. **Hard cap: 07:30** (work;
+set by the trainee on 2 Dec, replacing 08:00); the lock is never extended past it. **One redemption session only.**
 
 | Time | Check |
 |---|---|
@@ -168,7 +168,7 @@ the lock is never extended past it. **One redemption session only.**
 | 06:50 (or as soon as the result is in) | **Passed** → all debt cleared; the lock ends ~07:00. **Failed, incomplete or skipped** → see below |
 
 **Failed redemption (more costly than before):**
-- the lock is extended by 1 hour, to ~08:00 (the cap);
+- the lock is extended to the 07:30 cap;
 - **the debt doubles** and carries over;
 - the next training night is a **punishment night** and its lock-in is at
   **18:00**, whatever the debt.
@@ -217,7 +217,7 @@ only as described.
 | **Bonus credits** | Beating the night's goal by a margin (default 25%) banks a credit; a credit cancels one future failed attempt (oldest first). Maximum 3 banked | Mentioned in the morning report |
 
 - Gambles never override the keyholder ceilings, the protected sleep block
-  or the 08:00 cap.
+  or the 07:30 cap.
 - Double or nothing is never offered on a redemption session.
 - Errand tasks were considered and dropped for now.
 
