@@ -20,7 +20,7 @@ function num(v, dflt) { var n = Number(v); return isNaN(n) || v === "" || v === 
 
 // Progress markers: XToys logs "Set Variable (vk_status=...)" for these.
 function mark(msg) {
-  try { callAction({ "type": "updateVariable", "variable": "vk_status", "value": String(msg) }); } catch (e) {}
+  try { setVariable("vk_status", String(msg)); } catch (e) {}
 }
 
 var lastGo = "";          // ignore replays of a command already handled
@@ -33,8 +33,13 @@ var capPct = MAX_PCT;    // per-run cap (lowered for training profiles)
 function setPct(p) {
   p = clamp(Math.round(p), 0, capPct);
   if (!firstOutputMarked && p > 0) { firstOutputMarked = true; mark("output " + p + "%"); }
-  callAction({ "type": "updateComponent", "channel": CHANNEL, "action": "setVolume",
-               "rampTime": 0, "percentVolume": String(p) });
+  try {
+    callAction({ "type": "updateComponent", "channel": CHANNEL, "action": "setVolume",
+                 "rampTime": 0, "percentVolume": String(p) });
+  } catch (e) {
+    mark("setPct error: " + (e && e.message ? e.message : String(e)));
+    throw e;
+  }
 }
 
 function inTest() { return Date.now() < testUntil; }
@@ -261,3 +266,5 @@ function play() {
 }
 
 registerTrigger({ "type": "variableChange", "variable": "vk_go" }, function () { play(); });
+
+setVariable("vk_status", "script loaded");
