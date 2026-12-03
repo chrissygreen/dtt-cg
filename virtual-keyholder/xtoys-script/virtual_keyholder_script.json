@@ -50,9 +50,8 @@
   "globalTriggers": [
     {
       "type": "componentState",
-      "event": "action",
       "action": "play",
-      "channel": "shared-webhook-a",
+      "channel": "webhook-a",
       "actions": [
         {
           "type": "updateVariable",
@@ -79,13 +78,13 @@
           "value": "{timestamp}",
           "variable": "vk_go"
         }
-      ]
+      ],
+      "parsedAction": "play"
     },
     {
       "type": "componentState",
-      "event": "action",
       "action": "stop",
-      "channel": "shared-webhook-a",
+      "channel": "webhook-a",
       "actions": [
         {
           "type": "updateVariable",
@@ -99,20 +98,8 @@
           "rampTime": 0,
           "percentVolume": "0"
         }
-      ]
-    },
-    {
-      "type": "componentState",
-      "event": "action",
-      "action": "test",
-      "channel": "shared-webhook-a",
-      "actions": [
-        {
-          "type": "updateVariable",
-          "value": "{timestamp}",
-          "variable": "vk_test"
-        }
-      ]
+      ],
+      "parsedAction": "stop"
     }
   ],
   "jobs": {
@@ -126,16 +113,15 @@
   },
   "queues": [],
   "channels": {
+    "webhook-a": {
+      "name": null,
+      "type": "webhook",
+      "outbound": false,
+      "hideWebhookInfo": false
+    },
     "part-estim-a": {
       "name": null,
       "type": "part-estim"
-    },
-    "shared-webhook-a": {
-      "name": null,
-      "type": "shared-webhook",
-      "defined": "userHost",
-      "outbound": true,
-      "webhookID": "5Xq42rnr1vfi"
     }
   },
   "controls": [],

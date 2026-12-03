@@ -6,6 +6,13 @@ through a webhook; precise patterns run in the script's Custom JavaScript
 `guide.xtoys.app`). Profiles are added one at a time; **X3 Uneven thrust**
 is first, for review.
 
+**Current setup (3 Dec, evening): the script uses the account's PRIVATE
+webhook** (block type `webhook`, channel `webhook-a`; it has no ID field and
+uses the account's private ID automatically). Shared Webhook in Host mode
+connected but never delivered messages to the script. Import
+`virtual_keyholder_script.json`; the sections below describe the earlier
+Shared Webhook attempt.
+
 Names of menus and blocks below follow the XToys guide. **As built (3 Dec):**
 the webhook was created with "Create Public Webhook" under Shared Webhooks
 (ID `5Xq42rnr1vfi`); the Shared Webhook block must be in **User Defined (Host)**
