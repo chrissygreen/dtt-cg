@@ -8,7 +8,7 @@
 // --- Settings -----------------------------------------------------------
 // The E-Stim output's channel name. Find it in the script's full Export,
 // in the "channels": {} section (for example "generic-1-a"). Replace below.
-var CHANNEL = "REPLACE_WITH_CHANNEL_NAME";
+var CHANNEL = "part-estim-a";   // E-Stim block channel (from the script Export)
 var MAX_PCT = 85;            // absolute cap (100% = ABox dial setting)
 var MAX_SECONDS = 180;       // longest X3 run
 var WINDOW_START_H = 18.0;   // 18:00
@@ -35,15 +35,14 @@ function inWindow() {
   return h >= WINDOW_START_H && h <= WINDOW_END_H;
 }
 
-// True if a stop was requested after this run started.
-function aborted(startedAt) {
-  var a = Number(getVariable("vk_abort") || 0);
-  return a > startedAt;
-}
+// A run remembers vk_abort when it starts; any change means "stop". This works
+// whatever units {timestamp} uses. startedAt is the run's token (see runX3).
+function abortToken() { return String(getVariable("vk_abort")); }
+function aborted(startedAt) { return abortToken() !== startedAt.abort; }
 
 // Sleep in small slices so a stop is noticed within ~100 ms.
 function waitMs(ms, startedAt) {
-  var end = Date.now() + ms;
+  var end = Date.now() + ms;   // startedAt is the run object {t0, abort}
   while (Date.now() < end) {
     if (aborted(startedAt)) { return false; }
     sleep(Math.min(100, end - Date.now()));
@@ -70,6 +69,7 @@ function thrust(level, inMs, startedAt) {
 
 function runX3() {
   var t0 = Date.now();
+  var run = { t0: t0, abort: abortToken() };
   if (!inWindow()) { console.log("X3 refused: outside 18:00-22:30"); return; }
   var seconds = clamp(Number(getVariable("vk_x3_seconds") || 120), 10, MAX_SECONDS);
   var dur = seconds * 1000;
@@ -85,31 +85,31 @@ function runX3() {
 
     if (Date.now() >= nextPush && left > 6000) {     // deep push
       setPct(75);
-      ok = waitMs(rnd(2500, 4000), t0);
+      ok = waitMs(rnd(2500, 4000), run);
       setPct(0);
       nextPush = Date.now() + rnd(10000, 15000);
-      ok = ok && waitMs(rnd(700, 1300), t0);
+      ok = ok && waitMs(rnd(700, 1300), run);
       continue;
     }
 
     if (Math.random() < 1 / 6) {                     // flurry
       var n = Math.random() < 0.5 ? 2 : 3;
       for (var i = 0; ok && i < n; i++) {
-        ok = thrust(level, rnd(220, 320), t0) && waitMs(rnd(280, 420), t0);
+        ok = thrust(level, rnd(220, 320), run) && waitMs(rnd(280, 420), run);
       }
-      ok = ok && waitMs(rnd(500, 900), t0);
+      ok = ok && waitMs(rnd(500, 900), run);
       continue;
     }
 
     var hard = Math.random() < 1 / 8 ? 8 : 0;        // occasional harder stroke
-    ok = thrust(level + hard, rnd(350, 600), t0);
-    ok = ok && waitMs(rnd(600, 1300), t0);
+    ok = thrust(level + hard, rnd(350, 600), run);
+    ok = ok && waitMs(rnd(600, 1300), run);
     if (ok && Math.random() < 0.1) {                 // reset pause
-      ok = waitMs(rnd(1500, 2500), t0);
+      ok = waitMs(rnd(1500, 2500), run);
     }
   }
   setPct(0);
-  console.log(aborted(t0) ? "X3 stopped early" : "X3 done");
+  console.log(aborted(run) ? "X3 stopped early" : "X3 done");
 }
 
 registerTrigger({ "type": "variableChange", "variable": "vk_x3_go" }, function () { runX3(); });

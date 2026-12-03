@@ -6,8 +6,14 @@ through a webhook; precise patterns run in the script's Custom JavaScript
 `guide.xtoys.app`). Profiles are added one at a time; **X3 Uneven thrust**
 is first, for review.
 
-Names of menus and blocks below follow the XToys guide; small wording
-differences in the editor are possible.
+Names of menus and blocks below follow the XToys guide. **As built (3 Dec):**
+the webhook was created with "Create Public Webhook" under Shared Webhooks
+(ID `5Xq42rnr1vfi`, Hardcoded (Guest) ID mode, outbound messages off); the
+output block is the **E-Stim** block (channel `part-estim-a`; "output 0" is
+its Strength = 0%); the webhook block's channel is `shared-webhook-a`;
+XToys' own "J-Main ▶" initial action is kept first; triggers are Block →
+Shared Webhook → Action Received. The script has Import/Export (⋮ menu,
+full JSON); importing likely replaces the whole script.
 
 ## 0. Webhook (once)
 
