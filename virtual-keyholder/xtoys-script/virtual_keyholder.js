@@ -261,7 +261,7 @@ function play() {
   } catch (e) {
     mark("error " + name + ": " + (e && e.message ? e.message : String(e)));
   } finally {
-    if (run.id === runSeq) { capPct = MAX_PCT; setPct(0); }
+    if (run.id === runSeq) { capPct = MAX_PCT; try { setPct(0); } catch (e2) {} }
   }
 }
 
