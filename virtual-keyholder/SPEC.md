@@ -676,6 +676,60 @@ remove minutes; lock mode during a period.
   sitting or kneeling rather than standing in heels.
 - Power bank only, never mains.
 
+## 11b. XToys as the device platform (preferred route for later iterations)
+
+XToys (`xtoys.app`) is a browser-based platform that drives a very wide range
+of devices (Lovense and other vibrators, DG-Lab Coyote, PiShock, OpenShock,
+OSSM, E-Stim Systems 2B, audio-driven e-stim boxes, Intiface/Buttplug) and
+runs user-built **scripts**. Findings below come from the help text built into
+the app (checked 3 Dec 2026); XToys publishes no separate developer docs.
+
+**Inbound webhook (service → XToys):**
+- Generate a **Webhook ID** in XToys settings; scripts that use webhooks
+  react to it while running.
+- Plain HTTP GET, actions and parameters defined by the script, e.g.
+  `https://xtoys.app/webhook?id=<ID>&action=set-intensity&intensity=50` or
+  `...&action=temporary-on&seconds=5&intensity=100`. A WebSocket form exists
+  at `wss://webhook.xtoys.app/<ID>`.
+- The Webhook ID works like a password: anyone with it can trigger devices.
+  Store it as a secret; never put it in chat or the repository.
+- Scripts can also define **outbound webhooks** (XToys → service), usable for
+  acknowledgements or device feedback.
+- No Premium requirement for webhooks was found in the app text (Premium
+  covers things like faster message updates, more video guests, extra voices).
+
+**How the service would use it:** one integration for all physical feedback.
+The service sends simple events (`wake`, `punish` with a level, `reward`,
+`stop`); a keyholder-written XToys script maps them to devices, with
+intensity limits set in the script and on the devices. This replaces the
+DG-Lab relay design in §11 for the Coyote (XToys connects to it over the
+phone's Bluetooth).
+
+**Constraints:** XToys must stay open and connected on the device running it
+(background tabs can be throttled; acceptable because v2 training ends by
+22:30); it is a third-party service that sees the events; no official,
+versioned API, so behaviour can change.
+
+### ABox MK2 (E-Stim Systems)
+
+- The ABox MK2 is an **audio-driven** e-stim box: it has no Bluetooth, Wi-Fi
+  or API. It is driven by a **line-in** (or its microphone) and four manual
+  controls.
+- XToys drives it through its **"Audio E-Stim"** output: XToys generates the
+  stereo e-stim audio on the device it runs on, whose headphone output (or a
+  USB-C audio adapter) is cabled to the ABox line-in.
+- **Intensity is bounded by hardware:** the ABox's own level controls and the
+  device's volume set the maximum; XToys/the service only vary the signal
+  below that. Set the ABox levels before every session.
+- **Use a dedicated device** (an old phone or tablet) for XToys and the ABox.
+  Any other sound on that device (notifications, the alarm, calls, media)
+  would go straight to the electrodes. The trainee's own phone keeps the
+  alarm (MacroDroid) and ntfy.
+- Electrode placement below the waist; never a current path across the chest.
+- The general e-stim rules in §11 (waking pulses capped low, punishment
+  within limits, nothing during sleep, never during a session unless designed
+  for it) apply.
+
 ## 12. Travel and connectivity
 
 Away from home, the phone's hotspot runs all night and serves the trainer
@@ -745,5 +799,7 @@ hotspot or the phone therefore costs debt.
    was offline) should have made it 08:00. Test extensions with an empty box
    and a visible-time template before relying on them.
 5. MagBound (later): which timer version (V1/V2), and is there a V2 cloud API?
-6. The always-on service itself (until then the keyholder is run manually
+6. XToys (later): write the keyholder script (actions, limits), test the webhook
+   on the free tier, and set up a dedicated device for audio e-stim (ABox MK2).
+7. The always-on service itself (until then the keyholder is run manually
    from a Claude session with scheduled checks).
