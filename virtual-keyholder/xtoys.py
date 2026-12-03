@@ -7,17 +7,19 @@ Calls profiles by name. Each call is a JSON POST to
 The private ID works like a password: it is read from XTOYS_PRIVATE_WEBHOOK_ID
 or a 0600 file (~/.vk_xtoys_private_id), and never printed, logged or committed.
 
-Profiles (XToys script virtual_keyholder_script.json, see STIM_PROFILES.md):
-  glow p1=grade | bedtime p1=minutes | edge | treat | verdict p1=1/0 p2=grade
-  jolt | reminder | metronome p1=bpm p2=insistent(0/1) p3=minutes
-  distraction p1=minutes | denial | irritant p1=seconds | thrust p1=seconds
-  correction p1=repeats | stop
+Profiles are XToys Jobs, one webhook action each (xtoys-script/build_jobs.py):
+  glow p1=grade | bedtime p1=minutes | edge | treat
+  verdict --pass/--fail (p1=grade on pass) | jolt | reminder
+  metronome p1=bpm p3=minutes [--insistent] | distraction p1=minutes
+  denial | irritant p1=seconds | thrust p1=seconds
+  correction p1=repeats (sent 1-3 times, 8 s apart) | stop
 Hard limits are enforced here as well as in the script's JavaScript.
 
 Usage (dry run by default; add --live to really send):
     python3 xtoys.py stop
     python3 xtoys.py thrust --p1 120
-    python3 xtoys.py verdict --p1 1 --p2 92
+    python3 xtoys.py verdict --pass --p1 92
+    python3 xtoys.py metronome --p1 110 --p3 20 --insistent
 """
 
 import argparse
@@ -51,6 +53,9 @@ STATE_FILE = os.environ.get("XTOYS_STATE_FILE", os.path.expanduser("~/.vk_xtoys_
 
 PROFILES = ["glow", "bedtime", "edge", "treat", "verdict", "jolt", "reminder",
             "metronome", "distraction", "denial", "irritant", "thrust", "correction"]
+# Parameters each XToys action reads; anything else is not sent.
+PARAMS = {"glow": ("p1",), "bedtime": ("p1",), "verdict_pass": ("p1",), "metronome": ("p1", "p3"),
+          "metronome_insistent": ("p1", "p3"), "distraction": ("p1",), "irritant": ("p1",), "thrust": ("p1",)}
 
 LIMITS = {
     "cooldown_s": 120,                    # between punishment profiles
@@ -121,25 +126,32 @@ def post(payload, live):
     return False
 
 
-def send(profile, live=False, magbound_active=False, p1=None, p2=None, p3=None, test=False):
+def send(profile, live=False, magbound_active=False, p1=None, p2=None, p3=None, test=False,
+         passed=None, insistent=False):
     state = load_state()
     reason = check(profile, magbound_active, state, test)
     if reason:
         print(f"REFUSED  {profile}: {reason}")
         return False
-    if profile == "stop":
-        payload = {"action": "stop"}
-    else:
-        payload = {"action": "play", "profile": profile}
-        for k, v in (("p1", p1), ("p2", p2), ("p3", p3)):
-            if v is not None:
-                payload[k] = v
-    if test and profile != "stop":
-        # Test mode: the script allows play outside 18:00-22:30 for 15 min, capped at 30%.
-        if not post({"action": "test"}, live):
+    action = profile
+    if profile == "verdict":
+        if passed is None:
+            print("REFUSED  verdict: say --pass or --fail")
             return False
-        time.sleep(1)
-    ok = post(payload, live)
+        action = "verdict_pass" if passed else "verdict_fail"
+    if profile == "metronome" and insistent:
+        action = "metronome_insistent"
+    payload = {"action": action}
+    values = {"p1": p1, "p2": p2, "p3": p3}
+    for k in PARAMS.get(action, ()):
+        if values[k] is not None:
+            payload[k] = int(values[k]) if float(values[k]).is_integer() else values[k]
+    repeats = max(1, min(3, int(p1 or 1))) if profile == "correction" else 1
+    ok = True
+    for i in range(repeats):
+        if i:
+            time.sleep(8 if live else 0)
+        ok = post(payload, live) and ok
     if ok and live and profile in PUNISHMENTS and not test:
         night = now().date().isoformat()
         if state.get("night") != night:
@@ -158,10 +170,12 @@ def main():
     p.add_argument("--p3", type=float)
     p.add_argument("--live", action="store_true", help="really send (default is a dry run)")
     p.add_argument("--magbound-active", action="store_true")
-    p.add_argument("--test", action="store_true",
-                   help="electrode-free test: allowed outside 18:00-22:30, script caps output at 30%%")
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--pass", dest="passed", action="store_true", default=None)
+    g.add_argument("--fail", dest="passed", action="store_false")
+    p.add_argument("--insistent", action="store_true")
     a = p.parse_args()
-    send(a.profile, a.live, a.magbound_active, a.p1, a.p2, a.p3, a.test)
+    send(a.profile, a.live, a.magbound_active, a.p1, a.p2, a.p3, passed=a.passed, insistent=a.insistent)
 
 
 if __name__ == "__main__":
