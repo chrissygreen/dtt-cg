@@ -615,6 +615,67 @@ Alternatives considered: PiShock and OpenShock (hub-based; vibration and
 shock), Lovense (vibration only), XToys (needs a session kept open). Kept as
 fallbacks.
 
+## 11a. MagBound magnetic time lock (later iteration)
+
+Not part of the current iteration. Kept so the design is ready if added.
+
+**Hardware.** MagBound electromagnetic time lock (about 40 kg holding force;
+opens when power is lost, fail-open) controlled by a **Smart Timer**:
+V1 (ESP8266, 12 V) or V2 "Remote Connect" (ESP32-C3, USB-C, power bank only).
+The timer's right-hand accessory jack takes an **external reset button** that
+opens the lock and resets the timer. Accessories: wrist cuff, hand pillory,
+hand–foot pillory, yoke.
+
+**Local API v1.3.0** (PDF from the vendor's Discord): plain HTTP GET on the
+timer (`http://timer.local/` or its IP), **no authentication**, one request at
+a time (wait for each response).
+
+| Endpoint | Does |
+|---|---|
+| `setMagnetLock?t_state=1&i_state=<ms>` | Close and start a countdown (max 24 h); opens at zero |
+| `setMagnetLock?t_state=0` | Stop and open |
+| `getTimer` | `remaining_ms;lock_state;paused` |
+| `isAlive` | "Locked" / "Unlocked" |
+| `reset` | Reset countdown and open |
+| `setLockMode?l_state=0/1`, `getLockMode` | Block changes; a running countdown can then not be stopped via the API |
+| `pause`, `resume` | Pause keeps the lock **closed with no countdown** |
+
+No add/deduct-time endpoint: adjusting means re-issuing `setMagnetLock` with
+the new remaining time (behaviour to be tested with nobody attached). No cloud
+API in this document; V2 Remote Connect (account at
+`dashboard.ageofbondage.com`, expiring **Access Links**) may have a separate
+API (ask on the vendor's Discord).
+
+**Alternative firmware:** OpenSmartTimer (AGPL-3.0, release candidate):
+local JSON API with start/stop/pause/adjust/lock-controls and live status,
+V2 Bluetooth app, and an experimental self-hosted relay with time-limited
+partner links.
+
+**Reaching it from the cloud service.** The local API is only reachable on the
+timer's network, so a bridge is needed: the trainee's phone running
+MacroDroid (webhook from the service → HTTP GET to the timer's IP on the
+phone's hotspot or home Wi-Fi). A V2 cloud API, if available, would remove
+the bridge.
+
+**Uses considered:** keyholder-set restraint periods between sessions;
+failures add minutes to the next period (within a cap), strong sessions
+remove minutes; lock mode during a period.
+
+**Rules (hard limits):**
+- **Never use `pause`** (indefinite closure if the connection or service fails).
+- Every period is a fixed countdown within a keyholder cap (e.g. 10–30 min),
+  only while awake in the evening; never overnight.
+- Lock mode only with the **external reset button and the power bank within
+  reach**; using either is never penalised.
+- Private networks only (hotspot/home), never hotel or public Wi-Fi: the API
+  has no authentication.
+- Status shows only that the magnet is powered, not that the trainee is
+  restrained: compliance is honour-based or by private photo.
+- Wrists only; hands in front during any training; nothing on the neck or
+  chest; never above head height (sudden release); not bearing body weight;
+  sitting or kneeling rather than standing in heels.
+- Power bank only, never mains.
+
 ## 12. Travel and connectivity
 
 Away from home, the phone's hotspot runs all night and serves the trainer
@@ -683,5 +744,6 @@ hotspot or the phone therefore costs debt.
    the service's +1 hour extension (06:43, accepted by the API while the box
    was offline) should have made it 08:00. Test extensions with an empty box
    and a visible-time template before relying on them.
-5. The always-on service itself (until then the keyholder is run manually
+5. MagBound (later): which timer version (V1/V2), and is there a V2 cloud API?
+6. The always-on service itself (until then the keyholder is run manually
    from a Claude session with scheduled checks).
