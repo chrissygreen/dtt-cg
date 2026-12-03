@@ -9,6 +9,9 @@ var MAX_PCT = 85;              // absolute cap
 var MAX_PCT_TRAINING = 50;     // P1/P2, which run during a session
 var WINDOW_START_H = 18.0;     // 18:00
 var WINDOW_END_H = 22.5;       // 22:30
+var TEST_CAP_PCT = 30;         // test mode: allowed outside the window, but capped
+var TEST_MINUTES = 15;         // test mode switches itself off after this
+var testUntil = 0;
 
 // ---------------------------------------------------------------- helpers
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -24,7 +27,10 @@ function setPct(p) {
                "rampTime": 0, "percentVolume": String(p) });
 }
 
+function inTest() { return Date.now() < testUntil; }
+
 function inWindow() {
+  if (inTest()) { return true; }
   var d = new Date();
   var h = d.getHours() + d.getMinutes() / 60;
   return h >= WINDOW_START_H && h <= WINDOW_END_H;
@@ -226,7 +232,8 @@ function play() {
   if (!inWindow()) { console.log(name + " refused: outside 18:00-22:30"); return; }
   var run = newRun();
   capPct = TRAINING[name] ? MAX_PCT_TRAINING : MAX_PCT;
-  console.log("play " + name);
+  if (inTest()) { capPct = Math.min(capPct, TEST_CAP_PCT); }
+  console.log("play " + name + (inTest() ? " (test mode, max " + capPct + "%)" : ""));
   try {
     fn(run, getVariable("vk_p1"), getVariable("vk_p2"), getVariable("vk_p3"));
   } finally {
@@ -236,3 +243,10 @@ function play() {
 }
 
 registerTrigger({ "type": "variableChange", "variable": "vk_go" }, function () { play(); });
+
+// Test mode: {"action":"test"} allows profiles outside 18:00-22:30 for 15
+// minutes, with every profile capped at 30%. For electrode-free testing.
+registerTrigger({ "type": "variableChange", "variable": "vk_test" }, function () {
+  testUntil = Date.now() + TEST_MINUTES * 60000;
+  console.log("test mode on for " + TEST_MINUTES + " min, max " + TEST_CAP_PCT + "%");
+});

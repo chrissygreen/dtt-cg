@@ -70,10 +70,10 @@ def save_state(state):
         json.dump(state, f)
 
 
-def check(profile, magbound_active, state):
+def check(profile, magbound_active, state, test=False):
     if profile == "stop":
         return None
-    if not in_window(now()):
+    if not test and not in_window(now()):
         return f"outside the allowed window {LIMITS['allowed_window']}"
     if magbound_active:
         return "a MagBound restraint period is active (XToys must never overlap it)"
@@ -109,9 +109,9 @@ def post(payload, live):
     return False
 
 
-def send(profile, live=False, magbound_active=False, p1=None, p2=None, p3=None):
+def send(profile, live=False, magbound_active=False, p1=None, p2=None, p3=None, test=False):
     state = load_state()
-    reason = check(profile, magbound_active, state)
+    reason = check(profile, magbound_active, state, test)
     if reason:
         print(f"REFUSED  {profile}: {reason}")
         return False
@@ -122,8 +122,13 @@ def send(profile, live=False, magbound_active=False, p1=None, p2=None, p3=None):
         for k, v in (("p1", p1), ("p2", p2), ("p3", p3)):
             if v is not None:
                 payload[k] = v
+    if test and profile != "stop":
+        # Test mode: the script allows play outside 18:00-22:30 for 15 min, capped at 30%.
+        if not post({"action": "test"}, live):
+            return False
+        time.sleep(1)
     ok = post(payload, live)
-    if ok and live and profile in PUNISHMENTS:
+    if ok and live and profile in PUNISHMENTS and not test:
         night = now().date().isoformat()
         if state.get("night") != night:
             state = {"night": night, "punishments": 0}
@@ -141,8 +146,10 @@ def main():
     p.add_argument("--p3", type=float)
     p.add_argument("--live", action="store_true", help="really send (default is a dry run)")
     p.add_argument("--magbound-active", action="store_true")
+    p.add_argument("--test", action="store_true",
+                   help="electrode-free test: allowed outside 18:00-22:30, script caps output at 30%%")
     a = p.parse_args()
-    send(a.profile, a.live, a.magbound_active, a.p1, a.p2, a.p3)
+    send(a.profile, a.live, a.magbound_active, a.p1, a.p2, a.p3, a.test)
 
 
 if __name__ == "__main__":
