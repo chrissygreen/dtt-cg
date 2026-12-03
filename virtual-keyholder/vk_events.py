@@ -1,0 +1,172 @@
+"""Virtual keyholder: turn night events into e-stim profiles (STIM_PROFILES.md).
+
+E-stim is optional and configured per night in night.json:
+
+    {"estim": {"enabled": true,
+               "groups": {"rewards": true, "tension": true,
+                          "training": true, "punishment": true}}}
+
+If "enabled" is false (the default when night.json is missing), every event
+is logged and nothing is sent. Groups can be switched off individually.
+
+Usage (dry run unless --live):
+    python3 vk_events.py session_passed --grade 92
+    python3 vk_events.py attempt_failed --session-fails 1 --evening-fails 2
+    python3 vk_events.py session_missed
+    python3 vk_events.py session_abandoned
+    python3 vk_events.py late_start
+    python3 vk_events.py redemption_passed
+    python3 vk_events.py redemption_failed
+    python3 vk_events.py debt_tax --debt-hours 3      # jolts spread over 20-30 min (blocks)
+    python3 vk_events.py between_sessions             # maybe a reminder or a treat
+    python3 vk_events.py session_started --mode paced --bpm 110 --minutes 20
+    python3 vk_events.py session_started --mode distraction --minutes 20
+    python3 vk_events.py bedtime --xp 2400 --goal-met --bonus
+"""
+
+import argparse
+import json
+import os
+import random
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import xtoys  # noqa: E402
+CONFIG = os.environ.get("VK_NIGHT_CONFIG", os.path.join(HERE, "night.json"))
+
+GROUP = {  # which config group each profile belongs to
+    "glow": "rewards", "bedtime": "rewards", "edge": "rewards", "treat": "rewards",
+    "verdict": "tension", "jolt": "tension", "reminder": "tension",
+    "metronome": "training", "distraction": "training",
+    "denial": "punishment", "irritant": "punishment", "thrust": "punishment",
+    "correction": "punishment",
+}
+# Approximate run times (s), used to wait before the next profile in a
+# sequence (a new profile stops the one before it).
+RUNTIME = {"verdict_fail": 26, "verdict_pass": 25, "denial": 7, "jolt": 3, "reminder": 2,
+           "correction": 2}
+
+
+def load_config():
+    try:
+        with open(CONFIG) as f:
+            cfg = json.load(f)
+    except (OSError, ValueError):
+        cfg = {}
+    e = cfg.get("estim", {})
+    groups = {g: True for g in ("rewards", "tension", "training", "punishment")}
+    groups.update(e.get("groups", {}))
+    return bool(e.get("enabled", False)), groups
+
+
+class Runner:
+    def __init__(self, live):
+        self.live = live
+        self.enabled, self.groups = load_config()
+
+    def play(self, profile, wait=None, **kw):
+        group = GROUP[profile]
+        if not self.enabled:
+            print(f"SKIPPED  {profile} {kw or ''}(e-stim disabled for tonight)")
+            return
+        if not self.groups.get(group, True):
+            print(f"SKIPPED  {profile} {kw or ''}(group '{group}' disabled)")
+            return
+        xtoys.send(profile, self.live, **kw)
+        if wait and self.live:
+            time.sleep(wait)
+
+
+def handle(event, a, r):
+    if event == "session_passed":
+        r.play("verdict", passed=True, p1=a.grade)
+    elif event == "attempt_failed":
+        r.play("verdict", passed=False, wait=RUNTIME["verdict_fail"])
+        if a.evening_fails >= 3 and a.evening_fails % 3 == 0:
+            r.play("thrust", p1=90)
+        else:
+            r.play("irritant", p1=min(90, 45 + 20 * (max(1, a.session_fails) - 1)))
+        # X1 denial (the glow is lost) follows the irritant/thrust when the session ends.
+    elif event == "session_ended_with_failures":
+        r.play("denial")
+    elif event in ("session_missed", "session_abandoned"):
+        r.play("thrust", p1=120)
+    elif event == "late_start":
+        r.play("correction", p1=1)
+    elif event == "redemption_passed":
+        r.play("verdict", passed=True, p1=100)     # grade 100 -> 6 min glow
+    elif event == "redemption_failed":
+        r.play("denial", wait=RUNTIME["denial"])
+        r.play("thrust", p1=180)
+    elif event == "debt_tax":
+        n = max(1, min(8, int(-(-a.debt_hours // 1))))
+        window = random.uniform(20, 30) * 60
+        times = sorted(random.uniform(0, window) for _ in range(n))
+        for i in range(1, n):                          # at least 60 s apart
+            times[i] = max(times[i], times[i - 1] + 60)
+        print(f"debt tax: {n} jolt(s) over {window / 60:.0f} min at "
+              + ", ".join(f"{t / 60:.1f}" for t in times) + " min (pays off nothing)")
+        start = time.time()
+        for t in times:
+            if r.live:
+                time.sleep(max(0, start + t - time.time()))
+            r.play("jolt")
+    elif event == "between_sessions":
+        roll = random.random()
+        if roll < 0.15:
+            r.play("treat")
+        elif roll < 0.6:
+            r.play("reminder")
+        else:
+            print("between sessions: nothing this time")
+    elif event == "session_started":
+        if a.mode == "paced":
+            r.play("metronome", p1=a.bpm, p3=a.minutes, insistent=a.insistent)
+        elif a.mode == "distraction":
+            r.play("distraction", p1=a.minutes)
+    elif event == "bedtime":
+        minutes = 0 if not a.goal_met else min(15, a.xp // 200)
+        if a.failed_redemption:
+            minutes //= 2
+        if a.bonus or (a.avg_grade or 0) >= 93:
+            r.play("edge")                             # ~7.5 min; then the ration below
+            if r.live and minutes:
+                time.sleep(460)
+        if minutes:
+            r.play("bedtime", p1=minutes)
+        else:
+            print("bedtime: no ration earned")
+    elif event == "stop":
+        xtoys.send("stop", r.live)                     # always allowed, even if disabled
+    else:
+        raise SystemExit(f"unknown event {event}")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("event")
+    p.add_argument("--grade", type=float, default=85)
+    p.add_argument("--session-fails", type=int, default=1)
+    p.add_argument("--evening-fails", type=int, default=1)
+    p.add_argument("--debt-hours", type=float, default=0)
+    p.add_argument("--mode", choices=["paced", "distraction"])
+    p.add_argument("--bpm", type=int, default=110)
+    p.add_argument("--minutes", type=int, default=20)
+    p.add_argument("--insistent", action="store_true")
+    p.add_argument("--xp", type=int, default=0)
+    p.add_argument("--goal-met", action="store_true")
+    p.add_argument("--bonus", action="store_true")
+    p.add_argument("--avg-grade", type=float)
+    p.add_argument("--failed-redemption", action="store_true")
+    p.add_argument("--live", action="store_true")
+    a = p.parse_args()
+    r = Runner(a.live)
+    print(f"e-stim tonight: {'ON' if r.enabled else 'OFF'}  groups: "
+          + ", ".join(g for g, on in r.groups.items() if on))
+    handle(a.event, a, r)
+
+
+if __name__ == "__main__":
+    main()

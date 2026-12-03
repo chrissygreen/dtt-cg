@@ -14,3 +14,6 @@ compile_commands.json
 # Local development display captures
 captures/
 software/firmware/test/report.json
+
+# virtual keyholder per-night settings
+virtual-keyholder/night.json

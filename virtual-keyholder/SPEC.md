@@ -761,6 +761,22 @@ versioned API, so behaviour can change.
 - XToys' terms prohibit use with bondage devices (MagBound must never be
   controlled through XToys).
 
+### Per-night switch and event mapping
+
+E-stim is **optional per night**: `virtual-keyholder/night.json` (not
+committed; copy `night.example.json`) holds
+`{"estim": {"enabled": false, "groups": {"rewards", "tension", "training",
+"punishment"}}}`. Disabled is the default; the trainee confirms on the night.
+`vk_events.py` maps keyholder events to profiles (session passed → verdict and
+glow; failed attempt → verdict fail then irritant, or thrust on every 3rd
+failure of the evening; missed/abandoned session → thrust 120 s; late start →
+correction; redemption passed → verdict and 6-minute glow; redemption failed →
+denial then thrust 180 s; debt tax → jolts spread over 20–30 min; between
+sessions → sometimes a reminder or treat; paced/distraction sessions →
+metronome/distraction; bedtime → edge if earned, then the ration). When
+disabled, or a group is off, events are logged and nothing is sent; `stop` is
+always sent.
+
 ### ABox MK2 (E-Stim Systems)
 
 - The ABox MK2 is an **audio-driven** e-stim box: it has no Bluetooth, Wi-Fi

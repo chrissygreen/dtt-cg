@@ -1,0 +1,6 @@
+{
+  "estim": {
+    "enabled": false,
+    "groups": {"rewards": true, "tension": true, "training": true, "punishment": true}
+  }
+}
