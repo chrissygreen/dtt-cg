@@ -165,32 +165,291 @@
   "jobs": {
     "THRUST": {
       "steps": {
-        "START": {
+        "OUT_0": {
           "actions": [
-            {
-              "type": "updateVariable",
-              "variable": "vk_lvl",
-              "value": "55"
-            },
             {
               "type": "updateComponent",
               "action": "setVolume",
               "channel": "part-estim-a",
               "rampTime": 0,
               "percentVolume": "0"
+            },
+            {
+              "type": "updateVariable",
+              "variable": "vk_lvl",
+              "value": "min({vk_lvl}+2, 85)"
             }
           ],
           "triggers": [
             {
               "type": "stepState",
               "event": "timer",
-              "amount": "0.1",
+              "amount": "0.6",
               "actions": [
                 {
                   "type": "updateJob",
                   "job": "THRUST",
                   "action": "goTo",
-                  "step": "SW"
+                  "step": "NEXT"
+                }
+              ]
+            }
+          ]
+        },
+        "OUT_1": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            },
+            {
+              "type": "updateVariable",
+              "variable": "vk_lvl",
+              "value": "min({vk_lvl}+2, 85)"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.75",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "NEXT"
+                }
+              ]
+            }
+          ]
+        },
+        "OUT_2": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            },
+            {
+              "type": "updateVariable",
+              "variable": "vk_lvl",
+              "value": "min({vk_lvl}+2, 85)"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.9",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "NEXT"
+                }
+              ]
+            }
+          ]
+        },
+        "OUT_3": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            },
+            {
+              "type": "updateVariable",
+              "variable": "vk_lvl",
+              "value": "min({vk_lvl}+2, 85)"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "1.05",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "NEXT"
+                }
+              ]
+            }
+          ]
+        },
+        "OUT_4": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            },
+            {
+              "type": "updateVariable",
+              "variable": "vk_lvl",
+              "value": "min({vk_lvl}+2, 85)"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "1.2",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "NEXT"
+                }
+              ]
+            }
+          ]
+        },
+        "OUT_5": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            },
+            {
+              "type": "updateVariable",
+              "variable": "vk_lvl",
+              "value": "min({vk_lvl}+2, 85)"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "1.3",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "NEXT"
+                }
+              ]
+            }
+          ]
+        },
+        "IN_0": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "{vk_lvl}"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.3",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(OUT_0|OUT_1|OUT_2|OUT_3|OUT_4|OUT_5)"
+                }
+              ]
+            }
+          ]
+        },
+        "IN_1": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "{vk_lvl}"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.37",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(OUT_0|OUT_1|OUT_2|OUT_3|OUT_4|OUT_5)"
+                }
+              ]
+            }
+          ]
+        },
+        "IN_2": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "{vk_lvl}"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.44",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(OUT_0|OUT_1|OUT_2|OUT_3|OUT_4|OUT_5)"
+                }
+              ]
+            }
+          ]
+        },
+        "IN_3": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "{vk_lvl}"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.51",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(OUT_0|OUT_1|OUT_2|OUT_3|OUT_4|OUT_5)"
                 }
               ]
             }
@@ -216,96 +475,13 @@
                   "type": "updateJob",
                   "job": "THRUST",
                   "action": "goTo",
-                  "step": "IN"
+                  "step": "(IN_0|IN_1|IN_2|IN_3)"
                 }
               ]
             }
           ]
         },
-        "IN": {
-          "actions": [
-            {
-              "type": "updateComponent",
-              "action": "setVolume",
-              "channel": "part-estim-a",
-              "rampTime": 0,
-              "percentVolume": "{vk_lvl}"
-            }
-          ],
-          "triggers": [
-            {
-              "type": "stepState",
-              "event": "timer",
-              "amount": "(0.27-0.52)",
-              "actions": [
-                {
-                  "type": "updateJob",
-                  "job": "THRUST",
-                  "action": "goTo",
-                  "step": "OUT"
-                }
-              ]
-            }
-          ]
-        },
-        "OUT": {
-          "actions": [
-            {
-              "type": "updateComponent",
-              "action": "setVolume",
-              "channel": "part-estim-a",
-              "rampTime": 0,
-              "percentVolume": "0"
-            },
-            {
-              "type": "updateVariable",
-              "variable": "vk_lvl",
-              "value": "min({vk_lvl}+2, 85)"
-            }
-          ],
-          "triggers": [
-            {
-              "type": "stepState",
-              "event": "timer",
-              "amount": "(0.6-1.3)",
-              "actions": [
-                {
-                  "type": "updateJob",
-                  "job": "THRUST",
-                  "action": "goTo",
-                  "step": "(SW|SW|SW|SW|SW|SW|SW|SW|SW|SW|SW|SW|SW|SW|SW|SW|SW|FL|FL|FL|FL|PS|PS|PS|PA|PA)"
-                }
-              ]
-            }
-          ]
-        },
-        "FL": {
-          "actions": [
-            {
-              "type": "updateComponent",
-              "action": "setVolume",
-              "channel": "part-estim-a",
-              "rampTime": 0,
-              "percentVolume": "{vk_lvl}"
-            }
-          ],
-          "triggers": [
-            {
-              "type": "stepState",
-              "event": "timer",
-              "amount": "(0.22-0.32)",
-              "actions": [
-                {
-                  "type": "updateJob",
-                  "job": "THRUST",
-                  "action": "goTo",
-                  "step": "FL1"
-                }
-              ]
-            }
-          ]
-        },
-        "FL1": {
+        "FLE_0": {
           "actions": [
             {
               "type": "updateComponent",
@@ -319,111 +495,7 @@
             {
               "type": "stepState",
               "event": "timer",
-              "amount": "(0.28-0.42)",
-              "actions": [
-                {
-                  "type": "updateJob",
-                  "job": "THRUST",
-                  "action": "goTo",
-                  "step": "FL2"
-                }
-              ]
-            }
-          ]
-        },
-        "FL2": {
-          "actions": [
-            {
-              "type": "updateComponent",
-              "action": "setVolume",
-              "channel": "part-estim-a",
-              "rampTime": 0,
-              "percentVolume": "{vk_lvl}"
-            }
-          ],
-          "triggers": [
-            {
-              "type": "stepState",
-              "event": "timer",
-              "amount": "(0.22-0.32)",
-              "actions": [
-                {
-                  "type": "updateJob",
-                  "job": "THRUST",
-                  "action": "goTo",
-                  "step": "FL3"
-                }
-              ]
-            }
-          ]
-        },
-        "FL3": {
-          "actions": [
-            {
-              "type": "updateComponent",
-              "action": "setVolume",
-              "channel": "part-estim-a",
-              "rampTime": 0,
-              "percentVolume": "0"
-            }
-          ],
-          "triggers": [
-            {
-              "type": "stepState",
-              "event": "timer",
-              "amount": "(0.28-0.42)",
-              "actions": [
-                {
-                  "type": "updateJob",
-                  "job": "THRUST",
-                  "action": "goTo",
-                  "step": "(FL4|FLE)"
-                }
-              ]
-            }
-          ]
-        },
-        "FL4": {
-          "actions": [
-            {
-              "type": "updateComponent",
-              "action": "setVolume",
-              "channel": "part-estim-a",
-              "rampTime": 0,
-              "percentVolume": "{vk_lvl}"
-            }
-          ],
-          "triggers": [
-            {
-              "type": "stepState",
-              "event": "timer",
-              "amount": "(0.22-0.32)",
-              "actions": [
-                {
-                  "type": "updateJob",
-                  "job": "THRUST",
-                  "action": "goTo",
-                  "step": "FLE"
-                }
-              ]
-            }
-          ]
-        },
-        "FLE": {
-          "actions": [
-            {
-              "type": "updateComponent",
-              "action": "setVolume",
-              "channel": "part-estim-a",
-              "rampTime": 0,
-              "percentVolume": "0"
-            }
-          ],
-          "triggers": [
-            {
-              "type": "stepState",
-              "event": "timer",
-              "amount": "(0.5-0.9)",
+              "amount": "0.5",
               "actions": [
                 {
                   "type": "updateJob",
@@ -435,7 +507,589 @@
             }
           ]
         },
-        "PS": {
+        "FLE_1": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.7",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "SW"
+                }
+              ]
+            }
+          ]
+        },
+        "FLE_2": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.9",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "SW"
+                }
+              ]
+            }
+          ]
+        },
+        "FL4_0": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "{vk_lvl}"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.22",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(FLE_0|FLE_1|FLE_2)"
+                }
+              ]
+            }
+          ]
+        },
+        "FL4_1": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "{vk_lvl}"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.27",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(FLE_0|FLE_1|FLE_2)"
+                }
+              ]
+            }
+          ]
+        },
+        "FL4_2": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "{vk_lvl}"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.32",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(FLE_0|FLE_1|FLE_2)"
+                }
+              ]
+            }
+          ]
+        },
+        "FL3_0": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.28",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "FLX"
+                }
+              ]
+            }
+          ]
+        },
+        "FL3_1": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.35",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "FLX"
+                }
+              ]
+            }
+          ]
+        },
+        "FL3_2": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.42",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "FLX"
+                }
+              ]
+            }
+          ]
+        },
+        "FL2_0": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "{vk_lvl}"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.22",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(FL3_0|FL3_1|FL3_2)"
+                }
+              ]
+            }
+          ]
+        },
+        "FL2_1": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "{vk_lvl}"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.27",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(FL3_0|FL3_1|FL3_2)"
+                }
+              ]
+            }
+          ]
+        },
+        "FL2_2": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "{vk_lvl}"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.32",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(FL3_0|FL3_1|FL3_2)"
+                }
+              ]
+            }
+          ]
+        },
+        "FL1_0": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.28",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(FL2_0|FL2_1|FL2_2)"
+                }
+              ]
+            }
+          ]
+        },
+        "FL1_1": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.35",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(FL2_0|FL2_1|FL2_2)"
+                }
+              ]
+            }
+          ]
+        },
+        "FL1_2": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.42",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(FL2_0|FL2_1|FL2_2)"
+                }
+              ]
+            }
+          ]
+        },
+        "FL_0": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "{vk_lvl}"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.22",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(FL1_0|FL1_1|FL1_2)"
+                }
+              ]
+            }
+          ]
+        },
+        "FL_1": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "{vk_lvl}"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.27",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(FL1_0|FL1_1|FL1_2)"
+                }
+              ]
+            }
+          ]
+        },
+        "FL_2": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "{vk_lvl}"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.32",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(FL1_0|FL1_1|FL1_2)"
+                }
+              ]
+            }
+          ]
+        },
+        "FLX": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.05",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(FLX4|FLXE)"
+                }
+              ]
+            }
+          ]
+        },
+        "FLX4": {
+          "actions": [],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.05",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(FL4_0|FL4_1|FL4_2)"
+                }
+              ]
+            }
+          ]
+        },
+        "FLXE": {
+          "actions": [],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.05",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(FLE_0|FLE_1|FLE_2)"
+                }
+              ]
+            }
+          ]
+        },
+        "PSE_0": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.7",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "SW"
+                }
+              ]
+            }
+          ]
+        },
+        "PSE_1": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "1.0",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "SW"
+                }
+              ]
+            }
+          ]
+        },
+        "PSE_2": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "1.3",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "SW"
+                }
+              ]
+            }
+          ]
+        },
+        "PS_0": {
           "actions": [
             {
               "type": "updateComponent",
@@ -449,19 +1103,97 @@
             {
               "type": "stepState",
               "event": "timer",
-              "amount": "(2.5-4)",
+              "amount": "2.5",
               "actions": [
                 {
                   "type": "updateJob",
                   "job": "THRUST",
                   "action": "goTo",
-                  "step": "PSE"
+                  "step": "(PSE_0|PSE_1|PSE_2)"
                 }
               ]
             }
           ]
         },
-        "PSE": {
+        "PS_1": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "75"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "3.0",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(PSE_0|PSE_1|PSE_2)"
+                }
+              ]
+            }
+          ]
+        },
+        "PS_2": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "75"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "3.5",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(PSE_0|PSE_1|PSE_2)"
+                }
+              ]
+            }
+          ]
+        },
+        "PS_3": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "75"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "4.0",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(PSE_0|PSE_1|PSE_2)"
+                }
+              ]
+            }
+          ]
+        },
+        "PA_0": {
           "actions": [
             {
               "type": "updateComponent",
@@ -475,7 +1207,7 @@
             {
               "type": "stepState",
               "event": "timer",
-              "amount": "(0.7-1.3)",
+              "amount": "1.5",
               "actions": [
                 {
                   "type": "updateJob",
@@ -487,7 +1219,7 @@
             }
           ]
         },
-        "PA": {
+        "PA_1": {
           "actions": [
             {
               "type": "updateComponent",
@@ -501,7 +1233,136 @@
             {
               "type": "stepState",
               "event": "timer",
-              "amount": "(1.5-2.5)",
+              "amount": "2.0",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "SW"
+                }
+              ]
+            }
+          ]
+        },
+        "PA_2": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "2.5",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "SW"
+                }
+              ]
+            }
+          ]
+        },
+        "NEXT": {
+          "actions": [],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.05",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(SW|SW|SW|SW|SW|SW|SW|SW|SW|SW|SW|SW|SW|SW|SW|SW|SW|FLG|FLG|FLG|FLG|PSG|PSG|PSG|PAG|PAG)"
+                }
+              ]
+            }
+          ]
+        },
+        "FLG": {
+          "actions": [],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.05",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(FL_0|FL_1|FL_2)"
+                }
+              ]
+            }
+          ]
+        },
+        "PSG": {
+          "actions": [],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.05",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(PS_0|PS_1|PS_2|PS_3)"
+                }
+              ]
+            }
+          ]
+        },
+        "PAG": {
+          "actions": [],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.05",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "THRUST",
+                  "action": "goTo",
+                  "step": "(PA_0|PA_1|PA_2)"
+                }
+              ]
+            }
+          ]
+        },
+        "START": {
+          "actions": [
+            {
+              "type": "updateVariable",
+              "variable": "vk_lvl",
+              "value": "55"
+            },
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.1",
               "actions": [
                 {
                   "type": "updateJob",
