@@ -133,8 +133,8 @@
     "shared-webhook-a": {
       "name": null,
       "type": "shared-webhook",
-      "defined": "script",
-      "outbound": false,
+      "defined": "userHost",
+      "outbound": true,
       "webhookID": "5Xq42rnr1vfi"
     }
   },

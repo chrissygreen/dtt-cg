@@ -8,7 +8,12 @@ is first, for review.
 
 Names of menus and blocks below follow the XToys guide. **As built (3 Dec):**
 the webhook was created with "Create Public Webhook" under Shared Webhooks
-(ID `5Xq42rnr1vfi`, Hardcoded (Guest) ID mode, outbound messages off); the
+(ID `5Xq42rnr1vfi`); the Shared Webhook block must be in **User Defined (Host)**
+mode (`"defined": "userHost"`; XToys then forces outbound on). "Hardcoded (Guest)"
+fails with "Failed to connect to Webhook" because nobody hosts the webhook. In
+Host mode the webhook ID is chosen on the dashboard (folder icon → Select
+Webhook ID) and saved with the layout. Opening the script editor stops a
+running script; the
 output block is the **E-Stim** block (channel `part-estim-a`; "output 0" is
 its Strength = 0%); the webhook block's channel is `shared-webhook-a`;
 XToys' own "J-Main ▶" initial action is kept first; triggers are Block →
