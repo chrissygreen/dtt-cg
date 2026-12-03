@@ -18,11 +18,21 @@ function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 function rnd(a, b) { return a + Math.random() * (b - a); }
 function num(v, dflt) { var n = Number(v); return isNaN(n) || v === "" || v === null ? dflt : n; }
 
+// Progress markers: XToys logs "Set Variable (vk_status=...)" for these.
+function mark(msg) {
+  try { callAction({ "type": "updateVariable", "variable": "vk_status", "value": String(msg) }); } catch (e) {}
+}
+
+var lastGo = "";          // ignore replays of a command already handled
+var MAX_AGE_MS = 60000;   // ignore commands older than this (e.g. replayed after a reconnect)
+var firstOutputMarked = false;
+
 var runSeq = 0;          // increases with every play; older runs see it and stop
 var capPct = MAX_PCT;    // per-run cap (lowered for training profiles)
 
 function setPct(p) {
   p = clamp(Math.round(p), 0, capPct);
+  if (!firstOutputMarked && p > 0) { firstOutputMarked = true; mark("output " + p + "%"); }
   callAction({ "type": "updateComponent", "channel": CHANNEL, "action": "setVolume",
                "rampTime": 0, "percentVolume": String(p) });
 }
@@ -226,27 +236,28 @@ var PROFILES = {
 var TRAINING = { "metronome": true, "distraction": true };
 
 function play() {
+  var go = String(getVariable("vk_go"));
   var name = String(getVariable("vk_profile") || "");
+  mark("got " + name + " " + go);
+  if (go === lastGo) { mark("ignored duplicate " + go); return; }
+  lastGo = go;
+  var age = Date.now() - Number(go);
+  if (!isNaN(age) && age > MAX_AGE_MS) { mark("ignored stale " + go + " age " + Math.round(age / 1000) + "s"); return; }
   var fn = PROFILES[name];
-  if (!fn) { console.log("unknown profile: " + name); return; }
-  if (!inWindow()) { console.log(name + " refused: outside 18:00-22:30"); return; }
+  if (!fn) { mark("unknown profile " + name); return; }
+  if (!inWindow()) { mark("refused " + name + " (time window)"); return; }
   var run = newRun();
   capPct = TRAINING[name] ? MAX_PCT_TRAINING : MAX_PCT;
-  if (inTest()) { capPct = Math.min(capPct, TEST_CAP_PCT); }
-  console.log("play " + name + (inTest() ? " (test mode, max " + capPct + "%)" : ""));
+  firstOutputMarked = false;
+  mark("start " + name + " " + go + " cap " + capPct);
   try {
     fn(run, getVariable("vk_p1"), getVariable("vk_p2"), getVariable("vk_p3"));
+    mark((stopped(run) ? "stopped " : "done ") + name + " " + go);
+  } catch (e) {
+    mark("error " + name + ": " + (e && e.message ? e.message : String(e)));
   } finally {
     if (run.id === runSeq) { capPct = MAX_PCT; setPct(0); }
-    console.log(name + (stopped(run) ? " stopped" : " done"));
   }
 }
 
 registerTrigger({ "type": "variableChange", "variable": "vk_go" }, function () { play(); });
-
-// Test mode: {"action":"test"} allows profiles outside 18:00-22:30 for 15
-// minutes, with every profile capped at 30%. For electrode-free testing.
-registerTrigger({ "type": "variableChange", "variable": "vk_test" }, function () {
-  testUntil = Date.now() + TEST_MINUTES * 60000;
-  console.log("test mode on for " + TEST_MINUTES + " min, max " + TEST_CAP_PCT + "%");
-});
