@@ -100,6 +100,17 @@
         }
       ],
       "parsedAction": "stop"
+    },
+    {
+      "type": "variableChange",
+      "variable": "vk_status",
+      "actions": [
+        {
+          "type": "updateVariable",
+          "value": "{vk_status}",
+          "variable": "vk_status_log"
+        }
+      ]
     }
   ],
   "jobs": {
