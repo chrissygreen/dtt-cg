@@ -291,7 +291,7 @@ IR = {}
 offs = variants("IRRITANT", IR, "OFF", [0.08, 0.15, 0.25, 0.35, 0.5], [vol(0)], "NEXT")
 IR["ON"] = step([vol(50)], timer(0.25, go("IRRITANT", offs)))
 IR["BUZZ"] = step([vol(55)], timer(1.5, go("IRRITANT", offs)))
-IR["NEXT"] = step([], timer(0.05, go("IRRITANT", weighted([("ON", 15), ("BUZZ", 1)]))))
+IR["NEXT"] = step([], timer(0.05, go("IRRITANT", weighted([("ON", 11), ("BUZZ", 1)]))))   # buzz ~every 6-7 s
 IR["START"] = step([], timer(0.05, go("IRRITANT", "ON")))
 JOBS["IRRITANT"] = {"steps": IR}
 backstop("IRRITANT", "min(max({vk_p1}, 10), 90)")

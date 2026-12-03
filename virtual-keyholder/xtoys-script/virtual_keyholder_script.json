@@ -12925,7 +12925,7 @@
                   "type": "updateJob",
                   "job": "IRRITANT",
                   "action": "goTo",
-                  "step": "(ON|ON|ON|ON|ON|ON|ON|ON|ON|ON|ON|ON|ON|ON|ON|BUZZ)"
+                  "step": "(ON|ON|ON|ON|ON|ON|ON|ON|ON|ON|ON|BUZZ)"
                 }
               ]
             }
