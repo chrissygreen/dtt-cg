@@ -705,6 +705,25 @@ intensity limits set in the script and on the devices. This replaces the
 DG-Lab relay design in §11 for the Coyote (XToys connects to it over the
 phone's Bluetooth).
 
+**Terms of service (important):** XToys prohibits using its services "in
+combination with any bondage activities or devices" and controlling
+"bondage‑related toys or equipment in any manner (including … magnetic locks,
+time locks …)"; escapable mock self-bondage is allowed. Therefore:
+- XToys must **never** control the MagBound lock (§11a); the service drives it
+  directly through the phone bridge.
+- A MagBound restraint period and an XToys e-stim action must never overlap.
+- Whether chastity/Lockbox nights count as "bondage activities" under these
+  terms is for the trainee to judge (XToys' own catalogue lists chastity cages
+  with e-stim functions).
+
+**Device split:**
+
+| Device | Controlled by |
+|---|---|
+| DTT trainer, Lockbox | Service (R+D API) |
+| ABox MK2, Coyote (later) | XToys script, triggered by the service's webhook calls |
+| MagBound (later) | Service directly, via the phone bridge; never XToys |
+
 **Constraints:** XToys must stay open and connected on the device running it
 (background tabs can be throttled; acceptable because v2 training ends by
 22:30); it is a third-party service that sees the events; no official,
