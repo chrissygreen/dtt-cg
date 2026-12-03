@@ -9,12 +9,17 @@ is. The token is never stored here: in this project's cloud environment it
 is injected by the network proxy for webhook.xtoys.app; elsewhere it is read
 from XTOYS_AUTH_TOKEN. It is never printed or logged.
 
-Profiles implemented in the XToys script so far: x3 (uneven thrust), stop.
+Profiles (XToys script virtual_keyholder_script.json, see STIM_PROFILES.md):
+  glow p1=grade | bedtime p1=minutes | edge | treat | verdict p1=1/0 p2=grade
+  jolt | reminder | metronome p1=bpm p2=insistent(0/1) p3=minutes
+  distraction p1=minutes | denial | irritant p1=seconds | thrust p1=seconds
+  correction p1=repeats | stop
 Hard limits are enforced here as well as in the script's JavaScript.
 
 Usage (dry run by default; add --live to really send):
     python3 xtoys.py stop
-    python3 xtoys.py x3 --seconds 120
+    python3 xtoys.py thrust --p1 120
+    python3 xtoys.py verdict --p1 1 --p2 92
 """
 
 import argparse
@@ -32,13 +37,15 @@ BASE_URL = "https://webhook.xtoys.app/"
 TZ = ZoneInfo("Europe/London")
 STATE_FILE = os.environ.get("XTOYS_STATE_FILE", os.path.expanduser("~/.vk_xtoys_state.json"))
 
+PROFILES = ["glow", "bedtime", "edge", "treat", "verdict", "jolt", "reminder",
+            "metronome", "distraction", "denial", "irritant", "thrust", "correction"]
+
 LIMITS = {
-    "x3_max_seconds": 180,
     "cooldown_s": 120,                    # between punishment profiles
     "max_punishments_per_night": 15,
     "allowed_window": ("18:00", "22:30"),  # v2 rules: evening only, nothing overnight
 }
-PUNISHMENTS = {"x3"}
+PUNISHMENTS = {"denial", "irritant", "thrust", "correction"}
 
 
 def now():
@@ -102,15 +109,19 @@ def post(payload, live):
     return False
 
 
-def send(profile, live=False, magbound_active=False, seconds=None):
+def send(profile, live=False, magbound_active=False, p1=None, p2=None, p3=None):
     state = load_state()
     reason = check(profile, magbound_active, state)
     if reason:
         print(f"REFUSED  {profile}: {reason}")
         return False
-    payload = {"action": profile}
-    if profile == "x3":
-        payload["seconds"] = max(10, min(LIMITS["x3_max_seconds"], int(seconds or 120)))
+    if profile == "stop":
+        payload = {"action": "stop"}
+    else:
+        payload = {"action": "play", "profile": profile}
+        for k, v in (("p1", p1), ("p2", p2), ("p3", p3)):
+            if v is not None:
+                payload[k] = v
     ok = post(payload, live)
     if ok and live and profile in PUNISHMENTS:
         night = now().date().isoformat()
@@ -124,12 +135,14 @@ def send(profile, live=False, magbound_active=False, seconds=None):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("profile", choices=["stop", "x3"])
-    p.add_argument("--seconds", type=int, default=120)
+    p.add_argument("profile", choices=["stop"] + PROFILES)
+    p.add_argument("--p1", type=float)
+    p.add_argument("--p2", type=float)
+    p.add_argument("--p3", type=float)
     p.add_argument("--live", action="store_true", help="really send (default is a dry run)")
     p.add_argument("--magbound-active", action="store_true")
     a = p.parse_args()
-    send(a.profile, a.live, a.magbound_active, a.seconds)
+    send(a.profile, a.live, a.magbound_active, a.p1, a.p2, a.p3)
 
 
 if __name__ == "__main__":
