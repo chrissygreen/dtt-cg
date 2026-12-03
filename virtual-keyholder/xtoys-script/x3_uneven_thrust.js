@@ -52,44 +52,61 @@ function waitMs(ms, startedAt) {
 }
 
 // --- X3 Uneven thrust ----------------------------------------------------
-// Onset 55% -> 85% over 15 s; thrust pulses 180-300 ms at 300-1000 ms gaps;
-// 25% chance of a doubled beat (second pulse 120 ms later); a 2.5-4 s deep
-// push at 75% every 10-15 s (first one after the onset); 5 s fade-out.
+// Modelled on physical thrusting: each "in" stroke is a pulse 350-600 ms long
+// with an 80 ms swell; the pull back is a 600-1300 ms gap (~40-55 per min).
+// Unevenness: 1 in 6 strokes starts a flurry of 2-3 quicker, shorter thrusts;
+// 1 in 10 is followed by a 1.5-2.5 s pause; 1 in 8 lands harder (+8%).
+// Onset 55% -> 85% over 15 s; a 2.5-4 s deep push at 75% every 10-15 s
+// (first one after the onset); 5 s fade-out.
+
+function thrust(level, inMs, startedAt) {
+  setPct(level * 0.6);                           // swell into the stroke
+  if (!waitMs(80, startedAt)) { return false; }
+  setPct(level);
+  if (!waitMs(inMs - 80, startedAt)) { return false; }
+  setPct(0);
+  return true;
+}
+
 function runX3() {
   var t0 = Date.now();
   if (!inWindow()) { console.log("X3 refused: outside 18:00-22:30"); return; }
   var seconds = clamp(Number(getVariable("vk_x3_seconds") || 120), 10, MAX_SECONDS);
   var dur = seconds * 1000;
   var nextPush = t0 + 15000 + rnd(0, 5000);
+  var ok = true;
   console.log("X3 start, " + seconds + " s");
 
-  while (Date.now() - t0 < dur) {
+  while (ok && Date.now() - t0 < dur) {
     var el = Date.now() - t0;
     var left = dur - el;
     var level = el < 15000 ? 55 + 30 * (el / 15000) : 85;
     if (left < 5000) { level = level * (left / 5000); }
 
-    if (Date.now() >= nextPush && left > 6000) {
+    if (Date.now() >= nextPush && left > 6000) {     // deep push
       setPct(75);
-      if (!waitMs(rnd(2500, 4000), t0)) { break; }
+      ok = waitMs(rnd(2500, 4000), t0);
       setPct(0);
       nextPush = Date.now() + rnd(10000, 15000);
-      if (!waitMs(rnd(300, 1000), t0)) { break; }
+      ok = ok && waitMs(rnd(700, 1300), t0);
       continue;
     }
 
-    setPct(level);
-    if (!waitMs(rnd(180, 300), t0)) { break; }
-    setPct(0);
-
-    if (Math.random() < 0.25) {              // doubled beat
-      if (!waitMs(120, t0)) { break; }
-      setPct(level);
-      if (!waitMs(rnd(180, 300), t0)) { break; }
-      setPct(0);
+    if (Math.random() < 1 / 6) {                     // flurry
+      var n = Math.random() < 0.5 ? 2 : 3;
+      for (var i = 0; ok && i < n; i++) {
+        ok = thrust(level, rnd(220, 320), t0) && waitMs(rnd(280, 420), t0);
+      }
+      ok = ok && waitMs(rnd(500, 900), t0);
+      continue;
     }
 
-    if (!waitMs(rnd(300, 1000), t0)) { break; }
+    var hard = Math.random() < 1 / 8 ? 8 : 0;        // occasional harder stroke
+    ok = thrust(level + hard, rnd(350, 600), t0);
+    ok = ok && waitMs(rnd(600, 1300), t0);
+    if (ok && Math.random() < 0.1) {                 // reset pause
+      ok = waitMs(rnd(1500, 2500), t0);
+    }
   }
   setPct(0);
   console.log(aborted(t0) ? "X3 stopped early" : "X3 done");

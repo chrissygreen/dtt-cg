@@ -197,17 +197,13 @@
         "s": 15
       },
       "pulse_ms": [
-        180,
-        300
+        350,
+        600
       ],
       "gap_ms": [
-        300,
-        1000
+        600,
+        1300
       ],
-      "double_beat": {
-        "chance": 0.25,
-        "gap_ms": 120
-      },
       "deep_push": {
         "every_s": [
           10,
@@ -219,7 +215,34 @@
         ],
         "pct": 75
       },
-      "fade_out_s": 5
+      "fade_out_s": 5,
+      "swell_ms": 80,
+      "flurry": {
+        "chance": 0.16666666666666666,
+        "count": [
+          2,
+          3
+        ],
+        "pulse_ms": [
+          220,
+          320
+        ],
+        "gap_ms": [
+          280,
+          420
+        ]
+      },
+      "pause": {
+        "chance": 0.1,
+        "ms": [
+          1500,
+          2500
+        ]
+      },
+      "hard_stroke": {
+        "chance": 0.125,
+        "extra_pct": 8
+      }
     },
     "X4_correction": {
       "burst": {

@@ -134,10 +134,14 @@ at the planned session length + 5 min. Maximum 50% throughout.
   failed redemption (180 s), and in place of X2 for the 3rd failed attempt of
   an evening (90 s).
 - **Onset:** intensity rises from 55% to the cap (85%) over the first 15 s.
-- **Rhythm:** "thrust" pulses 180–300 ms long (random each) at the current
-  intensity; gap to the next pulse random 300–1000 ms, so the rhythm is
-  deliberately uneven; 25% chance any pulse is a doubled beat (two pulses
-  120 ms apart); every 10–15 s a 2.5–4 s **deep push** at 75% replaces a pulse.
+- **Rhythm (modelled on physical thrusting, revised 3 Dec):** each "in"
+  stroke is a pulse 350–600 ms long with an 80 ms swell (60% of the level,
+  then the full level); the pull back is a gap of 600–1300 ms, about 40–55
+  strokes a minute. 1 in 6 strokes starts a **flurry** of 2–3 quicker strokes
+  (220–320 ms, gaps 280–420 ms); 1 in 10 is followed by a **pause** of
+  1.5–2.5 s; 1 in 8 lands **harder** (+8%, still within the cap). Every
+  10–15 s a 2.5–4 s **deep push** at 75% replaces a stroke (first after the
+  onset).
 - **End:** last 5 s fade from the current level to 0.
 
 ### X4 Short sharp correction
