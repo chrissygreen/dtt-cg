@@ -43,7 +43,7 @@ PROFILES = ["glow", "bedtime", "edge", "treat", "verdict", "jolt", "reminder",
 LIMITS = {
     "cooldown_s": 120,                    # between punishment profiles
     "max_punishments_per_night": 15,
-    "allowed_window": ("18:00", "22:30"),  # v2 rules: evening only, nothing overnight
+    "allowed_window": ("00:00", "23:59:59"),  # no time restriction (trainee decision, 3 Dec)
 }
 PUNISHMENTS = {"denial", "irritant", "thrust", "correction"}
 

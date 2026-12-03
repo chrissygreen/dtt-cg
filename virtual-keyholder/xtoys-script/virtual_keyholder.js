@@ -7,8 +7,8 @@
 var CHANNEL = "part-estim-a";
 var MAX_PCT = 85;              // absolute cap
 var MAX_PCT_TRAINING = 50;     // P1/P2, which run during a session
-var WINDOW_START_H = 18.0;     // 18:00
-var WINDOW_END_H = 22.5;       // 22:30
+var WINDOW_START_H = 0;        // no time restriction (trainee decision, 3 Dec)
+var WINDOW_END_H = 24;
 var TEST_CAP_PCT = 30;         // test mode: allowed outside the window, but capped
 var TEST_MINUTES = 15;         // test mode switches itself off after this
 var testUntil = 0;
