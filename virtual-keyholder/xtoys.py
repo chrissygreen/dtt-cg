@@ -1,13 +1,11 @@
 """Virtual keyholder -> XToys "Virtual keyholder" script (Shared Webhook).
 
 Calls profiles by name. Each call is a JSON POST to
-    https://webhook.xtoys.app/<WebhookID>
-with the header  Authorization: Bearer <Auth Token>  (Shared Webhook).
+    https://webhook.xtoys.app/<private webhook ID>
+(the account's Private Webhook; Shared Webhook in Host mode did not deliver).
 
-The Webhook ID is not secret (XToys says it can be shared); the Auth Token
-is. The token is never stored here: in this project's cloud environment it
-is injected by the network proxy for webhook.xtoys.app; elsewhere it is read
-from XTOYS_AUTH_TOKEN. It is never printed or logged.
+The private ID works like a password: it is read from XTOYS_PRIVATE_WEBHOOK_ID
+or a 0600 file (~/.vk_xtoys_private_id), and never printed, logged or committed.
 
 Profiles (XToys script virtual_keyholder_script.json, see STIM_PROFILES.md):
   glow p1=grade | bedtime p1=minutes | edge | treat | verdict p1=1/0 p2=grade
@@ -32,8 +30,22 @@ import urllib.error
 import urllib.request
 from zoneinfo import ZoneInfo
 
-WEBHOOK_ID = os.environ.get("XTOYS_WEBHOOK_ID", "5Xq42rnr1vfi")
 BASE_URL = "https://webhook.xtoys.app/"
+# The script listens on the account's PRIVATE webhook (Shared/Host mode did
+# not deliver messages, 3 Dec). The private ID is itself the secret: read it
+# from XTOYS_PRIVATE_WEBHOOK_ID or a 0600 file, never print or commit it.
+ID_FILE = os.environ.get("XTOYS_ID_FILE", os.path.expanduser("~/.vk_xtoys_private_id"))
+
+
+def webhook_id():
+    v = os.environ.get("XTOYS_PRIVATE_WEBHOOK_ID")
+    if v:
+        return v.strip()
+    try:
+        with open(ID_FILE) as f:
+            return f.read().strip()
+    except OSError:
+        return ""
 TZ = ZoneInfo("Europe/London")
 STATE_FILE = os.environ.get("XTOYS_STATE_FILE", os.path.expanduser("~/.vk_xtoys_state.json"))
 
@@ -90,13 +102,13 @@ def check(profile, magbound_active, state, test=False):
 def post(payload, live):
     body = json.dumps(payload).encode()
     if not live:
-        print(f"DRY RUN  POST {BASE_URL}{WEBHOOK_ID}  {payload}")
+        print(f"DRY RUN  POST {BASE_URL}<private-id>  {payload}")
         return True
-    req = urllib.request.Request(BASE_URL + WEBHOOK_ID, data=body, method="POST",
+    wid = webhook_id()
+    if not wid:
+        sys.exit(f"No private webhook ID: set XTOYS_PRIVATE_WEBHOOK_ID or write it to {ID_FILE} (chmod 600)")
+    req = urllib.request.Request(BASE_URL + wid, data=body, method="POST",
                                  headers={"Content-Type": "application/json"})
-    token = os.environ.get("XTOYS_AUTH_TOKEN")
-    if token:  # outside the cloud environment; inside it the proxy adds the header
-        req.add_header("Authorization", "Bearer " + token)
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
             ok = 200 <= r.status < 300
