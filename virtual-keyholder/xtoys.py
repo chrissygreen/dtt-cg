@@ -1,21 +1,20 @@
-"""Virtual keyholder -> XToys webhook client (ABox MK2 via Audio E-Stim).
+"""Virtual keyholder -> XToys "Virtual keyholder" script (Shared Webhook).
 
-Drives XToys' official "Webhook Sample" script, which accepts:
-  action=set-intensity  intensity=0..100
-  action=temporary-on   intensity=0..100  seconds=N
+Calls profiles by name. Each call is a JSON POST to
+    https://webhook.xtoys.app/<WebhookID>
+with the header  Authorization: Bearer <Auth Token>  (Shared Webhook).
 
-Every call goes through hard limits enforced here (on top of the ABox's own
-level controls and the XToys device's volume, which set the real maximum).
+The Webhook ID is not secret (XToys says it can be shared); the Auth Token
+is. The token is never stored here: in this project's cloud environment it
+is injected by the network proxy for webhook.xtoys.app; elsewhere it is read
+from XTOYS_AUTH_TOKEN. It is never printed or logged.
 
-The Webhook ID works like a password. It is read from the environment
-variable XTOYS_WEBHOOK_ID and is never printed, logged or stored in the repo.
+Profiles implemented in the XToys script so far: x3 (uneven thrust), stop.
+Hard limits are enforced here as well as in the script's JavaScript.
 
 Usage (dry run by default; add --live to really send):
     python3 xtoys.py stop
-    python3 xtoys.py attention            # short, low pulse
-    python3 xtoys.py punish --level 1     # levels 1-3
-    python3 xtoys.py reward
-    python3 xtoys.py test-sequence        # stepped test, for the no-electrodes check
+    python3 xtoys.py x3 --seconds 120
 """
 
 import argparse
@@ -24,31 +23,22 @@ import json
 import os
 import sys
 import time
-import urllib.parse
+import urllib.error
 import urllib.request
 from zoneinfo import ZoneInfo
 
-BASE_URL = "https://xtoys.app/webhook"
+WEBHOOK_ID = os.environ.get("XTOYS_WEBHOOK_ID", "5Xq42rnr1vfi")
+BASE_URL = "https://webhook.xtoys.app/"
 TZ = ZoneInfo("Europe/London")
 STATE_FILE = os.environ.get("XTOYS_STATE_FILE", os.path.expanduser("~/.vk_xtoys_state.json"))
 
-# Hard limits (keyholder settings). The ABox dials remain the real ceiling.
 LIMITS = {
-    "max_intensity": 85,          # % of the XToys signal, never above
-    "max_seconds": 10,             # longest single burst
-    "cooldown_s": 120,            # minimum gap between punishments
+    "x3_max_seconds": 180,
+    "cooldown_s": 120,                    # between punishment profiles
     "max_punishments_per_night": 15,
     "allowed_window": ("18:00", "22:30"),  # v2 rules: evening only, nothing overnight
 }
-
-# Event -> (intensity %, seconds). Punishment levels stay inside LIMITS.
-EVENTS = {
-    "attention": (15, 2),
-    "reward": (20, 3),
-    "punish-1": (55, 3),
-    "punish-2": (70, 5),
-    "punish-3": (85, 8),
-}
+PUNISHMENTS = {"x3"}
 
 
 def now():
@@ -73,20 +63,15 @@ def save_state(state):
         json.dump(state, f)
 
 
-def check_limits(event, intensity, seconds, state, magbound_active):
-    """Return a reason string if the call must be refused, else None."""
-    t = now()
-    if event != "stop":
-        if not in_window(t):
-            return f"outside the allowed window {LIMITS['allowed_window']}"
-        if magbound_active:
-            return "a MagBound restraint period is active (XToys must never overlap it)"
-        if intensity > LIMITS["max_intensity"]:
-            return f"intensity {intensity} above the cap {LIMITS['max_intensity']}"
-        if seconds > LIMITS["max_seconds"]:
-            return f"{seconds}s above the cap {LIMITS['max_seconds']}s"
-    if event.startswith("punish"):
-        night = t.date().isoformat()
+def check(profile, magbound_active, state):
+    if profile == "stop":
+        return None
+    if not in_window(now()):
+        return f"outside the allowed window {LIMITS['allowed_window']}"
+    if magbound_active:
+        return "a MagBound restraint period is active (XToys must never overlap it)"
+    if profile in PUNISHMENTS:
+        night = now().date().isoformat()
         if state.get("night") == night and state.get("punishments", 0) >= LIMITS["max_punishments_per_night"]:
             return "per-night punishment maximum reached"
         last = state.get("last_punish_ts")
@@ -95,39 +80,39 @@ def check_limits(event, intensity, seconds, state, magbound_active):
     return None
 
 
-def call(params, live):
-    webhook_id = os.environ.get("XTOYS_WEBHOOK_ID", "")
-    shown = urllib.parse.urlencode(params)
+def post(payload, live):
+    body = json.dumps(payload).encode()
     if not live:
-        print(f"DRY RUN  {BASE_URL}?id=<hidden>&{shown}")
+        print(f"DRY RUN  POST {BASE_URL}{WEBHOOK_ID}  {payload}")
         return True
-    if not webhook_id:
-        sys.exit("XTOYS_WEBHOOK_ID is not set")
-    url = f"{BASE_URL}?{urllib.parse.urlencode({'id': webhook_id, **params})}"
+    req = urllib.request.Request(BASE_URL + WEBHOOK_ID, data=body, method="POST",
+                                 headers={"Content-Type": "application/json"})
+    token = os.environ.get("XTOYS_AUTH_TOKEN")
+    if token:  # outside the cloud environment; inside it the proxy adds the header
+        req.add_header("Authorization", "Bearer " + token)
     try:
-        with urllib.request.urlopen(url, timeout=15) as r:
+        with urllib.request.urlopen(req, timeout=15) as r:
             ok = 200 <= r.status < 300
+            print(("SENT     " if ok else "FAILED   ") + f"{payload} -> HTTP {r.status}")
+            return ok
+    except urllib.error.HTTPError as e:
+        print(f"FAILED   {payload} -> HTTP {e.code}")
     except OSError as e:
-        print(f"FAILED   {shown}: {type(e).__name__}")
-        return False
-    print(("SENT     " if ok else "FAILED   ") + shown)
-    return ok
+        print(f"FAILED   {payload}: {type(e).__name__}")
+    return False
 
 
-def send(event, live, magbound_active=False, level=None):
-    key = f"punish-{level}" if event == "punish" else event
+def send(profile, live=False, magbound_active=False, seconds=None):
     state = load_state()
-    if event == "stop":
-        return call({"action": "set-intensity", "intensity": 0}, live)
-    if key not in EVENTS:
-        sys.exit(f"unknown event {key}")
-    intensity, seconds = EVENTS[key]
-    reason = check_limits(key, intensity, seconds, state, magbound_active)
+    reason = check(profile, magbound_active, state)
     if reason:
-        print(f"REFUSED  {key}: {reason}")
+        print(f"REFUSED  {profile}: {reason}")
         return False
-    ok = call({"action": "temporary-on", "intensity": intensity, "seconds": seconds}, live)
-    if ok and live and key.startswith("punish"):
+    payload = {"action": profile}
+    if profile == "x3":
+        payload["seconds"] = max(10, min(LIMITS["x3_max_seconds"], int(seconds or 120)))
+    ok = post(payload, live)
+    if ok and live and profile in PUNISHMENTS:
         night = now().date().isoformat()
         if state.get("night") != night:
             state = {"night": night, "punishments": 0}
@@ -137,33 +122,14 @@ def send(event, live, magbound_active=False, level=None):
     return ok
 
 
-def test_sequence(live):
-    """Stepped test for the no-electrodes check: watch the ABox, not a person."""
-    steps = [("stop", None), ("attention", None), ("reward", None),
-             ("punish", 1), ("punish", 2), ("punish", 3), ("stop", None)]
-    for event, level in steps:
-        print(f"-- {event}{'' if level is None else ' level ' + str(level)}")
-        params = {"action": "set-intensity", "intensity": 0} if event == "stop" else None
-        if params:
-            call(params, live)
-        else:
-            key = f"punish-{level}" if level else event
-            intensity, seconds = EVENTS[key]
-            call({"action": "temporary-on", "intensity": intensity, "seconds": seconds}, live)
-        time.sleep(8 if live else 0)
-
-
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("event", choices=["stop", "attention", "reward", "punish", "test-sequence"])
-    p.add_argument("--level", type=int, choices=[1, 2, 3], default=1)
+    p.add_argument("profile", choices=["stop", "x3"])
+    p.add_argument("--seconds", type=int, default=120)
     p.add_argument("--live", action="store_true", help="really send (default is a dry run)")
     p.add_argument("--magbound-active", action="store_true")
     a = p.parse_args()
-    if a.event == "test-sequence":
-        test_sequence(a.live)
-    else:
-        send(a.event, a.live, a.magbound_active, a.level)
+    send(a.profile, a.live, a.magbound_active, a.seconds)
 
 
 if __name__ == "__main__":

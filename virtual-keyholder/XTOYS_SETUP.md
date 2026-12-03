@@ -61,19 +61,21 @@ Electrodes below the waist; never a current path across the chest.
    **That dial setting is the real maximum**; note it and use it every time.
 3. Check `stop` ends output immediately.
 
-## Limits enforced by `xtoys.py`
+## Calling the script
 
-| Setting | Value |
-|---|---|
-| Maximum signal | 85% |
-| Longest burst | 10 s |
-| Cooldown between punishments | 2 min |
-| Punishments per night | 15 |
-| Allowed hours | 18:00–22:30 (nothing overnight) |
-| MagBound active | everything refused (XToys must never overlap it) |
+The keyholder script (xtoys-script/RECIPE.md) is driven through a **Shared
+Webhook** (ID `5Xq42rnr1vfi`, not secret). Calls are JSON POSTs to
+`https://webhook.xtoys.app/5Xq42rnr1vfi` with `Authorization: Bearer <Auth
+Token>`; the token is secret and is held as a network secret, never in files.
 
-Events: `attention` (15%, 2 s), `reward` (20%, 3 s), `punish` levels 1–3
-(55%/3 s, 70%/5 s, 85%/8 s), `stop`. Full profiles: STIM_PROFILES.md.
+```
+python3 xtoys.py x3 --seconds 30 --live
+python3 xtoys.py stop --live
+```
+
+`xtoys.py` refuses anything outside 18:00–22:30, while a MagBound period is
+active, within the 2-minute cooldown, or beyond 15 punishments a night; the
+script's JavaScript enforces the intensity and duration caps.
 
 ## Next
 
