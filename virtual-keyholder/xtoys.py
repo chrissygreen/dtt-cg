@@ -34,10 +34,10 @@ STATE_FILE = os.environ.get("XTOYS_STATE_FILE", os.path.expanduser("~/.vk_xtoys_
 
 # Hard limits (keyholder settings). The ABox dials remain the real ceiling.
 LIMITS = {
-    "max_intensity": 60,          # % of the XToys signal, never above
-    "max_seconds": 5,             # longest single burst
+    "max_intensity": 85,          # % of the XToys signal, never above
+    "max_seconds": 10,             # longest single burst
     "cooldown_s": 120,            # minimum gap between punishments
-    "max_punishments_per_night": 10,
+    "max_punishments_per_night": 15,
     "allowed_window": ("18:00", "22:30"),  # v2 rules: evening only, nothing overnight
 }
 
@@ -45,9 +45,9 @@ LIMITS = {
 EVENTS = {
     "attention": (15, 2),
     "reward": (20, 3),
-    "punish-1": (35, 2),
-    "punish-2": (45, 3),
-    "punish-3": (60, 5),
+    "punish-1": (55, 3),
+    "punish-2": (70, 5),
+    "punish-3": (85, 8),
 }
 
 

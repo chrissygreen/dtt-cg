@@ -2,7 +2,7 @@
 
 All intensities are **% of the XToys output**, and 100% equals whatever the
 **ABox dials** are set to. The dials are set beforehand (XTOYS_SETUP.md) so the
-service's maximum (60%) is the most the trainee is willing to receive. Times
+service's maximum (85%) is the most the trainee is willing to receive. Times
 are exact; "random" means drawn uniformly from the range each time, with the
 seed logged.
 
@@ -14,12 +14,16 @@ waves) could also be driven by webhook calls, but the script is preferred.
 
 ## Global limits
 
+Revised 3 Dec 2026 at the trainee's request: punishment and training
+profiles were too mild.
+
+
 | Limit | Value |
 |---|---|
-| Absolute maximum | 60% |
-| During a training session | 35% maximum (gag reflex, balance in heels) |
+| Absolute maximum | 85% |
+| During a training session | 50% maximum (gag reflex, balance in heels) |
 | Allowed hours | 18:00–22:30 |
-| Punishment stimulation per evening | ≤ 4 min of active output |
+| Punishment stimulation per evening | ≤ 8 min of active output |
 | Pleasure stimulation per evening | ≤ 25 min |
 | MagBound period active | nothing at all |
 | `stop` | ends any profile immediately, always allowed |
@@ -68,7 +72,7 @@ waves) could also be driven by webhook calls, but the script is preferred.
   every scored session.
 - **Suspense:** rise 10% → 30% over 20 s (same for pass and fail).
 - **Pass:** cross-fade over 3 s into R1 (earned glow).
-- **Fail:** hard cut to 0, 2 s silence, one 1 s burst at 50%, then nothing
+- **Fail:** hard cut to 0, 2 s silence, one 1.5 s burst at 70%, then nothing
   (followed by the punishment the failure earned, if any).
 
 ### T2 Debt tax (nothing is paid off)
@@ -79,34 +83,34 @@ waves) could also be driven by webhook calls, but the script is preferred.
 - **Timing:** N moments drawn at random within the next 20–30 minutes (at
   least 60 s apart), never during a session (a jolt due during a session waits
   until 30 s after it ends).
-- **Each jolt:** 0.3 s onset ramp to 45%, held 1.2 s, cut to 0.
+- **Each jolt:** 0.2 s onset ramp to 65%, held 1.8 s, cut to 0.
 
 ### T3 Reminders
 - **When:** 2–4 per evening, at random times between sessions (not within
   5 minutes of a session starting or ending).
-- **Pattern:** double tap: 0.4 s at 30%, 0.3 s gap, 0.4 s at 30%.
+- **Pattern:** double tap: 0.4 s at 40%, 0.3 s gap, 0.4 s at 40%.
 
 ## During training
 
 The service sees that a session has started when its record appears in the
 API (up to ~2 min late) and that it has ended when results arrive, so
 training profiles run **from detected start until results arrive**, capped
-at the planned session length + 5 min. Maximum 35% throughout.
+at the planned session length + 5 min. Maximum 50% throughout.
 
 ### P1 Metronome (pacing)
 - **When:** on sessions the planner marks as "paced" (about 1 in 4), mostly
   Freeform- or Repetition-heavy ones.
 - **Pattern:** one pulse per beat at the session's target pace (100–120 beats
   per minute; Freeform target strokes per minute, else 110). Each pulse:
-  120 ms at 25%.
+  150 ms at 40%.
 - **Insistent variant** (if the previous session's Freeform was below target):
-  every 4th beat is a 200 ms accent at 32%.
+  every 4th beat is a 250 ms accent at 50%.
 
 ### P2 Distraction
 - **When:** on sessions marked "distraction" (about 1 in 5; never in a
   redemption, never on the same session as P1).
-- **Pattern:** random bursts 1–3 s long at 20–35%, separated by random gaps of
-  10–40 s, for the length of the session.
+- **Pattern:** random bursts 1–4 s long at 30–50%, separated by random gaps of
+  6–30 s, for the length of the session.
 - Counts as a difficulty modifier, not a punishment.
 
 ## Punishments
@@ -114,44 +118,44 @@ at the planned session length + 5 min. Maximum 35% throughout.
 ### X1 Denial
 - **When:** a session with any failed attempt (replaces R1), and after a
   failed redemption.
-- **Pattern:** 3 s ramp 0 → 25% (the start of a glow), then a hard stop and
-  nothing more for that session. After a failed redemption the bedtime ration
+- **Pattern:** 3 s ramp 0 → 25% (the start of a glow), then a hard stop,
+  2 s silence and one 1 s burst at 60%; nothing more for that session. After a failed redemption the bedtime ration
   (R2) is halved.
 
 ### X2 Irritant (stutter)
 - **When:** each failed graded attempt (after T1's fail branch).
-- **Duration:** 30 s, +15 s for each further failed attempt in the same
-  session (max 60 s).
-- **Pattern:** 200 ms on at 35% / random 100–600 ms off, repeated; every 8–12 s
-  a 1 s sustained buzz at 35% replaces one on-pulse.
+- **Duration:** 45 s, +20 s for each further failed attempt in the same
+  session (max 90 s).
+- **Pattern:** 250 ms on at 50% / random 80–500 ms off, repeated; every 6–10 s
+  a 1.5 s sustained buzz at 55% replaces one on-pulse.
 
 ### X3 Uneven thrust (strong metronome)
-- **When:** a missed session (90 s), a stopped/abandoned session (90 s), a
-  failed redemption (120 s), and in place of X2 for the 3rd failed attempt of
-  an evening (60 s).
-- **Onset:** intensity rises from 40% to the cap (60%) over the first 20 s.
-- **Rhythm:** "thrust" pulses 150–250 ms long (random each) at the current
-  intensity; gap to the next pulse random 350–1100 ms, so the rhythm is
-  deliberately uneven; 20% chance any pulse is a doubled beat (two pulses
-  120 ms apart); every 12–18 s a 2–3 s **deep push** at 50% replaces a pulse.
+- **When:** a missed session (120 s), a stopped/abandoned session (120 s), a
+  failed redemption (180 s), and in place of X2 for the 3rd failed attempt of
+  an evening (90 s).
+- **Onset:** intensity rises from 55% to the cap (85%) over the first 15 s.
+- **Rhythm:** "thrust" pulses 180–300 ms long (random each) at the current
+  intensity; gap to the next pulse random 300–1000 ms, so the rhythm is
+  deliberately uneven; 25% chance any pulse is a doubled beat (two pulses
+  120 ms apart); every 10–15 s a 2.5–4 s **deep push** at 75% replaces a pulse.
 - **End:** last 5 s fade from the current level to 0.
 
 ### X4 Short sharp correction
 - **When:** being late to start a session after the 30-minute window, and
   ignoring a reminder period (with alarms, later).
-- **Pattern:** one 1 s burst at 55%; up to 3 in a row, 10 s apart.
+- **Pattern:** one 1.5 s burst at 75%; up to 3 in a row, 8 s apart.
 
 ## Mapping events to profiles
 
 | Event | Profiles |
 |---|---|
 | Session passed (all graded segments) | T1 → R1 |
-| Failed graded attempt | T1 (fail) → X2 (X3 60 s on the evening's 3rd failure) → X1 for that session |
-| Missed session | X3 90 s |
-| Stopped / abandoned session | X3 90 s |
+| Failed graded attempt | T1 (fail) → X2 (X3 90 s on the evening's 3rd failure) → X1 for that session |
+| Missed session | X3 120 s |
+| Stopped / abandoned session | X3 120 s |
 | Late session start | X4 |
 | Redemption passed | T1 → R1 (6 min) |
-| Redemption failed or skipped | X1 + X3 120 s; R2 halved |
+| Redemption failed or skipped | X1 + X3 180 s; R2 halved |
 | Debt at 22:00 | T2 (debt unchanged) |
 | Between sessions | T3 (2–4 per evening), R4 (≈1 night in 3) |
 | Session marked paced / distraction | P1 / P2 during it |

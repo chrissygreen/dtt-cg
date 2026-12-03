@@ -65,15 +65,15 @@ Electrodes below the waist; never a current path across the chest.
 
 | Setting | Value |
 |---|---|
-| Maximum signal | 60% |
-| Longest burst | 5 s |
+| Maximum signal | 85% |
+| Longest burst | 10 s |
 | Cooldown between punishments | 2 min |
-| Punishments per night | 10 |
+| Punishments per night | 15 |
 | Allowed hours | 18:00–22:30 (nothing overnight) |
 | MagBound active | everything refused (XToys must never overlap it) |
 
 Events: `attention` (15%, 2 s), `reward` (20%, 3 s), `punish` levels 1–3
-(35%/2 s, 45%/3 s, 60%/5 s), `stop`.
+(55%/3 s, 70%/5 s, 85%/8 s), `stop`. Full profiles: STIM_PROFILES.md.
 
 ## Next
 
