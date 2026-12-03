@@ -777,6 +777,20 @@ metronome/distraction; bedtime → edge if earned, then the ration). When
 disabled, or a group is off, events are logged and nothing is sent; `stop` is
 always sent.
 
+**Punishment night** (`"punishment_night": true`, set when debt carries over;
+override with `"estim": {"punishment_mode": false}`):
+
+| Area | Normal night | Punishment night |
+|---|---|---|
+| Failed attempt | irritant 45–90 s; thrust on every 3rd failure of the evening | irritant 1.5× longer (max 90 s); thrust on every 2nd failure |
+| Missed / abandoned session | thrust 120 s | thrust 180 s |
+| Late start | 1 correction | 2 corrections, 8 s apart |
+| Passed session | verdict → glow by grade | verdict → short low glow only (2 min, 20%) |
+| Between sessions | reminder ~45%, treat ~15% | reminder ~75%, no treats |
+| Debt tax | at 22:00 | also at lock-in, for the carried debt |
+| During training | paced ~25%, distraction ~20% of sessions | distraction ~40%, paced ~20% |
+| Bedtime | edge if earned, then the ration | no edge; ration halved |
+
 ### ABox MK2 (E-Stim Systems)
 
 - The ABox MK2 is an **audio-driven** e-stim box: it has no Bluetooth, Wi-Fi

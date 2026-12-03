@@ -9,6 +9,14 @@ E-stim is optional and configured per night in night.json:
 If "enabled" is false (the default when night.json is missing), every event
 is logged and nothing is sent. Groups can be switched off individually.
 
+On a punishment night ("punishment_night": true at the top level of
+night.json, set automatically when debt carries over) the e-stim responses
+are harsher: longer irritant, thrust on every 2nd failure, longer thrust for
+missed/abandoned sessions, double correction, only a short low glow for a
+passed session, more reminders and no treats, the debt tax also at lock-in,
+more distraction sessions, no edge and half the bedtime ration. The trainee
+can override it with "estim": {"punishment_mode": false}.
+
 Usage (dry run unless --live):
     python3 vk_events.py session_passed --grade 92
     python3 vk_events.py attempt_failed --session-fails 1 --evening-fails 2
@@ -22,6 +30,8 @@ Usage (dry run unless --live):
     python3 vk_events.py session_started --mode paced --bpm 110 --minutes 20
     python3 vk_events.py session_started --mode distraction --minutes 20
     python3 vk_events.py bedtime --xp 2400 --goal-met --bonus
+    python3 vk_events.py lock_in --debt-hours 6     # punishment night: debt tax at lock-in
+    python3 vk_events.py pick_mode                  # planner: paced / distraction / none
 """
 
 import argparse
@@ -58,13 +68,14 @@ def load_config():
     e = cfg.get("estim", {})
     groups = {g: True for g in ("rewards", "tension", "training", "punishment")}
     groups.update(e.get("groups", {}))
-    return bool(e.get("enabled", False)), groups
+    harsh = bool(e.get("punishment_mode", cfg.get("punishment_night", False)))
+    return bool(e.get("enabled", False)), groups, harsh
 
 
 class Runner:
     def __init__(self, live):
         self.live = live
-        self.enabled, self.groups = load_config()
+        self.enabled, self.groups, self.harsh = load_config()
 
     def play(self, profile, wait=None, **kw):
         group = GROUP[profile]
@@ -79,48 +90,76 @@ class Runner:
             time.sleep(wait)
 
 
+def pick_mode(harsh):
+    """Training-time e-stim for a session: 'paced', 'distraction' or None."""
+    roll = random.random()
+    if harsh:
+        return "distraction" if roll < 0.4 else "paced" if roll < 0.6 else None
+    return "paced" if roll < 0.25 else "distraction" if roll < 0.45 else None
+
+
+def debt_tax(a, r):
+    n = max(1, min(8, int(-(-a.debt_hours // 1))))
+    window = random.uniform(20, 30) * 60
+    times = sorted(random.uniform(0, window) for _ in range(n))
+    for i in range(1, n):                          # at least 60 s apart
+        times[i] = max(times[i], times[i - 1] + 60)
+    print(f"debt tax: {n} jolt(s) over {window / 60:.0f} min at "
+          + ", ".join(f"{t / 60:.1f}" for t in times) + " min (pays off nothing)")
+    start = time.time()
+    for t in times:
+        if r.live:
+            time.sleep(max(0, start + t - time.time()))
+        r.play("jolt")
+
+
 def handle(event, a, r):
+    harsh = r.harsh
     if event == "session_passed":
-        r.play("verdict", passed=True, p1=a.grade)
+        # Punishment night: only a short, low glow (grade 85 -> 2 min at 20%).
+        r.play("verdict", passed=True, p1=85 if harsh else a.grade)
     elif event == "attempt_failed":
         r.play("verdict", passed=False, wait=RUNTIME["verdict_fail"])
-        if a.evening_fails >= 3 and a.evening_fails % 3 == 0:
+        every = 2 if harsh else 3
+        if a.evening_fails >= every and a.evening_fails % every == 0:
             r.play("thrust", p1=90)
         else:
-            r.play("irritant", p1=min(90, 45 + 20 * (max(1, a.session_fails) - 1)))
+            secs = 45 + 20 * (max(1, a.session_fails) - 1)
+            r.play("irritant", p1=min(90, round(secs * (1.5 if harsh else 1))))
         # X1 denial (the glow is lost) follows the irritant/thrust when the session ends.
     elif event == "session_ended_with_failures":
         r.play("denial")
     elif event in ("session_missed", "session_abandoned"):
-        r.play("thrust", p1=120)
+        r.play("thrust", p1=180 if harsh else 120)
     elif event == "late_start":
-        r.play("correction", p1=1)
+        r.play("correction", p1=2 if harsh else 1)
     elif event == "redemption_passed":
         r.play("verdict", passed=True, p1=100)     # grade 100 -> 6 min glow
     elif event == "redemption_failed":
         r.play("denial", wait=RUNTIME["denial"])
         r.play("thrust", p1=180)
     elif event == "debt_tax":
-        n = max(1, min(8, int(-(-a.debt_hours // 1))))
-        window = random.uniform(20, 30) * 60
-        times = sorted(random.uniform(0, window) for _ in range(n))
-        for i in range(1, n):                          # at least 60 s apart
-            times[i] = max(times[i], times[i - 1] + 60)
-        print(f"debt tax: {n} jolt(s) over {window / 60:.0f} min at "
-              + ", ".join(f"{t / 60:.1f}" for t in times) + " min (pays off nothing)")
-        start = time.time()
-        for t in times:
-            if r.live:
-                time.sleep(max(0, start + t - time.time()))
-            r.play("jolt")
+        debt_tax(a, r)
+    elif event == "lock_in":
+        if harsh and a.debt_hours > 0:
+            debt_tax(a, r)
+        else:
+            print("lock-in: no debt tax")
     elif event == "between_sessions":
         roll = random.random()
-        if roll < 0.15:
+        if harsh:
+            if roll < 0.75:
+                r.play("reminder")
+            else:
+                print("between sessions: nothing this time")
+        elif roll < 0.15:
             r.play("treat")
         elif roll < 0.6:
             r.play("reminder")
         else:
             print("between sessions: nothing this time")
+    elif event == "pick_mode":
+        print("session mode:", pick_mode(harsh) or "none")
     elif event == "session_started":
         if a.mode == "paced":
             r.play("metronome", p1=a.bpm, p3=a.minutes, insistent=a.insistent)
@@ -130,7 +169,9 @@ def handle(event, a, r):
         minutes = 0 if not a.goal_met else min(15, a.xp // 200)
         if a.failed_redemption:
             minutes //= 2
-        if a.bonus or (a.avg_grade or 0) >= 93:
+        if harsh:
+            minutes //= 2
+        if not harsh and (a.bonus or (a.avg_grade or 0) >= 93):
             r.play("edge")                             # ~7.5 min; then the ration below
             if r.live and minutes:
                 time.sleep(460)
@@ -163,7 +204,8 @@ def main():
     p.add_argument("--live", action="store_true")
     a = p.parse_args()
     r = Runner(a.live)
-    print(f"e-stim tonight: {'ON' if r.enabled else 'OFF'}  groups: "
+    print(f"e-stim tonight: {'ON' if r.enabled else 'OFF'}"
+          + (" (punishment night)" if r.harsh else "") + "  groups: "
           + ", ".join(g for g, on in r.groups.items() if on))
     handle(a.event, a, r)
 
