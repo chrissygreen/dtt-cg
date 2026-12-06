@@ -2,6 +2,12 @@
   "punishment_night": false,
   "estim": {
     "enabled": false,
-    "groups": {"rewards": true, "tension": true, "training": true, "punishment": true}
+    "groups": {
+      "alerts": true,
+      "rewards": true,
+      "tension": true,
+      "training": true,
+      "punishment": true
+    }
   }
 }

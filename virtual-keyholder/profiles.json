@@ -12,6 +12,48 @@
     "never_with_magbound": true
   },
   "profiles": {
+    "A1_ring": {
+      "when": "a session is written to VK slot (due); again with 3 rings if not started after 10 min",
+      "group": "alerts",
+      "p1": "rings, 1-10 (default 5)",
+      "ring_s": 3,
+      "pattern": [
+        {
+          "repeat": 4,
+          "steps": [
+            {
+              "pct": 45,
+              "ms": 50
+            },
+            {
+              "pct": 0,
+              "ms": 50
+            }
+          ]
+        },
+        {
+          "pct": 0,
+          "ms": 200
+        },
+        {
+          "repeat": 4,
+          "steps": [
+            {
+              "pct": 45,
+              "ms": 50
+            },
+            {
+              "pct": 0,
+              "ms": 50
+            }
+          ]
+        },
+        {
+          "pct": 0,
+          "ms": 2000
+        }
+      ]
+    },
     "R1_glow": {
       "peak_pct": {
         "base": 20,

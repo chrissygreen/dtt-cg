@@ -241,6 +241,19 @@ JOBS["REMINDER"] = {"steps": {
     "E": step([vol(0)], timer(0.1, stop("REMINDER"))),
 }}
 
+# ---------------------------------------------------------------- A1 ring (session due)
+# Classic telephone "brring-brring": each brring is 0.4 s of rattle (50 ms on
+# at 45% / 50 ms off), 0.2 s apart, then a 2 s pause; one ring = 3 s.
+# p1 = rings (1-10), stopped by RING_T; any other profile or "stop" ends it.
+RG = {}
+first = chain("RING", RG, "R1", [45, 0] * 4, 0.05, "GAP")
+RG["GAP"] = step([vol(0)], timer(0.2, go("RING", "R2_0")))
+chain("RING", RG, "R2", [45, 0] * 4, 0.05, "PAUSE")
+RG["PAUSE"] = step([vol(0)], timer(2.0, go("RING", first)))
+RG["START"] = step([], timer(0.05, go("RING", first)))
+JOBS["RING"] = {"steps": RG}
+backstop("RING", "3*min(max({vk_p1}, 1), 10)")
+
 # ---------------------------------------------------------------- P1 metronome (max 50%)
 # p1 = beats per minute (60-140), p3 = minutes (1-35). Pulse 150 ms at 40%.
 # Insistent variant: every 4th beat is a 250 ms accent at 50%.
@@ -331,6 +344,7 @@ GLOBAL = [
     play("verdict_fail", "VERDICT_FAIL", params=()),
     play("jolt", "JOLT", params=()),
     play("reminder", "REMINDER", params=()),
+    play("ring", "RING"),
     play("metronome", "METRONOME", params=("p1", "p3")),
     play("metronome_insistent", "METRONOME_INSISTENT", params=("p1", "p3")),
     play("distraction", "DISTRACTION"),

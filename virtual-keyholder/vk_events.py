@@ -3,7 +3,7 @@
 E-stim is optional and configured per night in night.json:
 
     {"estim": {"enabled": true,
-               "groups": {"rewards": true, "tension": true,
+               "groups": {"alerts": true, "rewards": true, "tension": true,
                           "training": true, "punishment": true}}}
 
 If "enabled" is false (the default when night.json is missing), every event
@@ -18,6 +18,7 @@ more distraction sessions, no edge and half the bedtime ration. The trainee
 can override it with "estim": {"punishment_mode": false}.
 
 Usage (dry run unless --live):
+    python3 vk_events.py session_due [--rings 5]        # telephone ring alert
     python3 vk_events.py session_passed --grade 92
     python3 vk_events.py attempt_failed --session-fails 1 --evening-fails 2
     python3 vk_events.py session_missed
@@ -47,6 +48,7 @@ import xtoys  # noqa: E402
 CONFIG = os.environ.get("VK_NIGHT_CONFIG", os.path.join(HERE, "night.json"))
 
 GROUP = {  # which config group each profile belongs to
+    "ring": "alerts",
     "glow": "rewards", "bedtime": "rewards", "edge": "rewards", "treat": "rewards",
     "verdict": "tension", "jolt": "tension", "reminder": "tension",
     "metronome": "training", "distraction": "training",
@@ -66,7 +68,7 @@ def load_config():
     except (OSError, ValueError):
         cfg = {}
     e = cfg.get("estim", {})
-    groups = {g: True for g in ("rewards", "tension", "training", "punishment")}
+    groups = {g: True for g in ("alerts", "rewards", "tension", "training", "punishment")}
     groups.update(e.get("groups", {}))
     harsh = bool(e.get("punishment_mode", cfg.get("punishment_night", False)))
     return bool(e.get("enabled", False)), groups, harsh
@@ -115,7 +117,11 @@ def debt_tax(a, r):
 
 def handle(event, a, r):
     harsh = r.harsh
-    if event == "session_passed":
+    if event == "session_due":
+        # A1 ring: an extra alert when a session is written to the slot. It
+        # rings again (shorter) if the session has not started 10 min later.
+        r.play("ring", p1=a.rings)
+    elif event == "session_passed":
         # Punishment night: only a short, low glow (grade 85 -> 2 min at 20%).
         r.play("verdict", passed=True, p1=85 if harsh else a.grade)
     elif event == "attempt_failed":
@@ -189,6 +195,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("event")
     p.add_argument("--grade", type=float, default=85)
+    p.add_argument("--rings", type=int, default=5)
     p.add_argument("--session-fails", type=int, default=1)
     p.add_argument("--evening-fails", type=int, default=1)
     p.add_argument("--debt-hours", type=float, default=0)
