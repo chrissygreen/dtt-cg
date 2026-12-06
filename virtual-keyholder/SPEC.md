@@ -347,6 +347,8 @@ the slot at that moment.
 | **DONE** "Done for tonight" | 1 Repetition rep, hands-free, not graded | Goal met or no time left | Waits; nothing required |
 
 `planner.py --state standby|done` writes the STANDBY and DONE templates.
+Confirmed by the trainee (6 Dec): a single slow Repetition rep waits for
+the stroke in hands-free mode; it does not time out.
 
 **Rules**
 1. **Lock-in:** write STANDBY. The trainer cycles into it and waits.
