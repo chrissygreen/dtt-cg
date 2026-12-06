@@ -51,9 +51,10 @@ ACCEPT_WINDOW_S = 60         # accept with one stroke on the trainer (a STANDBY 
 QUIZ = {"window_min": 2, "pass": "+1 bonus credit", "fail_debt": 30, "missed_debt": 30,
         "not_after": "22:00", "clear_of_session_min": 10}
 
-# Streak rewards, by the streak length reached tonight.
+# Streak rewards, by the streak length reached tonight. No reward ever ends
+# or shortens a lock.
 STREAK_REWARDS = {2: "surprise treat (R4) at bedtime",
-                  3: "next lock ends 30 minutes earlier (05:30)",
+                  3: "bedtime ration doubled (max 15 min); +1 bonus credit if e-stim is off",
                   5: "+1 bonus credit"}
 STREAK_BEYOND = (7, "+1 bonus credit")  # every clean night from 7 on
 

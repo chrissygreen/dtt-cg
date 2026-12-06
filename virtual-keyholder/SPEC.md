@@ -231,7 +231,8 @@ and applies, together:
   (`debt = max(debt + 180, debt × 2)`).
 - **Cooldown night:** training is still required on the night the box cannot
   lock; failures and missed sessions still add debt.
-- **Next lockable night** is a punishment night, with the earlier lock-in.
+- **Next lockable night** is a punishment night (20:00 lock-in, harder goal,
+  lock held to the 07:30 cap).
 - **All banked bonus credits are lost.**
 
 The service never starts or extends a lock after an emergency unlock; the
@@ -306,11 +307,12 @@ every kit check (§11c) passed. Anything else breaks the streak.
 | Streak reached | Reward |
 |---|---|
 | 2 | Surprise treat (R4) at bedtime |
-| 3 | The next lock ends 30 minutes earlier (05:30) |
+| 3 | Bedtime ration (R2) doubled, max 15 minutes; +1 bonus credit instead on an e-stim-off night |
 | 5 | +1 bonus credit |
 | 7 and every clean night after | +1 bonus credit |
 
-The streak and the best streak are reported each bedtime.
+The streak and the best streak are reported each bedtime. **No reward ever
+ends a lock early or shortens one.**
 
 ## 5. Sessions, gaps and alerts
 
@@ -971,36 +973,55 @@ proves wearing only together with that.
 
 ## 11d. Spoken keyholder (design)
 
-**Constraint:** the dedicated device's audio output drives the ABox, so the
-keyholder's voice **must never come from that device**: speech there would
-reach the electrodes. It needs a second sound source.
+**Rule: the voice is always felt.** Every spoken line comes with a low
+buzz, so the keyholder's voice and the stimulation become one thing.
 
-| Route | How | Notes |
-|---|---|---|
-| **MacroDroid "Speak text" on the phone** (preferred) | The service calls the phone's MacroDroid webhook with the text; a macro speaks it with Android text to speech on the alarm or media stream | Same phone and webhook as the alarms (§5); works when the phone is locked; voice, rate and pitch set in the macro |
-| A second XToys session (phone or laptop) | A separate script "VK voice" with a Text to Speech block, triggered by a `say` webhook action | Needs a test that one private webhook delivers to two connected scripts; only if MacroDroid is not used |
-| Smart speaker | Announcement routine via its API | Later, if wanted |
+**Why not speech straight through the XToys device:** its audio output
+drives the ABox, so text to speech there *would* be felt, but:
+- the level is not controlled: speech plays at the device's media volume,
+  which is set high for e-stim, and XToys' 85% cap does not apply to it;
+- the trainee would not hear it unless the output is split to earphones,
+  and then every e-stim profile also plays into the ears (loud, harsh
+  tones);
+- speech and a running profile would mix unpredictably.
+It may be tested later with the electrodes off, the dials at minimum and an
+inline attenuator on the ABox lead, but it is not the plan.
 
-**What it says:** short lines only. It announces rings and quizzes ("Now.",
-"Two minutes."), kit checks ("Count."), exchange offers (price and amount),
-verdicts and the bedtime report. It never reads out session contents or
-length. Lines come from a phrase bank per mood, so the voice gives away the
-mood only by its choice of words. Nothing is spoken after 22:30.
+**Plan: a synchronised voice buzz.**
+1. The service sends the line to the phone, which speaks it (MacroDroid
+   "Speak text", alarm or media stream; works when the phone is locked).
+2. At the same moment it sends a new XToys profile **V1 Voice buzz** (p1 =
+   words): a soft pulse per word (0.25 s at 15–20%, 0.15 s gap, at about
+   2.5 words a second), with a 0.3 s pause at each line break. It never
+   exceeds 20% and stops any profile that is running, like every profile.
+3. Lines are short. The voice announces rings and quizzes ("Now.", "Two
+   minutes."), kit checks ("Count."), exchange offers (price and amount),
+   verdicts and the bedtime report. It never reads out session contents or
+   length. Phrase banks per mood, so the words hint at the mood. Nothing is
+   spoken after 22:30.
 
-**Replies by voice (later):** XToys has a Speech Recognition block that can
-trigger actions ("accept", numbers for the kit check). Whether XToys can
-pass the recognised words back to the service (an outbound webhook) is not
-yet known; until then replies go through the Claude session.
+**Replies by voice (to test):** XToys' Speech Recognition block can trigger
+actions on recognised phrases ("accept", "kit off", numbers). The Private
+Webhook block has the option **"Script can send outbound messages"**;
+outbound messages reach clients connected to the webhook **by websocket**
+(`wss://webhook.xtoys.app/<private ID>`). So the keyholder's watcher keeps
+a websocket open and receives the trainee's spoken replies. Test: one
+phrase ("test") recognised on the XToys device and received by the watcher.
+Speech recognition runs on the XToys device, whose audio output feeds the
+ABox; its microphone input is separate, so this is safe to test.
 
 ## 11e. Calendar-driven scheduling (design)
 
 Google Calendar is connected to this account, so training nights can follow
 the trainee's real availability.
 
-- **Reads:** the trainee's main calendar, for busy events only.
-- **Writes:** a dedicated calendar (suggested name "Personal", unshared),
-  with discreet event titles (e.g. "Busy") for training nights, lock-in at
-  20:00 and the e-stim reply deadline at 19:45.
+- **Access:** the Google Calendar connector on the trainee's claude.ai
+  account (already connected); no separate sharing is needed.
+- **Reads:** busy events only, from the calendars the trainee names.
+- **Writes:** only to one new calendar that the trainee creates and shares
+  with nobody (several existing calendars are shared with other people, so
+  nothing is ever written to them). Event titles are discreet (e.g. "Busy"):
+  training nights, lock-in at 20:00 and the e-stim reply deadline at 19:45.
 - **Default nights:** Tuesday and Wednesday. A night is available when
   nothing busy overlaps 19:30–22:30 that evening and nothing starts before
   08:00 the next morning.
@@ -1097,6 +1118,6 @@ hotspot or the phone therefore costs debt.
 9. STANDBY run records: is the record created when the trainer fetches
    STANDBY (before the stroke) or when its rep completes? The debt exchange
    (§4c) detects acceptance by the rep's result, which works either way.
-10. Spoken keyholder (§11d): MacroDroid "Speak text" route, and whether XToys
-    speech recognition can send replies back to the service.
+10. Spoken keyholder (§11d): MacroDroid "Speak text" with the V1 voice buzz;
+    voice replies via the Private Webhook's outbound websocket.
 11. Calendar scheduling (§11e): the decisions listed there.
