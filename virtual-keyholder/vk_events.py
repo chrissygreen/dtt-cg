@@ -48,6 +48,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import xtoys  # noqa: E402
+import vk_voice  # noqa: E402
 CONFIG = os.environ.get("VK_NIGHT_CONFIG", os.path.join(HERE, "night.json"))
 
 GROUP = {  # which config group each profile belongs to
@@ -86,13 +87,45 @@ class Runner:
         group = GROUP[profile]
         if not self.enabled:
             print(f"SKIPPED  {profile} {kw or ''}(e-stim disabled for tonight)")
-            return
+            return False
         if not self.groups.get(group, True):
             print(f"SKIPPED  {profile} {kw or ''}(group '{group}' disabled)")
-            return
-        xtoys.send(profile, self.live, **kw)
-        if wait and self.live:
+            return False
+        ok = xtoys.send(profile, self.live, **kw)
+        if ok and wait and self.live:
             time.sleep(wait)
+        return ok
+
+    def say(self, moment, **values):
+        """Speak a line on the laptop (independent of the e-stim switch)."""
+        return vk_voice.say(moment, self.live, **values)
+
+    def sleep(self, s):
+        if self.live:
+            time.sleep(s)
+
+    def punish(self, profile, seconds, **kw):
+        """Punishment with the voice: a line as it starts, a taunt partway
+        (runs of 40 s or more) and a line as it ends."""
+        self.say("punish_start")
+        if not self.play(profile, p1=seconds, **kw):
+            return
+        if seconds >= 40:
+            self.sleep(seconds * random.uniform(0.4, 0.6))
+            self.say("punish_mid")
+            self.sleep(max(0, seconds * 0.5))
+        else:
+            self.sleep(seconds)
+        self.say("punish_end")
+
+    def reward(self, profile, seconds, **kw):
+        """Reward e-stim with a line at the start and sometimes one partway."""
+        if not self.play(profile, **kw):
+            return
+        self.say("reward_start")
+        if seconds >= 90 and random.random() < 0.6:
+            self.sleep(seconds * random.uniform(0.4, 0.7))
+            self.say("reward_mid")
 
 
 def pick_mode(harsh):
@@ -118,10 +151,25 @@ def debt_tax(a, r):
         r.play("jolt")
 
 
+# Events that only speak a line (the voice moment has the same name).
+VOICE_ONLY = {"kit_check_correct", "kit_check_wrong", "kit_check_failed", "kit_off_ack", "kit_on_ack",
+              "quiz_start", "quiz_passed", "quiz_failed", "quiz_missed", "exchange_offer",
+              "exchange_accepted", "exchange_declined", "redemption_start", "done_for_tonight",
+              "segment_good", "segment_weak", "paced_order", "distraction_tease", "streak_up",
+              "streak_broken", "emergency_unlock", "mood_reveal", "wardrobe", "between_tease"}
+
+
+def glow_seconds(grade):
+    return 60 * max(2, min(6, 2 + (grade - 85) * 0.27))
+
+
 def handle(event, a, r):
     harsh = r.harsh
-    if event == "speak":
-        # Spoken by the laptop's "VK voice" script, also on an e-stim-off night.
+    v = dict(x.split("=", 1) for x in a.var)
+    if event in VOICE_ONLY:
+        r.say(event, **v)
+    elif event == "speak":
+        # Free text, spoken as written.
         xtoys.send("speak", r.live, text=a.text)
     elif event == "kit_check":
         # C1: N pulses; the trainee replies with N within 3 minutes. N is
@@ -131,40 +179,56 @@ def handle(event, a, r):
         with open(path, "w") as f:
             json.dump({"n": n, "sent": time.time()}, f)
         os.chmod(path, 0o600)
+        if r.enabled:
+            r.say("kit_check_intro")
         r.play("check", p1=n)
     elif event == "session_warning":
+        r.say("warning")
         r.play("ring", p1=2)                       # heads-up: due in ~3 minutes
     elif event == "session_due":
-        # A1 ring: an extra alert when a session is written to the slot. It
-        # rings again (shorter) if the session has not started 10 min later.
+        # A1 ring: 5 rings when the session can be started; 3 more ("last
+        # call") if it has not started 10 minutes later.
+        r.say("last_call" if a.rings <= 3 else "start_now")
         r.play("ring", p1=a.rings)
     elif event == "session_passed":
         # Punishment night: only a short, low glow (grade 85 -> 2 min at 20%).
-        r.play("verdict", passed=True, p1=85 if harsh else a.grade)
+        grade = 85 if harsh else a.grade
+        r.say("session_passed")
+        r.reward("verdict", 20 + glow_seconds(grade), passed=True, p1=grade)
     elif event == "attempt_failed":
+        r.say("attempt_failed")
         r.play("verdict", passed=False, wait=RUNTIME["verdict_fail"])
         every = 2 if harsh else 3
         if a.evening_fails >= every and a.evening_fails % every == 0:
-            r.play("thrust", p1=90)
+            r.punish("thrust", 90)
         else:
             secs = 45 + 20 * (max(1, a.session_fails) - 1)
-            r.play("irritant", p1=min(90, round(secs * (1.5 if harsh else 1))))
-        # X1 denial (the glow is lost) follows the irritant/thrust when the session ends.
+            r.punish("irritant", min(90, round(secs * (1.5 if harsh else 1))))
+        # X1 denial (the glow is lost) follows when the session ends.
     elif event == "session_ended_with_failures":
+        r.say("session_ended_failures")
         r.play("denial")
     elif event in ("session_missed", "session_abandoned"):
-        r.play("thrust", p1=180 if harsh else 120)
+        r.say(event)
+        r.punish("thrust", 180 if harsh else 120)
     elif event == "late_start":
+        r.say("late_start")
         r.play("correction", p1=2 if harsh else 1)
     elif event == "redemption_passed":
-        r.play("verdict", passed=True, p1=100)     # grade 100 -> 6 min glow
+        r.say("redemption_passed")
+        r.reward("verdict", 20 + 360, passed=True, p1=100)   # grade 100 -> 6 min glow
     elif event == "redemption_failed":
+        r.say("redemption_failed")
         r.play("denial", wait=RUNTIME["denial"])
-        r.play("thrust", p1=180)
+        r.punish("thrust", 180)
     elif event == "debt_tax":
+        r.say("debt_tax")
         debt_tax(a, r)
     elif event == "lock_in":
+        r.say("lock_in_punishment" if harsh else "lock_in")
         if harsh and a.debt_hours > 0:
+            r.sleep(10)
+            r.say("debt_tax")
             debt_tax(a, r)
         else:
             print("lock-in: no debt tax")
@@ -174,34 +238,46 @@ def handle(event, a, r):
             if roll < 0.75:
                 r.play("reminder")
             else:
-                print("between sessions: nothing this time")
+                print("between sessions: no e-stim this time")
         elif roll < 0.15:
-            r.play("treat")
+            r.reward("treat", 90)
         elif roll < 0.6:
             r.play("reminder")
         else:
-            print("between sessions: nothing this time")
+            print("between sessions: no e-stim this time")
+        if random.random() < 0.6:
+            r.sleep(3)
+            r.say("between_tease")
     elif event == "pick_mode":
         print("session mode:", pick_mode(harsh) or "none")
     elif event == "session_started":
         if a.mode == "paced":
             r.play("metronome", p1=a.bpm, p3=a.minutes, insistent=a.insistent)
+            r.say("paced_order")
         elif a.mode == "distraction":
             r.play("distraction", p1=a.minutes)
+            r.say("distraction_tease")
     elif event == "bedtime":
+        r.say("done_for_tonight")
         minutes = 0 if not a.goal_met else min(15, a.xp // 200)
         if a.failed_redemption:
             minutes //= 2
         if harsh:
             minutes //= 2
+        if a.ration_double:
+            minutes = min(15, minutes * 2)
         if not harsh and (a.bonus or (a.avg_grade or 0) >= 93):
-            r.play("edge")                             # ~7.5 min; then the ration below
+            r.reward("edge", 460)                      # ~7.5 min; then the ration below
             if r.live and minutes:
                 time.sleep(460)
         if minutes:
-            r.play("bedtime", p1=minutes)
+            r.reward("bedtime", minutes * 60, p1=minutes)
         else:
             print("bedtime: no ration earned")
+        r.sleep(5)
+        r.say("mood_reveal")
+        r.sleep(4)
+        r.say("bedtime")
     elif event == "stop":
         xtoys.send("stop", r.live)                     # always allowed, even if disabled
     else:
@@ -226,6 +302,8 @@ def main():
     p.add_argument("--bonus", action="store_true")
     p.add_argument("--avg-grade", type=float)
     p.add_argument("--failed-redemption", action="store_true")
+    p.add_argument("--ration-double", action="store_true", help="streak reward")
+    p.add_argument("--var", action="append", default=[], help="voice placeholder, e.g. cleared=30")
     p.add_argument("--live", action="store_true")
     a = p.parse_args()
     r = Runner(a.live)

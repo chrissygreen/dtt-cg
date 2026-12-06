@@ -92,6 +92,15 @@ def night_start(a, s):
           "treat_scale", m["treat_scale"], "reminder_scale", m["reminder_scale"])
 
 
+WORDS = {30: "thirty seconds", 45: "forty-five seconds", 60: "one minute", 90: "ninety seconds",
+         120: "two minutes", 150: "two and a half minutes", 180: "three minutes"}
+NAMES = {"thrust": "thrust", "irritant": "the irritant"}
+
+
+def price_words(price):
+    return " and then ".join(f"{WORDS.get(v, f'{v} seconds')} of {NAMES.get(p, p)}" for p, v in price)
+
+
 def offer(a, s):
     t = tonight(s)
     left = EXCHANGE_CAP_MIN - t.get("exchanged_min", 0)
@@ -106,6 +115,7 @@ def offer(a, s):
     print(f"OFFER clear {cleared} min of debt for: "
           + " then ".join(f"{p} {v}s" for p, v in price)
           + f". Accept with one stroke within {ACCEPT_WINDOW_S} s.")
+    print(f'voice: vk_events.py exchange_offer --var cleared={cleared} --var "price={price_words(price)}"')
 
 
 def offer_result(a, s):

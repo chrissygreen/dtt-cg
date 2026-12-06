@@ -16,6 +16,9 @@ the keyholder needs to act (SPEC.md §5, template states):
         MISSED (no start within 20 min, or --window; STANDBY written) or ABANDONED (no
         complete results by planned length + 10 min). Rings again (3 rings)
         if the session has not started 10 minutes after it was written.
+        While the run is going it speaks a verdict on about one graded
+        segment in three, and with --mode paced|distraction an order or a
+        tease every 3-6 minutes.
 
     python3 vk_watch.py offer [--seconds 60]
         Debt exchange: prints ACCEPTED if a one-stroke STANDBY run starts
@@ -114,6 +117,16 @@ def alert(event, *args):
         say(f"ALERT {event}: failed")
 
 
+def background(event, *args):
+    """Fire a vk_events event without waiting (mid-session voice lines)."""
+    if DRY:
+        say(f"VOICE {event} (dry run, not sent)")
+        return
+    subprocess.Popen([sys.executable, os.path.join(HERE, "vk_events.py"), event, *args, "--live"],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    say(f"VOICE {event}")
+
+
 def sleep_until(when):
     while (left := (when - dt.datetime.now(TZ)).total_seconds()) > 0:
         time.sleep(min(left, 30))
@@ -137,7 +150,12 @@ def cmd_watch(a):
     with open(a.session) as f:
         expected = len(json.load(f)["Segment"])
     with open(a.session + ".meta.json") as f:
-        planned = dt.timedelta(seconds=json.load(f).get("planned_seconds", 1800))
+        meta = json.load(f)
+    planned = dt.timedelta(seconds=meta.get("planned_seconds", 1800))
+    marks = {t["order"]: t["threshold"] for t in meta.get("thresholds", [])}
+    judged, replays = set(), set()
+    next_line = None        # paced/distraction: next spoken order or tease
+    rnd = __import__("random").Random()
     armed = ts(a.armed_at)
     run_id, started, standby_done = None, None, False
     seen_early = set()
@@ -153,12 +171,33 @@ def cmd_watch(a):
                     continue
                 if run_id is None and len(r.get("TrainerSegment") or []) <= expected:
                     run_id, started = r["id"], ts(r["created_at"])
+                    # Watcher (re)started mid-run: no burst of verdicts for
+                    # segments that finished before it was watching.
+                    judged.update(s.get("order") for s in r.get("TrainerSegment") or [])
                     say(f"STARTED run {run_id} at {started.astimezone(TZ):%H:%M:%S}")
-                elif r["id"] != run_id and run_id is not None and len(r.get("TrainerSegment") or []) > 1:
+                elif (r["id"] != run_id and run_id is not None and r["id"] not in replays
+                      and len(r.get("TrainerSegment") or []) > 1):
+                    replays.add(r["id"])
                     say(f"REPLAY run {r['id']} (not counted)")
             if run_id is not None and not standby_done:
                 standby_done = write_slot(a.standby, "STANDBY")
             cur = next((r for r in runs if r["id"] == run_id), None)
+            # Mid-session verdicts: about one graded segment in three gets a
+            # spoken "good" or "weak" as soon as its result arrives.
+            for seg in (cur or {}).get("TrainerSegment") or []:
+                o = seg.get("order")
+                if o in marks and o not in judged:
+                    judged.add(o)
+                    if rnd.random() < 1 / 3:
+                        good = (seg.get("percentGrade") or 0) >= marks[o]
+                        background("segment_good" if good else "segment_weak")
+            if cur and a.mode:
+                t = now()
+                if next_line is None:
+                    next_line = t + dt.timedelta(seconds=rnd.uniform(120, 240))
+                elif t >= next_line:
+                    background("paced_order" if a.mode == "paced" else "distraction_tease")
+                    next_line = t + dt.timedelta(seconds=rnd.uniform(180, 360))
             if cur and len(cur.get("TrainerSegment") or []) >= expected:
                 say(f"COMPLETE run {run_id}")
                 return
@@ -202,6 +241,7 @@ def main():
     pw = sub.add_parser("watch")
     pw.add_argument("--armed-at", required=True, help="ISO time the session was written")
     pw.add_argument("--poll", type=int, default=15)
+    pw.add_argument("--mode", choices=["paced", "distraction"], help="speak orders/teases during it")
     pw.add_argument("--window", type=float, default=RESPONSE_WINDOW.total_seconds() / 60,
                     help="minutes to start before MISSED (pop quiz: 2)")
     po = sub.add_parser("offer", help="wait for a one-stroke acceptance (a STANDBY run)")

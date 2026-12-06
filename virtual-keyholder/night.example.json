@@ -9,5 +9,10 @@
       "training": true,
       "punishment": true
     }
-  }
+  },
+  "voice": {
+    "enabled": true
+  },
+  "outfit": [],
+  "_outfit_items": "any of: chastity, corset, stockings, suspenders, panties, gloves, boots"
 }

@@ -1006,12 +1006,35 @@ stops for clipped orders).
 **Character:** stern and teasing: in charge and enjoying it.
 
 **Phrase bank:** `phrases.json`, spoken by `vk_voice.py MOMENT --live`:
-35 moments, about 270 lines plus 43 openers and closers that frame 13 of
-the moments at random. Lines come from the moment's shared lines plus the
+45 moments, about 420 lines (including about 40 outfit lines) plus 43
+openers and closers that frame 15 of the moments at random. Lines come from the moment's shared lines plus the
 night's mood. Anti-repetition: shuffle bags that persist across nights
 (every line is used before any repeats; the half used most recently goes to
 the back of the refilled bag), with separate bags for openers and closers.
 The trainee does not read the bank.
+
+**Wired in (automatic):** `vk_events.py` speaks with every event and
+`vk_watch.py` speaks during sessions; the voice runs on e-stim-off nights
+too (`"voice": {"enabled": false}` in night.json silences it).
+
+| When | Spoken |
+|---|---|
+| Lock-in | lock-in line (punishment-night version), sometimes an outfit inspection |
+| 3 min before / due / +10 min | warning / "start now" / last call, with the rings |
+| During a session | a verdict on about 1 graded segment in 3 as its result arrives ("Better." / "Weak. Do it properly."); during paced or distraction sessions an order or tease every 3–6 minutes |
+| Failed attempt | verdict line, then punishment start, a taunt partway (40 s or longer) and an end line |
+| Missed / abandoned / late | its line, then the punishment lines |
+| Passed / redemption passed | verdict line, then a reward line at the glow's start and sometimes one partway |
+| Between sessions | a tease 60% of the time, 40% of those about the outfit |
+| Kit check | "Count." with the pulses; result lines for correct, wrong, failed, kit off/on |
+| Quiz, exchange, streak, emergency unlock | their own lines (exchange: amount and spoken price from `vk_rules.py offer`) |
+| Bedtime | done for tonight, reward lines, the mood reveal, a goodnight |
+
+**Outfit comments:** lines per item (chastity, corset, stockings,
+suspenders, panties, gloves, boots) plus general outfit lines, used only for
+the items listed in night.json `"outfit"` (private, not committed). They
+replace some teases, punishment taunts and pacing orders and sometimes
+follow the lock-in line.
 
 **What it says:** short lines only. It announces rings and quizzes ("Now.",
 "Two minutes."), kit checks ("Count."), exchange offers (price and amount),

@@ -8,6 +8,12 @@ Openers and closers (framed moments only) have bags of their own, so the
 same line rarely sounds the same twice. The night's mood comes from
 vk_rules.py's state. Nothing is spoken after 22:30.
 
+Wardrobe lines are used only for the items listed in night.json (private,
+not committed): {"outfit": ["chastity", "corset", "stockings", "suspenders",
+"panties", "gloves", "boots"]}. They sometimes replace a tease between
+sessions, a punishment taunt or a pacing order, and sometimes follow the
+lock-in line. {"voice": {"enabled": false}} in night.json silences the voice.
+
     python3 vk_voice.py MOMENT [--var name=value ...] [--live]
     python3 vk_voice.py --stats          # size of the bank (prints no lines)
 """
@@ -27,8 +33,26 @@ import xtoys  # noqa: E402
 BANK = json.load(open(os.path.join(HERE, "phrases.json")))
 STATE = os.environ.get("VK_VOICE_STATE", os.path.expanduser("~/.vk_voice_state.json"))
 RULES_STATE = os.environ.get("VK_STATE", os.path.expanduser("~/.vk_state.json"))
+NIGHT = os.environ.get("VK_NIGHT_CONFIG", os.path.join(HERE, "night.json"))
 QUIET_FROM = dt.time(22, 30)
 P_OPENER, P_CLOSER = 0.35, 0.25
+# Chance that a wardrobe line replaces (or, for lock_in, follows) the line.
+P_WARDROBE = {"between_tease": 0.4, "punish_mid": 0.25, "paced_order": 0.2, "lock_in": 0.5,
+              "lock_in_punishment": 0.5}
+
+
+def night():
+    try:
+        return json.load(open(NIGHT))
+    except (OSError, ValueError):
+        return {}
+
+
+def wardrobe_pool():
+    items = night().get("outfit", [])
+    w = BANK["moments"]["wardrobe"]
+    lines = [x for i in items for x in w["_by_item"].get(i, [])]
+    return lines + (w["_outfit"] if lines else [])
 
 
 def mood():
@@ -62,6 +86,10 @@ def draw(state, key, lines, r):
 
 
 def compose(moment, values, m, state, r):
+    wardrobe = wardrobe_pool()
+    p_w = P_WARDROBE.get(moment, 0) if wardrobe else 0
+    if moment == "wardrobe" or (moment not in ("lock_in", "lock_in_punishment") and r.random() < p_w):
+        return draw(state, "wardrobe", wardrobe, r)
     if moment == "mood_reveal":
         core = draw(state, f"mood_reveal/{m}", BANK["moments"]["mood_reveal"].get(m, []), r)
     else:
@@ -72,12 +100,43 @@ def compose(moment, values, m, state, r):
             parts.insert(0, draw(state, f"_open/{m}", pool(BANK["openers"], m), r))
         if r.random() < P_CLOSER:
             parts.append(draw(state, f"_close/{m}", pool(BANK["closers"], m), r))
+    if moment in ("lock_in", "lock_in_punishment") and r.random() < p_w:
+        parts.append(draw(state, "wardrobe", wardrobe, r))
     text = " ".join(p for p in parts if p)
     return text.format(**values)
 
 
+def say(moment, live=False, **values):
+    """Pick and speak a line for moment. Returns True if something was sent."""
+    if moment not in BANK["moments"]:
+        print(f"voice: unknown moment {moment}")
+        return False
+    if not night().get("voice", {}).get("enabled", True):
+        print(f"voice: off tonight ({moment})")
+        return False
+    if live and dt.datetime.now(ZoneInfo("Europe/London")).time() >= QUIET_FROM:
+        print(f"voice: quiet after 22:30 ({moment})")
+        return False
+    try:
+        state = json.load(open(STATE))
+    except (OSError, ValueError):
+        state = {}
+    text = compose(moment, values, values.pop("_mood", None) or mood(), state, random.Random())
+    with open(STATE, "w") as f:
+        json.dump(state, f)
+    os.chmod(STATE, 0o600)
+    if not text:
+        return False
+    if live:
+        return xtoys.send("speak", True, text=text)
+    print(f"DRY RUN  speak {moment} (text withheld)")
+    return True
+
+
 def stats():
-    lines = sum(len(v) for sec in BANK["moments"].values() for v in sec.values())
+    lines = sum(len(v) for sec in BANK["moments"].values() for k, v in sec.items() if not k.startswith("_"))
+    w = BANK["moments"]["wardrobe"]
+    lines += sum(len(v) for v in w["_by_item"].values()) + len(w["_outfit"])
     frags = sum(len(v) for k in ("openers", "closers") for v in BANK[k].values())
     print(f"{len(BANK['moments'])} moments, {lines} lines, {frags} openers/closers, "
           f"{len(BANK['framed'])} framed moments")
@@ -93,23 +152,10 @@ def main():
     a = p.parse_args()
     if a.stats or not a.moment:
         return stats()
-    if a.moment not in BANK["moments"]:
-        sys.exit(f"unknown moment {a.moment}")
-    if dt.datetime.now(ZoneInfo("Europe/London")).time() >= QUIET_FROM and a.live:
-        print("REFUSED  quiet after 22:30")
-        return
-    try:
-        state = json.load(open(STATE))
-    except (OSError, ValueError):
-        state = {}
-    text = compose(a.moment, dict(v.split("=", 1) for v in a.var), a.mood or mood(), state, random.Random())
-    if a.live:
-        xtoys.send("speak", True, text=text)
-    else:
-        print("DRY RUN  speak (text withheld)")
-    with open(STATE, "w") as f:
-        json.dump(state, f)
-    os.chmod(STATE, 0o600)
+    values = dict(v.split("=", 1) for v in a.var)
+    if a.mood:
+        values["_mood"] = a.mood
+    say(a.moment, a.live, **values)
 
 
 if __name__ == "__main__":
