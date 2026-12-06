@@ -15,7 +15,7 @@ Shared Webhook attempt.
 
 Names of menus and blocks below follow the XToys guide. **As built (3 Dec):**
 the webhook was created with "Create Public Webhook" under Shared Webhooks
-(ID `5Xq42rnr1vfi`); the Shared Webhook block must be in **User Defined (Host)**
+(ID kept out of the repo); the Shared Webhook block must be in **User Defined (Host)**
 mode (`"defined": "userHost"`; XToys then forces outbound on). "Hardcoded (Guest)"
 fails with "Failed to connect to Webhook" because nobody hosts the webhook. In
 Host mode the webhook ID is chosen on the dashboard (folder icon → Select

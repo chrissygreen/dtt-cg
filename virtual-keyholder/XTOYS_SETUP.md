@@ -64,8 +64,8 @@ Electrodes below the waist; never a current path across the chest.
 ## Calling the script
 
 The keyholder script (xtoys-script/RECIPE.md) is driven through a **Shared
-Webhook** (ID `5Xq42rnr1vfi`, not secret). Calls are JSON POSTs to
-`https://webhook.xtoys.app/5Xq42rnr1vfi` with `Authorization: Bearer <Auth
+Webhook** (ID kept out of the repo). Calls are JSON POSTs to
+`https://webhook.xtoys.app/<shared webhook ID>` with `Authorization: Bearer <Auth
 Token>`; the token is secret and is held as a network secret, never in files.
 
 ```
