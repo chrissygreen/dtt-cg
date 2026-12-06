@@ -94,6 +94,8 @@ profiles were too mild.
   rattle (50 ms at 45% / 50 ms off), 0.2 s between the two, then a 2 s
   pause. One ring = 3 s; default 5 rings (15 s). Any other profile or `stop`
   ends it.
+- **Tested 6 Dec 2026** (live, 3 rings): felt like a telephone ring at the
+  right level and stopped on its own.
 
 ### T3 Reminders
 - **When:** 2–4 per evening, at random times between sessions (not within
