@@ -8,7 +8,7 @@ The private ID works like a password: it is read from XTOYS_PRIVATE_WEBHOOK_ID
 or a 0600 file (~/.vk_xtoys_private_id), and never printed, logged or committed.
 
 Profiles are XToys Jobs, one webhook action each (xtoys-script/build_jobs.py):
-  say text="..." (p1 = word count, added automatically; spoken by "VK voice",
+  say text="..." (p1 = seconds of buzz, from the word count; spoken by "VK voice",
       felt as a buzz per word) | ring p1=rings (session due) | check p1=pulses 3-9 (kit check) | glow p1=grade | bedtime p1=minutes | edge | treat
   verdict --pass/--fail (p1=grade on pass) | jolt | reminder
   metronome p1=bpm p3=minutes [--insistent] | distraction p1=minutes
@@ -148,7 +148,7 @@ def send(profile, live=False, magbound_active=False, p1=None, p2=None, p3=None, 
             print("REFUSED  say: no text")
             return False
         payload["text"] = text[:300]
-        p1 = min(40, len(text.split()))
+        p1 = min(20, max(1, -(-len(text.split()) // 2)))   # whole seconds, ~2 words/s
     values = {"p1": p1, "p2": p2, "p3": p3}
     for k in PARAMS.get(action, ()):
         if values[k] is not None:

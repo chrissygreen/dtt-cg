@@ -990,7 +990,7 @@ inline attenuator on the ABox lead, but it is not the plan.
 **Two XToys devices (trainee's setup):** the phone runs "Virtual keyholder
 v2" and drives the ABox; a laptop runs a second script, **"VK voice"**, with
 headphones and a microphone. Both listen on the same Private Webhook. One
-webhook message `{"action": "say", "text": "...", "p1": <words>}` makes the
+webhook message `{"action": "say", "text": "...", "p1": <seconds>}` makes the
 laptop speak the text (Text to Speech block) and the phone play the V1
 voice buzz, so voice and buzz arrive together. To test: that one Private
 Webhook delivers to both devices at once. If it does not, the phone's
@@ -1000,9 +1000,9 @@ MacroDroid "Speak text" (below) is the fallback.
 1. The service sends `say` (`vk_events.py say --text ...`). The laptop's
    "VK voice" speaks it into the headphones (fallback: MacroDroid "Speak
    text" on the phone).
-2. The phone's script plays **V1 Voice buzz** (built): one pulse per word,
-   0.25 s at 18% and 0.15 s off (2.5 words a second), for p1 words (max
-   40). It never exceeds 18% and stops any profile that is running, like
+2. The phone's script plays **V1 Voice buzz** (built): two pulses a
+   second (0.3 s at 18%, 0.2 s off), about one per word, for p1 whole
+   seconds (words ÷ 2, rounded up; max 20). It never exceeds 18% and stops any profile that is running, like
    every profile. Speech is sent even on an e-stim-off night; the buzz then
    simply does not play.
 3. Lines are short. The voice announces rings and quizzes ("Now.", "Two

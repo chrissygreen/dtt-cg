@@ -13648,7 +13648,7 @@
             {
               "type": "stepState",
               "event": "timer",
-              "amount": "0.25",
+              "amount": "0.3",
               "actions": [
                 {
                   "type": "updateJob",
@@ -13674,7 +13674,7 @@
             {
               "type": "stepState",
               "event": "timer",
-              "amount": "0.15",
+              "amount": "0.2",
               "actions": [
                 {
                   "type": "updateJob",
@@ -13687,12 +13687,20 @@
           ]
         },
         "START": {
-          "actions": [],
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
           "triggers": [
             {
               "type": "stepState",
               "event": "timer",
-              "amount": "0.05",
+              "amount": "0.1",
               "actions": [
                 {
                   "type": "updateJob",
@@ -13714,7 +13722,7 @@
             {
               "type": "stepState",
               "event": "timer",
-              "amount": "0.4*min(max({vk_p1}, 1), 40)",
+              "amount": "min(max({vk_p1}, 1), 20)",
               "actions": [
                 {
                   "type": "updateJob",

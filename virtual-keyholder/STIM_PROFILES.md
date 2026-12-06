@@ -104,6 +104,15 @@ profiles were too mild.
 - **Pattern:** 2 s steady hum at 20%, 1 s silence, N pulses (3–9) of 0.5 s
   at 50%, one every 2 seconds, 1 s silence, the same 2 s hum. The trainee
   replies with N within 3 minutes.
+- **Tested 6 Dec 2026:** with pulses 1.5 s apart a cut at 8.5 s let one
+  extra pulse through; at 2 s spacing (whole-second cut) the count was right.
+
+### V1 Voice buzz
+- **When:** with every spoken line (`say`; SPEC.md §11d).
+- **Pattern:** 0.1 s lead-in, then 0.3 s at 18% / 0.2 s off (two pulses a
+  second, about one per word) for words ÷ 2 seconds, rounded up.
+- **Tested 6 Dec 2026:** a 2.4 s cut-off never fired (fractional timer);
+  changed to whole seconds.
 
 ### T3 Reminders
 - **When:** 2–4 per evening, at random times between sessions (not within
