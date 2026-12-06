@@ -8,7 +8,7 @@ The private ID works like a password: it is read from XTOYS_PRIVATE_WEBHOOK_ID
 or a 0600 file (~/.vk_xtoys_private_id), and never printed, logged or committed.
 
 Profiles are XToys Jobs, one webhook action each (xtoys-script/build_jobs.py):
-  ring p1=rings (session due) | glow p1=grade | bedtime p1=minutes | edge | treat
+  ring p1=rings (session due) | check p1=pulses 3-9 (kit check) | glow p1=grade | bedtime p1=minutes | edge | treat
   verdict --pass/--fail (p1=grade on pass) | jolt | reminder
   metronome p1=bpm p3=minutes [--insistent] | distraction p1=minutes
   denial | irritant p1=seconds | thrust p1=seconds
@@ -51,10 +51,10 @@ def webhook_id():
 TZ = ZoneInfo("Europe/London")
 STATE_FILE = os.environ.get("XTOYS_STATE_FILE", os.path.expanduser("~/.vk_xtoys_state.json"))
 
-PROFILES = ["ring", "glow", "bedtime", "edge", "treat", "verdict", "jolt", "reminder",
+PROFILES = ["ring", "check", "glow", "bedtime", "edge", "treat", "verdict", "jolt", "reminder",
             "metronome", "distraction", "denial", "irritant", "thrust", "correction"]
 # Parameters each XToys action reads; anything else is not sent.
-PARAMS = {"ring": ("p1",), "glow": ("p1",), "bedtime": ("p1",), "verdict_pass": ("p1",), "metronome": ("p1", "p3"),
+PARAMS = {"ring": ("p1",), "check": ("p1",), "glow": ("p1",), "bedtime": ("p1",), "verdict_pass": ("p1",), "metronome": ("p1", "p3"),
           "metronome_insistent": ("p1", "p3"), "distraction": ("p1",), "irritant": ("p1",), "thrust": ("p1",)}
 
 LIMITS = {

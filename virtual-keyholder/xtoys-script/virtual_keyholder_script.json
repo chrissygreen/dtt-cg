@@ -126,6 +126,16 @@
     },
     {
       "type": "updateJob",
+      "job": "CHECK",
+      "action": "stop"
+    },
+    {
+      "type": "updateJob",
+      "job": "CHECK_T",
+      "action": "stop"
+    },
+    {
+      "type": "updateJob",
       "job": "METRONOME",
       "action": "stop"
     },
@@ -267,6 +277,16 @@
         {
           "type": "updateJob",
           "job": "RING_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
           "action": "stop"
         },
         {
@@ -438,6 +458,16 @@
         },
         {
           "type": "updateJob",
+          "job": "CHECK",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -600,6 +630,16 @@
         },
         {
           "type": "updateJob",
+          "job": "CHECK",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -753,6 +793,16 @@
         {
           "type": "updateJob",
           "job": "RING_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
           "action": "stop"
         },
         {
@@ -914,6 +964,16 @@
         },
         {
           "type": "updateJob",
+          "job": "CHECK",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -1070,6 +1130,16 @@
         },
         {
           "type": "updateJob",
+          "job": "CHECK",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -1217,6 +1287,16 @@
         {
           "type": "updateJob",
           "job": "RING_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
           "action": "stop"
         },
         {
@@ -1372,6 +1452,16 @@
         },
         {
           "type": "updateJob",
+          "job": "CHECK",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -1523,6 +1613,16 @@
         },
         {
           "type": "updateJob",
+          "job": "CHECK",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -1592,6 +1692,178 @@
         {
           "type": "updateJob",
           "job": "RING_T",
+          "action": "start",
+          "restart": true
+        }
+      ]
+    },
+    {
+      "type": "componentState",
+      "action": "check",
+      "parsedAction": "check",
+      "channel": "webhook-a",
+      "actions": [
+        {
+          "type": "updateJob",
+          "job": "THRUST",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "THRUST_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "REMINDER",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "GLOW",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "GLOW_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "BEDTIME",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "BEDTIME_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "EDGE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "EDGE_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "TREAT",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "TREAT_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VERDICT_PASS",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VERDICT_FAIL",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "JOLT",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "RING",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "RING_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "METRONOME",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "METRONOME_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "METRONOME_INSISTENT",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "METRONOME_INSISTENT_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "DISTRACTION",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "DISTRACTION_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "DENIAL",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "IRRITANT",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "IRRITANT_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CORRECTION",
+          "action": "stop"
+        },
+        {
+          "type": "updateComponent",
+          "action": "setVolume",
+          "channel": "part-estim-a",
+          "rampTime": 0,
+          "percentVolume": "0"
+        },
+        {
+          "type": "updateVariable",
+          "variable": "vk_p1",
+          "value": "{trigger-p1}"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK",
+          "action": "start",
+          "restart": true
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
           "action": "start",
           "restart": true
         }
@@ -1681,6 +1953,16 @@
         {
           "type": "updateJob",
           "job": "RING_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
           "action": "stop"
         },
         {
@@ -1852,6 +2134,16 @@
         },
         {
           "type": "updateJob",
+          "job": "CHECK",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -2019,6 +2311,16 @@
         },
         {
           "type": "updateJob",
+          "job": "CHECK",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -2181,6 +2483,16 @@
         },
         {
           "type": "updateJob",
+          "job": "CHECK",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -2328,6 +2640,16 @@
         {
           "type": "updateJob",
           "job": "RING_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
           "action": "stop"
         },
         {
@@ -2494,6 +2816,16 @@
         },
         {
           "type": "updateJob",
+          "job": "CHECK",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -2656,6 +2988,16 @@
         },
         {
           "type": "updateJob",
+          "job": "CHECK",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -2803,6 +3145,16 @@
         {
           "type": "updateJob",
           "job": "RING_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
           "action": "stop"
         },
         {
@@ -12267,6 +12619,639 @@
                 {
                   "type": "updateJob",
                   "job": "RING_T",
+                  "action": "stop"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "CHECK": {
+      "steps": {
+        "END": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.05",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK_T",
+                  "action": "stop"
+                },
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "stop"
+                }
+              ]
+            }
+          ]
+        },
+        "HUM2": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "20"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "2.0",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "END"
+                }
+              ]
+            }
+          ]
+        },
+        "CODA": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.5",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "HUM2"
+                }
+              ]
+            }
+          ]
+        },
+        "P0": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "50"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.5",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "G0"
+                }
+              ]
+            }
+          ]
+        },
+        "G0": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "1.0",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "P1"
+                }
+              ]
+            }
+          ]
+        },
+        "P1": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "50"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.5",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "G1"
+                }
+              ]
+            }
+          ]
+        },
+        "G1": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "1.0",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "P2"
+                }
+              ]
+            }
+          ]
+        },
+        "P2": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "50"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.5",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "G2"
+                }
+              ]
+            }
+          ]
+        },
+        "G2": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "1.0",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "P3"
+                }
+              ]
+            }
+          ]
+        },
+        "P3": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "50"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.5",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "G3"
+                }
+              ]
+            }
+          ]
+        },
+        "G3": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "1.0",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "P4"
+                }
+              ]
+            }
+          ]
+        },
+        "P4": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "50"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.5",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "G4"
+                }
+              ]
+            }
+          ]
+        },
+        "G4": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "1.0",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "P5"
+                }
+              ]
+            }
+          ]
+        },
+        "P5": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "50"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.5",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "G5"
+                }
+              ]
+            }
+          ]
+        },
+        "G5": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "1.0",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "P6"
+                }
+              ]
+            }
+          ]
+        },
+        "P6": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "50"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.5",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "G6"
+                }
+              ]
+            }
+          ]
+        },
+        "G6": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "1.0",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "P7"
+                }
+              ]
+            }
+          ]
+        },
+        "P7": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "50"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.5",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "G7"
+                }
+              ]
+            }
+          ]
+        },
+        "G7": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "1.0",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "P8"
+                }
+              ]
+            }
+          ]
+        },
+        "P8": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "50"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.5",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "G8"
+                }
+              ]
+            }
+          ]
+        },
+        "G8": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "1.0",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "CODA"
+                }
+              ]
+            }
+          ]
+        },
+        "SIL": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "1.0",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "P0"
+                }
+              ]
+            }
+          ]
+        },
+        "START": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "20"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "2.0",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "SIL"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "CHECK_T": {
+      "steps": {
+        "START": {
+          "actions": [],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "2.5+1.5*min(max({vk_p1}, 3), 9)",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "CHECK",
+                  "action": "goTo",
+                  "step": "CODA"
+                },
+                {
+                  "type": "updateJob",
+                  "job": "CHECK_T",
                   "action": "stop"
                 }
               ]

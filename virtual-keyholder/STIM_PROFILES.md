@@ -98,6 +98,13 @@ profiles were too mild.
 - **Tested 6 Dec 2026** (live, 3 rings): felt like a telephone ring at the
   right level and stopped on its own.
 
+### C1 Kit check (count the pulses)
+- **When:** at lock-in and 1–3 times per e-stim night between sessions
+  (SPEC.md §11c). Group `alerts`.
+- **Pattern:** 2 s steady hum at 20%, 1 s silence, N pulses (3–9) of 0.5 s
+  at 50% exactly 1.0 s apart, 1 s silence, the same 2 s hum. The trainee
+  replies with N within 3 minutes.
+
 ### T3 Reminders
 - **When:** 2–4 per evening, at random times between sessions (not within
   5 minutes of a session starting or ending).

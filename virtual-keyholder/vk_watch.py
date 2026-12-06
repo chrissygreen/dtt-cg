@@ -13,9 +13,13 @@ the keyholder needs to act (SPEC.md §5, template states):
         Polls GET /dtt/sessions every 15 s. When a new run of the session
         starts it writes STANDBY straight away (rule 4) and prints STARTED,
         then waits for every segment's result and prints COMPLETE. Prints
-        MISSED (no start within 20 min, STANDBY written) or ABANDONED (no
+        MISSED (no start within 20 min, or --window; STANDBY written) or ABANDONED (no
         complete results by planned length + 10 min). Rings again (3 rings)
         if the session has not started 10 minutes after it was written.
+
+    python3 vk_watch.py offer [--seconds 60]
+        Debt exchange: prints ACCEPTED if a one-stroke STANDBY run starts
+        within the window, otherwise DECLINED.
 
 Nothing about the session's contents is printed: only ids, times and states.
 The R+D token is added by the session's network proxy.
@@ -34,7 +38,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 API = "https://dashboard.researchanddesire.com/api/v1"
 SLOT = 62758
 TZ = ZoneInfo("Europe/London")
-RESPONSE_WINDOW = dt.timedelta(minutes=20)
+RESPONSE_WINDOW = dt.timedelta(minutes=20)   # --window overrides (pop quiz: 2)
 GRACE = dt.timedelta(minutes=10)
 
 
@@ -150,7 +154,7 @@ def cmd_watch(a):
                 if run_id is None and len(r.get("TrainerSegment") or []) <= expected:
                     run_id, started = r["id"], ts(r["created_at"])
                     say(f"STARTED run {run_id} at {started.astimezone(TZ):%H:%M:%S}")
-                elif r["id"] != run_id and run_id is not None:
+                elif r["id"] != run_id and run_id is not None and len(r.get("TrainerSegment") or []) > 1:
                     say(f"REPLAY run {r['id']} (not counted)")
             if run_id is not None and not standby_done:
                 standby_done = write_slot(a.standby, "STANDBY")
@@ -159,10 +163,11 @@ def cmd_watch(a):
                 say(f"COMPLETE run {run_id}")
                 return
         t = now()
-        if run_id is None and not rang_again and t > armed + dt.timedelta(minutes=10):
+        window = dt.timedelta(minutes=a.window)
+        if run_id is None and not rang_again and a.window > 10 and t > armed + dt.timedelta(minutes=10):
             rang_again = True
             alert("session_due", "--rings", "3")      # not started yet: ring again
-        if run_id is None and t > armed + RESPONSE_WINDOW:
+        if run_id is None and t > armed + window:
             write_slot(a.standby, "STANDBY")
             say("MISSED")
             return
@@ -170,6 +175,22 @@ def cmd_watch(a):
             say(f"ABANDONED run {run_id}")
             return
         time.sleep(a.poll)
+
+
+def cmd_offer(a):
+    """Debt exchange (SPEC.md §4c): one stroke in STANDBY within the window
+    accepts. Prints ACCEPTED or DECLINED."""
+    # The waiting STANDBY run's record was created when the trainer fetched
+    # it, before the offer, so look for its single rep's result arriving now.
+    since = now()
+    end = since + dt.timedelta(seconds=a.seconds)
+    while now() < end:
+        runs = new_runs(since - dt.timedelta(hours=6)) or []
+        if any(is_state_run(r) and ts(r["TrainerSegment"][0]["createdAt"]) > since for r in runs):
+            say("ACCEPTED")
+            return
+        time.sleep(a.poll)
+    say("DECLINED")
 
 
 def main():
@@ -181,14 +202,20 @@ def main():
     pw = sub.add_parser("watch")
     pw.add_argument("--armed-at", required=True, help="ISO time the session was written")
     pw.add_argument("--poll", type=int, default=15)
+    pw.add_argument("--window", type=float, default=RESPONSE_WINDOW.total_seconds() / 60,
+                    help="minutes to start before MISSED (pop quiz: 2)")
+    po = sub.add_parser("offer", help="wait for a one-stroke acceptance (a STANDBY run)")
+    po.add_argument("--seconds", type=int, default=60)
+    po.add_argument("--poll", type=int, default=5)
     for s in (pa, pw):
         s.add_argument("--session", required=True)
         s.add_argument("--standby", required=True)
+    for s in (pa, pw, po):
         s.add_argument("--dry-run", action="store_true", help="never write VK slot")
     a = p.parse_args()
     global DRY
     DRY = a.dry_run
-    (cmd_arm if a.cmd == "arm" else cmd_watch)(a)
+    {"arm": cmd_arm, "watch": cmd_watch, "offer": cmd_offer}[a.cmd](a)
 
 
 if __name__ == "__main__":

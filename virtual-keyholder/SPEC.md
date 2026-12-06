@@ -210,7 +210,8 @@ Other rules:
   lock is still running: a self-lock can only be extended while it runs.
 - **Carry-over** keeps until the next training night, however many days
   away (no training nights are scheduled in between).
-- Debt is only cleared by a passed redemption. XP counts towards the hidden
+- Debt is only cleared by a passed redemption or the debt exchange (§4c,
+  at most 90 minutes a night). XP counts towards the hidden
   goal and does not offset debt.
 - Debt can always be rebuilt from the API (every failed attempt and every
   session start is recorded); the hidden goal lives only in the service's
@@ -252,6 +253,64 @@ only as described.
   or the 07:30 cap.
 - Double or nothing is never offered on a redemption session.
 - Errand tasks were considered and dropped for now.
+
+## 4c. Night games: moods, pop quizzes, debt exchange, streaks
+
+`vk_rules.py` keeps their state (`~/.vk_state.json`, 0600). They never
+override the ceilings: training stays within 20:00–22:30 and about 75
+minutes, nothing overnight, the 07:30 cap, intensity caps and punishment
+limits.
+
+### Keyholder mood (secret until bedtime)
+Drawn at lock-in, separately from the night-type wheel (§4b): the wheel
+sets the night's structure, the mood sets the keyholder's disposition. It
+is revealed in the bedtime report.
+
+| Mood | Weight | Pass marks | Gaps | Pop quizzes | Exchange offers | Treats | Reminders |
+|---|---|---|---|---|---|---|---|
+| Strict | 30 | +2 | ×0.8 | 1–2 | 0–1, poor rates | none | normal |
+| Capricious | 25 | ±0 | ×1.0 | 0–2 | 1–2, random rates | normal | normal |
+| Generous | 20 | −2 | ×1.2 | 0–1 | 1–2, good rates | ×2 | ×0.5 |
+| Bored | 25 | ±0 | ×1.3 | 2–3 | 0–1 | ×0.5 | ×2 |
+
+Punishment nights draw only strict, capricious or bored. The pass-mark
+adjustment never applies to the redemption (`planner.py --pass-adj`).
+
+### Pop quiz
+- A short surprise session (a warm-up and one graded segment;
+  `planner.py --quiz`), at a random moment between sessions: not within
+  10 minutes of a session's due time and not after 22:00.
+- No heads-up: the slot is armed with 5 rings (A1) and a message; start
+  within **2 minutes** (`vk_watch.py watch --window 2`).
+- Passed: **+1 bonus credit** (max 3 banked). Failed: +30 min debt. Missed:
+  +30 min debt. Counts towards the hidden goal like any session.
+
+### Debt exchange
+- Offered between sessions only when there is debt, e-stim is on and the
+  punishment group is enabled; nothing may be due within 15 minutes.
+- The offer names the debt cleared and the e-stim price, e.g. "Clear 30
+  minutes of debt for 3 minutes of thrust." Rates depend on the mood.
+- **Accept with one stroke on the trainer within 60 seconds** (the waiting
+  STANDBY rep; `vk_watch.py offer`). No stroke = declined, no penalty.
+- The price is paid at once, through the normal profiles and limits
+  (cooldown, 15 punishments a night). Removing the electrodes during it is
+  allowed but forfeits the exchange.
+- At most **90 minutes** of debt cleared by exchange per night. This is the
+  only way besides a passed redemption to clear debt.
+
+### Streaks
+A **clean night**: every session started on time and completed, no missed
+or abandoned session, the redemption (if any) passed, no emergency unlock,
+every kit check (§11c) passed. Anything else breaks the streak.
+
+| Streak reached | Reward |
+|---|---|
+| 2 | Surprise treat (R4) at bedtime |
+| 3 | The next lock ends 30 minutes earlier (05:30) |
+| 5 | +1 bonus credit |
+| 7 and every clean night after | +1 bonus credit |
+
+The streak and the best streak are reported each bedtime.
 
 ## 5. Sessions, gaps and alerts
 
@@ -872,6 +931,94 @@ override with `"estim": {"punishment_mode": false}`):
   within limits, nothing during sleep, never during a session unless designed
   for it) apply.
 
+## 11c. Kit check: count the pulses (C1)
+
+Proves the e-stim kit is still on: only someone wearing it can count the
+pulses.
+
+**Signature (no other profile resembles it):**
+1. a 2 s **steady hum** at 20% (no other profile holds a steady low level
+   and stops);
+2. 1 s silence;
+3. **N identical pulses**, 0.5 s at 50%, exactly 1.0 s apart (slower and
+   more regular than anything else: the metronome is 150 ms ticks, the
+   reminder is two taps, the ring is a rattle);
+4. 1 s silence and the same 2 s hum, which means "the count is over".
+
+N is 3–9, random (`vk_events.py kit_check`; N is stored in
+`~/.vk_check.json`, never printed). Every new profile stops whatever is
+running, so nothing overlaps it, and it is never sent during a session or
+within 60 s of other e-stim. The keyholder also sends "Count." in the
+Claude session (later spoken, §15).
+
+**Reply:** the number, within 3 minutes (in the Claude session for now;
+later by voice).
+
+| Result | Consequence |
+|---|---|
+| Correct | Nothing |
+| Wrong | One re-check with a new N straight away |
+| Wrong twice, or no reply | Treated as undeclared removal: +60 min debt, the streak breaks, and e-stim punishments that night are replaced by debt (+30 min each) |
+| "Kit off" declared beforehand | No check, no penalty (removing the electrodes is never punished); e-stim punishments are replaced by debt until "kit on" |
+
+**When:** 1–3 times per e-stim night at random, between sessions, and once
+at lock-in.
+
+**Limits:** the XToys screen shows the output level and the ABox has
+lights, so someone watching them could count without wearing the kit. The
+dedicated device should stay in the kit case or face down; the check
+proves wearing only together with that.
+
+## 11d. Spoken keyholder (design)
+
+**Constraint:** the dedicated device's audio output drives the ABox, so the
+keyholder's voice **must never come from that device**: speech there would
+reach the electrodes. It needs a second sound source.
+
+| Route | How | Notes |
+|---|---|---|
+| **MacroDroid "Speak text" on the phone** (preferred) | The service calls the phone's MacroDroid webhook with the text; a macro speaks it with Android text to speech on the alarm or media stream | Same phone and webhook as the alarms (§5); works when the phone is locked; voice, rate and pitch set in the macro |
+| A second XToys session (phone or laptop) | A separate script "VK voice" with a Text to Speech block, triggered by a `say` webhook action | Needs a test that one private webhook delivers to two connected scripts; only if MacroDroid is not used |
+| Smart speaker | Announcement routine via its API | Later, if wanted |
+
+**What it says:** short lines only. It announces rings and quizzes ("Now.",
+"Two minutes."), kit checks ("Count."), exchange offers (price and amount),
+verdicts and the bedtime report. It never reads out session contents or
+length. Lines come from a phrase bank per mood, so the voice gives away the
+mood only by its choice of words. Nothing is spoken after 22:30.
+
+**Replies by voice (later):** XToys has a Speech Recognition block that can
+trigger actions ("accept", numbers for the kit check). Whether XToys can
+pass the recognised words back to the service (an outbound webhook) is not
+yet known; until then replies go through the Claude session.
+
+## 11e. Calendar-driven scheduling (design)
+
+Google Calendar is connected to this account, so training nights can follow
+the trainee's real availability.
+
+- **Reads:** the trainee's main calendar, for busy events only.
+- **Writes:** a dedicated calendar (suggested name "Personal", unshared),
+  with discreet event titles (e.g. "Busy") for training nights, lock-in at
+  20:00 and the e-stim reply deadline at 19:45.
+- **Default nights:** Tuesday and Wednesday. A night is available when
+  nothing busy overlaps 19:30–22:30 that evening and nothing starts before
+  08:00 the next morning.
+- **If Tuesday or Wednesday is busy,** the night moves to Monday or Thursday
+  of the same week; at most 2 training nights a week, weekdays only (the
+  08:00 work cap).
+- **Planning:** every Sunday at 18:00 for the coming week. The trainee gets
+  the nights in the calendar, never the session plan.
+- **Carry-over and punishment nights** attach to the next scheduled night.
+- **Travel:** an all-day or multi-day travel event switches that night to
+  travel mode (§12).
+- **Changes:** a calendar conflict found more than 24 hours before a night
+  moves it automatically. A change asked for with less notice than that
+  counts as a missed night (+60 min debt), unless it is a genuine
+  emergency.
+- **Decisions needed:** which calendars, the titles, the Sunday cadence and
+  the 24-hour rule.
+
 ## 12. Travel and connectivity
 
 Away from home, the phone's hotspot runs all night and serves the trainer
@@ -947,3 +1094,9 @@ hotspot or the phone therefore costs debt.
    from a Claude session with scheduled checks).
 8. Template swap (§5): does a mid-session `VK slot` swap leave the running
    session's uploads intact? (The record appears at the start of the run.)
+9. STANDBY run records: is the record created when the trainer fetches
+   STANDBY (before the stroke) or when its rep completes? The debt exchange
+   (§4c) detects acceptance by the rep's result, which works either way.
+10. Spoken keyholder (§11d): MacroDroid "Speak text" route, and whether XToys
+    speech recognition can send replies back to the service.
+11. Calendar scheduling (§11e): the decisions listed there.

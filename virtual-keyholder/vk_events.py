@@ -18,6 +18,7 @@ more distraction sessions, no edge and half the bedtime ration. The trainee
 can override it with "estim": {"punishment_mode": false}.
 
 Usage (dry run unless --live):
+    python3 vk_events.py kit_check                      # C1: count the pulses (N kept in ~/.vk_check.json)
     python3 vk_events.py session_warning                # 2 rings, ~3 min before due
     python3 vk_events.py session_due [--rings 5]        # telephone ring: start now
     python3 vk_events.py session_passed --grade 92
@@ -49,7 +50,7 @@ import xtoys  # noqa: E402
 CONFIG = os.environ.get("VK_NIGHT_CONFIG", os.path.join(HERE, "night.json"))
 
 GROUP = {  # which config group each profile belongs to
-    "ring": "alerts",
+    "ring": "alerts", "check": "alerts",
     "glow": "rewards", "bedtime": "rewards", "edge": "rewards", "treat": "rewards",
     "verdict": "tension", "jolt": "tension", "reminder": "tension",
     "metronome": "training", "distraction": "training",
@@ -118,7 +119,16 @@ def debt_tax(a, r):
 
 def handle(event, a, r):
     harsh = r.harsh
-    if event == "session_warning":
+    if event == "kit_check":
+        # C1: N pulses; the trainee replies with N within 3 minutes. N is
+        # stored for the keyholder (0600 file), never printed.
+        n = random.randint(3, 9)
+        path = os.path.expanduser("~/.vk_check.json")
+        with open(path, "w") as f:
+            json.dump({"n": n, "sent": time.time()}, f)
+        os.chmod(path, 0o600)
+        r.play("check", p1=n)
+    elif event == "session_warning":
         r.play("ring", p1=2)                       # heads-up: due in ~3 minutes
     elif event == "session_due":
         # A1 ring: an extra alert when a session is written to the slot. It

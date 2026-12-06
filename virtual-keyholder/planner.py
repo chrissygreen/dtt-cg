@@ -5,6 +5,8 @@ file. Usage:
 
     python3 planner.py OUT.json [--redemption] [--punishment] [--seed N]
     python3 planner.py OUT.json --state standby|done
+    python3 planner.py OUT.json --quiz [--pass-adj N]      # pop quiz
+    (--pass-adj N: the keyholder mood's pass-mark adjustment, not on redemptions)
 
 Levels are in template units and are tuned by hand from recent results until
 the always-on service exists. Session contents are never printed.
@@ -56,7 +58,24 @@ def segment(r, kind, hard=0, graded=True, pass_mark=None, allow_rare=True):
     return seg
 
 
-def plan(redemption=False, punishment=False, seed=None):
+def quiz(seed=None, pass_adj=0):
+    """Pop quiz (SPEC.md §4c): a short warm-up and one graded segment."""
+    seed = seed if seed is not None else secrets.randbits(32)
+    r = random.Random(seed)
+    warm = segment(r, "repetition", -2, False)
+    warm["duration"] = 20
+    body = segment(r, r.choice(["repetition", "bounce", "freeform"]), 0, True, allow_rare=False)
+    body["_pass"] += pass_adj
+    segs = [warm, body]
+    thresholds = [{"order": i, "type": s["type"], "threshold": s.pop("_pass")}
+                  for i, s in enumerate(segs) if "_pass" in s]
+    template = {"name": "Session", "message": r.choice(DONE_TEXTS), "handsFreeMode": True,
+                "targetDepth": DEPTH, "targetWindow": round(r.uniform(2.2, 2.5), 1), "Segment": segs}
+    return template, {"seed": seed, "quiz": True, "thresholds": thresholds,
+                      "planned_seconds": int(sum(seconds(s) for s in segs))}
+
+
+def plan(redemption=False, punishment=False, seed=None, pass_adj=0):
     seed = seed if seed is not None else secrets.randbits(32)
     r = random.Random(seed)
     minutes = r.randint(25, 30) if redemption else r.randint(15, 25)
@@ -83,7 +102,7 @@ def plan(redemption=False, punishment=False, seed=None):
         used += seconds(seg)
     r.shuffle(body)
     segs = warm + body + [cool]
-    thresholds = [{"order": i, "type": s["type"], "threshold": s.pop("_pass")}
+    thresholds = [{"order": i, "type": s["type"], "threshold": s.pop("_pass") + (0 if redemption else pass_adj)}
                   for i, s in enumerate(segs) if "_pass" in s]
     template = {"name": "Session", "message": r.choice(DONE_TEXTS), "handsFreeMode": True,
                 "targetDepth": DEPTH, "targetWindow": round(r.uniform(2.2, 2.5), 1), "Segment": segs}
@@ -111,10 +130,13 @@ def state_template(state, seed=None):
 if __name__ == "__main__":
     out = sys.argv[1]
     seed = int(sys.argv[sys.argv.index("--seed") + 1]) if "--seed" in sys.argv else None
+    adj = int(sys.argv[sys.argv.index("--pass-adj") + 1]) if "--pass-adj" in sys.argv else 0
     if "--state" in sys.argv:
         tpl, meta = state_template(sys.argv[sys.argv.index("--state") + 1], seed)
+    elif "--quiz" in sys.argv:
+        tpl, meta = quiz(seed, adj)
     else:
-        tpl, meta = plan("--redemption" in sys.argv, "--punishment" in sys.argv, seed)
+        tpl, meta = plan("--redemption" in sys.argv, "--punishment" in sys.argv, seed, adj)
     with open(out, "w") as f:
         json.dump(tpl, f)
     with open(out + ".meta.json", "w") as f:

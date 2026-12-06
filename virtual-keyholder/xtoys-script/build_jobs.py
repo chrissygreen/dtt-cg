@@ -254,6 +254,24 @@ RG["START"] = step([], timer(0.05, go("RING", first)))
 JOBS["RING"] = {"steps": RG}
 backstop("RING", "3*min(max({vk_p1}, 1), 10)")
 
+# ---------------------------------------------------------------- C1 kit check (count the pulses)
+# A signature no other profile uses: a 2 s steady hum at 20%, 1 s silence,
+# then N identical pulses (0.5 s at 50%, 1.0 s apart, evenly spaced), then
+# 1 s silence and the same 2 s hum. p1 = N (3-9). The pulse train always
+# holds 9 pulses; CHECK_T cuts it in the gap after pulse N and jumps to the
+# closing hum.
+CK = {}
+CK["END"] = step([vol(0)], timer(0.05, stop("CHECK_T"), stop("CHECK")))
+CK["HUM2"] = step([vol(20)], timer(2.0, go("CHECK", "END")))
+CK["CODA"] = step([vol(0)], timer(0.5, go("CHECK", "HUM2")))
+for k in range(9):
+    CK[f"P{k}"] = step([vol(50)], timer(0.5, go("CHECK", f"G{k}")))
+    CK[f"G{k}"] = step([vol(0)], timer(1.0, go("CHECK", f"P{k + 1}" if k < 8 else "CODA")))
+CK["SIL"] = step([vol(0)], timer(1.0, go("CHECK", "P0")))
+CK["START"] = step([vol(20)], timer(2.0, go("CHECK", "SIL")))
+JOBS["CHECK"] = {"steps": CK}
+backstop("CHECK", "2.5+1.5*min(max({vk_p1}, 3), 9)", then="CODA")
+
 # ---------------------------------------------------------------- P1 metronome (max 50%)
 # p1 = beats per minute (60-140), p3 = minutes (1-35). Pulse 150 ms at 40%.
 # Insistent variant: every 4th beat is a 250 ms accent at 50%.
@@ -345,6 +363,7 @@ GLOBAL = [
     play("jolt", "JOLT", params=()),
     play("reminder", "REMINDER", params=()),
     play("ring", "RING"),
+    play("check", "CHECK"),
     play("metronome", "METRONOME", params=("p1", "p3")),
     play("metronome_insistent", "METRONOME_INSISTENT", params=("p1", "p3")),
     play("distraction", "DISTRACTION"),
