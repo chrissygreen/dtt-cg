@@ -1113,4 +1113,8 @@ hotspot or the phone therefore costs debt.
    (§4c) detects acceptance by the rep's result, which works either way.
 10. Spoken keyholder (§11d): one Private Webhook delivering to two XToys
     devices; voice replies via the Private Webhook's outbound websocket.
+    `vk_listen.py` is the listener, but the Claude cloud session's network
+    proxy does not allow websocket upgrades (6 Dec), so replies need the
+    always-on service (a Cloudflare Durable Object can hold the websocket)
+    or a small relay on the laptop.
 11. Calendar scheduling (§11e): the decisions listed there.
