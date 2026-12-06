@@ -102,7 +102,7 @@ profiles were too mild.
 - **When:** at lock-in and 1–3 times per e-stim night between sessions
   (SPEC.md §11c). Group `alerts`.
 - **Pattern:** 2 s steady hum at 20%, 1 s silence, N pulses (3–9) of 0.5 s
-  at 50% exactly 1.0 s apart, 1 s silence, the same 2 s hum. The trainee
+  at 50%, one every 2 seconds, 1 s silence, the same 2 s hum. The trainee
   replies with N within 3 minutes.
 
 ### T3 Reminders

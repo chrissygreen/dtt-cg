@@ -942,7 +942,7 @@ pulses.
 1. a 2 s **steady hum** at 20% (no other profile holds a steady low level
    and stops);
 2. 1 s silence;
-3. **N identical pulses**, 0.5 s at 50%, exactly 1.0 s apart (slower and
+3. **N identical pulses**, 0.5 s at 50%, one every 2 seconds (slower and
    more regular than anything else: the metronome is 150 ms ticks, the
    reminder is two taps, the ring is a rattle);
 4. 1 s silence and the same 2 s hum, which means "the count is over".
