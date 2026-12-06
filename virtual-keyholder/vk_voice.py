@@ -10,7 +10,7 @@ vk_rules.py's state. Nothing is spoken after 22:30.
 
 Wardrobe lines are used only for the items listed in night.json (private,
 not committed): {"outfit": ["chastity", "corset", "stockings", "suspenders",
-"panties", "gloves", "boots"]}. They sometimes replace a tease between
+"panties", "gloves", "heels", "boots"]}. They sometimes replace a tease between
 sessions, a punishment taunt or a pacing order, and sometimes follow the
 lock-in line. {"voice": {"enabled": false}} in night.json silences the voice.
 

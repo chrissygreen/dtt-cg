@@ -870,12 +870,19 @@
           "Those gloves make it very hard to cheat. Good."
         ],
         "boots": [
-          "Six-inch heels. Stand tall. Don't wobble.",
-          "Those boots aren't helping you, are they? Good.",
-          "Balance. Heels. Posture. Show me all three.",
           "Laced to the knee. You're not going anywhere fast.",
+          "Six inches, laced to the knee. Very proper.",
+          "Knee boots. All those laces. All that time to think."
+        ],
+        "heels": [
+          "Heels on. Stand tall. Don't wobble.",
+          "Those heels aren't helping you, are they? Good.",
+          "Balance. Heels. Posture. Show me all three.",
           "Every step in those heels is mine.",
-          "Steady on those heels. I'd hate for you to fall. I'd laugh, but I'd hate it."
+          "Steady on those heels. I'd hate for you to fall. I'd laugh, but I'd hate it.",
+          "High heels and a long night. My favourite combination.",
+          "Weight on your toes. Exactly where I want it.",
+          "Heels. Because standing should never be easy."
         ]
       },
       "_outfit": [

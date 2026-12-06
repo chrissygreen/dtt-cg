@@ -1031,7 +1031,8 @@ too (`"voice": {"enabled": false}` in night.json silences it).
 | Bedtime | done for tonight, reward lines, the mood reveal, a goodnight |
 
 **Outfit comments:** lines per item (chastity, corset, stockings,
-suspenders, panties, gloves, boots) plus general outfit lines, used only for
+suspenders, panties, gloves, heels, and boots for lace-up knee
+boots) plus general outfit lines, used only for
 the items listed in night.json `"outfit"` (private, not committed). They
 replace some teases, punishment taunts and pacing orders and sometimes
 follow the lock-in line.
