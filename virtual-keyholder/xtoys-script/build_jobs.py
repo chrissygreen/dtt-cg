@@ -274,20 +274,6 @@ CK["START"] = step([vol(20)], timer(2.0, go("CHECK", "SIL")))
 JOBS["CHECK"] = {"steps": CK}
 backstop("CHECK", "2+2*min(max({vk_p1}, 3), 9)", then="CODA")
 
-# ---------------------------------------------------------------- V1 voice buzz
-# Webhook action "say" (also spoken by the separate "VK voice" script on the
-# laptop): soft pulses, 0.3 s at 18% then 0.2 s off (two a second, about
-# one per word), so the keyholder's voice is always felt. p1 = whole seconds
-# (1-20; xtoys.py sends ceil(words / 2)). A calculated timer that is not a
-# whole number of seconds did not fire (2.4 s, 6 Dec), so the cut is always
-# whole seconds; the 0.1 s lead-in puts every whole second in a gap.
-VB = {}
-VB["ON"] = step([vol(18)], timer(0.3, go("VOICE", "OFF")))
-VB["OFF"] = step([vol(0)], timer(0.2, go("VOICE", "ON")))
-VB["START"] = step([vol(0)], timer(0.1, go("VOICE", "ON")))
-JOBS["VOICE"] = {"steps": VB}
-backstop("VOICE", "min(max({vk_p1}, 1), 20)")
-
 # ---------------------------------------------------------------- P1 metronome (max 50%)
 # p1 = beats per minute (60-140), p3 = minutes (1-35). Pulse 150 ms at 40%.
 # Insistent variant: every 4th beat is a 250 ms accent at 50%.
@@ -380,7 +366,6 @@ GLOBAL = [
     play("reminder", "REMINDER", params=()),
     play("ring", "RING"),
     play("check", "CHECK"),
-    play("say", "VOICE"),
     play("metronome", "METRONOME", params=("p1", "p3")),
     play("metronome_insistent", "METRONOME_INSISTENT", params=("p1", "p3")),
     play("distraction", "DISTRACTION"),

@@ -973,43 +973,24 @@ proves wearing only together with that.
 
 ## 11d. Spoken keyholder (design)
 
-**Rule: the voice is always felt.** Every spoken line comes with a low
-buzz, so the keyholder's voice and the stimulation become one thing.
+**Setup:** two XToys devices. The phone runs "Virtual keyholder v2" and
+drives the ABox; a laptop with headphones and a microphone runs a second
+script, **"VK voice"** (Text to Speech and Speech Recognition blocks, no
+toy). Both listen on the same Private Webhook; `{"action": "speak", "text":
+"..."}` is spoken on the laptop and ignored by the phone's script. To test:
+that one Private Webhook delivers to both devices at once (fallback:
+MacroDroid "Speak text" on the phone).
 
-**Why not speech straight through the XToys device:** its audio output
-drives the ABox, so text to speech there *would* be felt, but:
-- the level is not controlled: speech plays at the device's media volume,
-  which is set high for e-stim, and XToys' 85% cap does not apply to it;
-- the trainee would not hear it unless the output is split to earphones,
-  and then every e-stim profile also plays into the ears (loud, harsh
-  tones);
-- speech and a running profile would mix unpredictably.
-It may be tested later with the electrodes off, the dials at minimum and an
-inline attenuator on the ABox lead, but it is not the plan.
+Speech never goes through the e-stim device: its audio output drives the
+ABox at an uncontrolled level. A per-word voice buzz on the phone was built
+and dropped (6 Dec): its whole-second cut-off still did not fire (12–13
+pulses instead of 6), and with a real voice it is not needed.
 
-**Two XToys devices (trainee's setup):** the phone runs "Virtual keyholder
-v2" and drives the ABox; a laptop runs a second script, **"VK voice"**, with
-headphones and a microphone. Both listen on the same Private Webhook. One
-webhook message `{"action": "say", "text": "...", "p1": <seconds>}` makes the
-laptop speak the text (Text to Speech block) and the phone play the V1
-voice buzz, so voice and buzz arrive together. To test: that one Private
-Webhook delivers to both devices at once. If it does not, the phone's
-MacroDroid "Speak text" (below) is the fallback.
-
-**Plan: a synchronised voice buzz.**
-1. The service sends `say` (`vk_events.py say --text ...`). The laptop's
-   "VK voice" speaks it into the headphones (fallback: MacroDroid "Speak
-   text" on the phone).
-2. The phone's script plays **V1 Voice buzz** (built): two pulses a
-   second (0.3 s at 18%, 0.2 s off), about one per word, for p1 whole
-   seconds (words ÷ 2, rounded up; max 20). It never exceeds 18% and stops any profile that is running, like
-   every profile. Speech is sent even on an e-stim-off night; the buzz then
-   simply does not play.
-3. Lines are short. The voice announces rings and quizzes ("Now.", "Two
-   minutes."), kit checks ("Count."), exchange offers (price and amount),
-   verdicts and the bedtime report. It never reads out session contents or
-   length. Phrase banks per mood, so the words hint at the mood. Nothing is
-   spoken after 22:30.
+**What it says:** short lines only. It announces rings and quizzes ("Now.",
+"Two minutes."), kit checks ("Count."), exchange offers (price and amount),
+verdicts and the bedtime report. It never reads out session contents or
+length. Phrase banks per mood, so the words hint at the mood. Nothing is
+spoken after 22:30.
 
 **Replies by voice (to test):** the laptop's "VK voice" has the
 microphone. XToys' Speech Recognition block can trigger
@@ -1130,6 +1111,6 @@ hotspot or the phone therefore costs debt.
 9. STANDBY run records: is the record created when the trainer fetches
    STANDBY (before the stroke) or when its rep completes? The debt exchange
    (§4c) detects acceptance by the rep's result, which works either way.
-10. Spoken keyholder (§11d): MacroDroid "Speak text" with the V1 voice buzz;
-    voice replies via the Private Webhook's outbound websocket.
+10. Spoken keyholder (§11d): one Private Webhook delivering to two XToys
+    devices; voice replies via the Private Webhook's outbound websocket.
 11. Calendar scheduling (§11e): the decisions listed there.

@@ -8,8 +8,7 @@ The private ID works like a password: it is read from XTOYS_PRIVATE_WEBHOOK_ID
 or a 0600 file (~/.vk_xtoys_private_id), and never printed, logged or committed.
 
 Profiles are XToys Jobs, one webhook action each (xtoys-script/build_jobs.py):
-  say text="..." (p1 = seconds of buzz, from the word count; spoken by "VK voice",
-      felt as a buzz per word) | ring p1=rings (session due) | check p1=pulses 3-9 (kit check) | glow p1=grade | bedtime p1=minutes | edge | treat
+  speak text="..." (spoken by the laptop's "VK voice" script; no stimulation) | ring p1=rings (session due) | check p1=pulses 3-9 (kit check) | glow p1=grade | bedtime p1=minutes | edge | treat
   verdict --pass/--fail (p1=grade on pass) | jolt | reminder
   metronome p1=bpm p3=minutes [--insistent] | distraction p1=minutes
   denial | irritant p1=seconds | thrust p1=seconds
@@ -52,10 +51,10 @@ def webhook_id():
 TZ = ZoneInfo("Europe/London")
 STATE_FILE = os.environ.get("XTOYS_STATE_FILE", os.path.expanduser("~/.vk_xtoys_state.json"))
 
-PROFILES = ["say", "ring", "check", "glow", "bedtime", "edge", "treat", "verdict", "jolt", "reminder",
+PROFILES = ["speak", "ring", "check", "glow", "bedtime", "edge", "treat", "verdict", "jolt", "reminder",
             "metronome", "distraction", "denial", "irritant", "thrust", "correction"]
 # Parameters each XToys action reads; anything else is not sent.
-PARAMS = {"say": ("p1",), "ring": ("p1",), "check": ("p1",), "glow": ("p1",), "bedtime": ("p1",), "verdict_pass": ("p1",), "metronome": ("p1", "p3"),
+PARAMS = {"ring": ("p1",), "check": ("p1",), "glow": ("p1",), "bedtime": ("p1",), "verdict_pass": ("p1",), "metronome": ("p1", "p3"),
           "metronome_insistent": ("p1", "p3"), "distraction": ("p1",), "irritant": ("p1",), "thrust": ("p1",)}
 
 LIMITS = {
@@ -143,12 +142,11 @@ def send(profile, live=False, magbound_active=False, p1=None, p2=None, p3=None, 
     if profile == "metronome" and insistent:
         action = "metronome_insistent"
     payload = {"action": action}
-    if profile == "say":
+    if profile == "speak":
         if not text:
-            print("REFUSED  say: no text")
+            print("REFUSED  speak: no text")
             return False
         payload["text"] = text[:300]
-        p1 = min(20, max(1, -(-len(text.split()) // 2)))   # whole seconds, ~2 words/s
     values = {"p1": p1, "p2": p2, "p3": p3}
     for k in PARAMS.get(action, ()):
         if values[k] is not None:
