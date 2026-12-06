@@ -14,6 +14,10 @@ not committed): {"outfit": ["chastity", "corset", "stockings", "suspenders",
 sessions, a punishment taunt or a pacing order, and sometimes follow the
 lock-in line. {"voice": {"enabled": false}} in night.json silences the voice.
 
+Throat-training lines come in three levels (suggestive, frank, crude), mixed
+by weight (crude more often during punishments), and stand in for some
+verdicts, pacing orders, teases, punishment and reward lines.
+
     python3 vk_voice.py MOMENT [--var name=value ...] [--live]
     python3 vk_voice.py --stats          # size of the bank (prints no lines)
 """
@@ -39,6 +43,19 @@ P_OPENER, P_CLOSER = 0.35, 0.25
 # Chance that a wardrobe line replaces (or, for lock_in, follows) the line.
 P_WARDROBE = {"between_tease": 0.4, "punish_mid": 0.25, "paced_order": 0.2, "lock_in": 0.5,
               "lock_in_punishment": 0.5}
+
+
+# Throat-training lines (three levels: suggestive, frank, crude) stand in for
+# some generic lines: moment -> (throat moment, chance).
+THROAT_SUB = {"segment_good": ("throat_good", 0.5), "segment_weak": ("throat_weak", 0.5),
+              "paced_order": ("throat_pace", 0.4), "between_tease": ("throat_tease", 0.3),
+              "punish_start": ("throat_punish", 0.2), "punish_mid": ("throat_punish", 0.35),
+              "punish_end": ("throat_punish", 0.25), "reward_mid": ("throat_reward", 0.4),
+              "reward_start": ("throat_reward", 0.25)}
+LEVEL_WEIGHTS = {"default": {"s": 50, "f": 35, "c": 15},
+                 "throat_punish": {"s": 20, "f": 45, "c": 35},
+                 "throat_weak": {"s": 30, "f": 45, "c": 25},
+                 "throat_reward": {"s": 45, "f": 40, "c": 15}}
 
 
 def night():
@@ -86,6 +103,14 @@ def draw(state, key, lines, r):
 
 
 def compose(moment, values, m, state, r):
+    sub = THROAT_SUB.get(moment)
+    if sub and r.random() < sub[1]:
+        moment = sub[0]
+    levels = BANK["moments"].get(moment, {}).get("_levels")
+    if levels:
+        w = LEVEL_WEIGHTS.get(moment, LEVEL_WEIGHTS["default"])
+        lv = r.choices(list(w), list(w.values()))[0]
+        return draw(state, f"{moment}/{lv}", levels[lv], r).format(**values)
     wardrobe = wardrobe_pool()
     p_w = P_WARDROBE.get(moment, 0) if wardrobe else 0
     if moment == "wardrobe" or (moment not in ("lock_in", "lock_in_punishment") and r.random() < p_w):
@@ -135,6 +160,7 @@ def say(moment, live=False, **values):
 
 def stats():
     lines = sum(len(v) for sec in BANK["moments"].values() for k, v in sec.items() if not k.startswith("_"))
+    lines += sum(len(x) for sec in BANK["moments"].values() for x in sec.get("_levels", {}).values())
     w = BANK["moments"]["wardrobe"]
     lines += sum(len(v) for v in w["_by_item"].values()) + len(w["_outfit"])
     frags = sum(len(v) for k in ("openers", "closers") for v in BANK[k].values())

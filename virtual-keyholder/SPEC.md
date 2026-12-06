@@ -1006,8 +1006,9 @@ stops for clipped orders).
 **Character:** stern and teasing: in charge and enjoying it.
 
 **Phrase bank:** `phrases.json`, spoken by `vk_voice.py MOMENT --live`:
-45 moments, about 420 lines (including about 40 outfit lines) plus 43
-openers and closers that frame 15 of the moments at random. Lines come from the moment's shared lines plus the
+52 moments, about 575 lines (including about 45 outfit lines and about
+150 throat-training lines) plus 43 openers and closers that frame 15 of the
+moments at random. Lines come from the moment's shared lines plus the
 night's mood. Anti-repetition: shuffle bags that persist across nights
 (every line is used before any repeats; the half used most recently goes to
 the back of the refilled bag), with separate bags for openers and closers.
@@ -1036,6 +1037,14 @@ boots) plus general outfit lines, used only for
 the items listed in night.json `"outfit"` (private, not committed). They
 replace some teases, punishment taunts and pacing orders and sometimes
 follow the lock-in line.
+
+**Throat-training lines:** about 150 lines in seven groups (good, weak,
+holds, pacing, teases, punishment, reward), each at three levels:
+suggestive, frank and crude. The mix is about 50/35/15 by default, 30/45/25
+for weak segments and 20/45/35 for punishments. They stand in for a share
+of the generic lines (half of in-session verdicts, 40% of pacing orders,
+30% of teases, 20–35% of punishment lines, 25–40% of reward lines), and the
+watcher says a hold line on half of the endurance segments as they begin.
 
 **What it says:** short lines only. It announces rings and quizzes ("Now.",
 "Two minutes."), kit checks ("Count."), exchange offers (price and amount),

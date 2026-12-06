@@ -148,12 +148,14 @@ def cmd_arm(a):
 
 def cmd_watch(a):
     with open(a.session) as f:
-        expected = len(json.load(f)["Segment"])
+        segs = json.load(f)["Segment"]
+    expected = len(segs)
+    kinds = [s.get("type") for s in segs]
     with open(a.session + ".meta.json") as f:
         meta = json.load(f)
     planned = dt.timedelta(seconds=meta.get("planned_seconds", 1800))
     marks = {t["order"]: t["threshold"] for t in meta.get("thresholds", [])}
-    judged, replays = set(), set()
+    judged, replays, held = set(), set(), set()
     next_line = None        # paced/distraction: next spoken order or tease
     rnd = __import__("random").Random()
     armed = ts(a.armed_at)
@@ -174,6 +176,7 @@ def cmd_watch(a):
                     # Watcher (re)started mid-run: no burst of verdicts for
                     # segments that finished before it was watching.
                     judged.update(s.get("order") for s in r.get("TrainerSegment") or [])
+                    held.update(s.get("order") for s in r.get("TrainerSegment") or [])
                     say(f"STARTED run {run_id} at {started.astimezone(TZ):%H:%M:%S}")
                 elif (r["id"] != run_id and run_id is not None and r["id"] not in replays
                       and len(r.get("TrainerSegment") or []) > 1):
@@ -186,6 +189,10 @@ def cmd_watch(a):
             # spoken "good" or "weak" as soon as its result arrives.
             for seg in (cur or {}).get("TrainerSegment") or []:
                 o = seg.get("order")
+                if o is not None and o not in held and o + 1 < len(kinds) and kinds[o + 1] == "endurance":
+                    held.add(o)
+                    if rnd.random() < 0.5:
+                        background("throat_hold")      # the next segment is a hold
                 if o in marks and o not in judged:
                     judged.add(o)
                     if rnd.random() < 1 / 3:

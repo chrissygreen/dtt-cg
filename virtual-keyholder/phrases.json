@@ -891,6 +891,223 @@
         "Dressed for me, I see. Good.",
         "Everything tight. Everything in place. Just like you."
       ]
+    },
+    "throat_good": {
+      "_levels": {
+        "s": [
+          "Deeper. Yes. That's it.",
+          "Mm. Your throat's learning.",
+          "Good. Nice and deep.",
+          "There. All the way.",
+          "Better. You're opening up.",
+          "Smooth. I like that.",
+          "Good throat. Keep it."
+        ],
+        "f": [
+          "All the way down. Good.",
+          "That's how a throat should take it.",
+          "No gagging. I'm impressed.",
+          "Deep and steady. Exactly right.",
+          "Good. Swallow it all the way.",
+          "That's a well-trained throat.",
+          "Lips to the base. Perfect."
+        ],
+        "c": [
+          "Good little throat. Greedy, aren't you.",
+          "That's what your throat is for.",
+          "You were made to take it like that.",
+          "Such an obedient throat. Keep it open.",
+          "Look at you, swallowing it like you need it.",
+          "Good. Your throat belongs to me and it knows it.",
+          "Hungry throat. Don't stop."
+        ]
+      }
+    },
+    "throat_weak": {
+      "_levels": {
+        "s": [
+          "Shallow. I want depth.",
+          "You're holding back. Don't.",
+          "Open your throat. Properly.",
+          "Not deep enough.",
+          "Relax your throat. I'm waiting.",
+          "That was timid.",
+          "Deeper. I won't ask nicely again."
+        ],
+        "f": [
+          "You call that deep? Take it all the way.",
+          "Stop gagging and swallow.",
+          "Your throat's fighting me. It'll lose.",
+          "All the way down, or it doesn't count.",
+          "Tongue down. Throat open. Again.",
+          "Half-hearted. Take the whole thing.",
+          "Choking on it isn't the same as taking it."
+        ],
+        "c": [
+          "Pathetic. Your throat can do better than that.",
+          "A useless throat gets punished.",
+          "You're wasting it. Swallow it properly.",
+          "That throat needs training. Lots of it.",
+          "Gagging like an amateur. Disgraceful.",
+          "Is that all your throat's good for? Shameful.",
+          "Sloppy throat. You'll pay for every inch you skipped."
+        ]
+      }
+    },
+    "throat_hold": {
+      "_levels": {
+        "s": [
+          "Hold it there.",
+          "Stay down. Breathe through your nose.",
+          "Don't come up yet.",
+          "Stay. Relax into it.",
+          "Hold. I'm counting. Maybe.",
+          "Stay deep. Patience.",
+          "Hold. You can take it."
+        ],
+        "f": [
+          "Stay down. Don't you dare pull off.",
+          "Hold it in your throat. Feel it.",
+          "Throat full. Hold it there.",
+          "No coming up for air until I say.",
+          "Hold. Swallow around it.",
+          "Stay at the base. Lips sealed.",
+          "Keep it buried. Breathe when you can."
+        ],
+        "c": [
+          "Stay down there where you belong.",
+          "Hold it. Your throat is just a sheath tonight.",
+          "Keep it stuffed in your throat. Good.",
+          "Choke on it if you must. Don't you dare come up.",
+          "Hold. Drool if you need to. Don't move.",
+          "That throat stays full until I'm bored.",
+          "Hold it. You look perfect stuffed like that."
+        ]
+      }
+    },
+    "throat_pace": {
+      "_levels": {
+        "s": [
+          "Steady. In, and out.",
+          "Keep that rhythm. Nice and deep.",
+          "Long strokes. Don't rush.",
+          "Breathe between them.",
+          "Keep your lips moving.",
+          "Smooth and deep. Like that.",
+          "Follow the beat with your throat."
+        ],
+        "f": [
+          "Deep every time. No cheating.",
+          "All the way down on every beat.",
+          "Faster. Keep it deep.",
+          "Throat open on the way down. Every time.",
+          "Don't let it slip out. Keep going.",
+          "Lips to the base, every single stroke.",
+          "Work that throat. Keep pace."
+        ],
+        "c": [
+          "Use your throat. Harder.",
+          "Fuck it with your throat. Keep time.",
+          "Bob that head. Keep it greedy.",
+          "Every beat, all the way. Like the throat-trained thing you are.",
+          "Messy is fine. Slow is not.",
+          "Keep swallowing it on the beat.",
+          "That throat works for me. Make it work."
+        ]
+      }
+    },
+    "throat_tease": {
+      "_levels": {
+        "s": [
+          "Rest your throat. It's going to be busy.",
+          "Is your jaw tired yet? Good.",
+          "I've been thinking about your throat.",
+          "Lick your lips. You'll need them.",
+          "Swallow. Remember the feeling.",
+          "Your throat's had a rest. Lucky throat.",
+          "Stay hydrated. You'll want to be ready."
+        ],
+        "f": [
+          "Your throat's going to be very sore tomorrow.",
+          "I hope you're ready to gag again.",
+          "Next time, deeper. You know it.",
+          "Feel that ache at the back of your throat? I put it there.",
+          "Practise swallowing while you wait.",
+          "Your lips will be busy again soon.",
+          "Every session, I'll take a little more of your throat."
+        ],
+        "c": [
+          "Your throat's just a training hole tonight.",
+          "I'm going to keep that throat busy until it's raw.",
+          "Open wide. Get used to it.",
+          "Every time you swallow tonight, think of me.",
+          "That greedy throat of yours is mine to use.",
+          "Drool still on your chin? Leave it.",
+          "You'll be gagging for it soon. Literally."
+        ]
+      }
+    },
+    "throat_punish": {
+      "_levels": {
+        "s": [
+          "This is what a lazy throat earns.",
+          "Think about your throat while this runs.",
+          "Next time, open your throat.",
+          "Remember this when you hold back.",
+          "Your throat failed. You pay.",
+          "Every shallow stroke costs this.",
+          "Learn. Deeper."
+        ],
+        "f": [
+          "That's for gagging when I wanted swallowing.",
+          "You skimped on depth. Now feel it.",
+          "A throat that won't open gets punished.",
+          "Next time you pull off early, remember this.",
+          "This is for every inch you didn't take.",
+          "Feel that? Your throat did this to you.",
+          "Choke properly next time, or this again."
+        ],
+        "c": [
+          "Useless throat. Take your punishment.",
+          "This is what happens to a throat that won't behave.",
+          "Disgraceful throat. Feel every second.",
+          "You'll gag on command after tonight.",
+          "Bad throat. Very bad throat.",
+          "Squirm. It's what you deserve for that sloppy throat.",
+          "I'll train that throat with pain if I must."
+        ]
+      }
+    },
+    "throat_reward": {
+      "_levels": {
+        "s": [
+          "Your throat earned this.",
+          "A deep throat gets rewarded.",
+          "Relax. Your throat did well.",
+          "For opening up so nicely.",
+          "This is what depth earns you.",
+          "Good throat. Enjoy it.",
+          "Swallow, and enjoy this."
+        ],
+        "f": [
+          "That's for taking it all the way.",
+          "Lips at the base. This is your reward.",
+          "No gagging earns you this. Enjoy it.",
+          "Your throat behaved. So I will. For a moment.",
+          "Deep and steady earned this.",
+          "Every inch you took is paid back now.",
+          "For swallowing it so beautifully."
+        ],
+        "c": [
+          "Good little throat. Here's your treat.",
+          "A greedy throat gets a treat.",
+          "That throat was perfect. Enjoy being used well.",
+          "Reward for a throat that knows its purpose.",
+          "You took it like a good toy. Here.",
+          "Such a well-used throat. Feel this.",
+          "Throat-trained and rewarded. Don't get greedy."
+        ]
+      }
     }
   }
 }
