@@ -981,6 +981,13 @@ toy). Both listen on the same Private Webhook; `{"action": "speak", "text":
 that one Private Webhook delivers to both devices at once (fallback:
 MacroDroid "Speak text" on the phone).
 
+**Tested 6 Dec 2026:** `speak` reached the laptop and was spoken. The Text
+to Speech block must be connected (green) in the XToys session, and Chrome
+only allows speech after a click on the page; the script speaks "Voice
+ready" at start as a check. The webhook socket reconnected several times
+at start-up with both devices on the same Private Webhook (to test for lost
+messages).
+
 Speech never goes through the e-stim device: its audio output drives the
 ABox at an uncontrolled level. A per-word voice buzz on the phone was built
 and dropped (6 Dec): its whole-second cut-off still did not fire (12–13
