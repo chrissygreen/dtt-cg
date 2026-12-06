@@ -985,8 +985,9 @@ MacroDroid "Speak text" on the phone).
 to Speech block must be connected (green) in the XToys session, and Chrome
 only allows speech after a click on the page; the script speaks "Voice
 ready" at start as a check. The webhook socket reconnected several times
-at start-up with both devices on the same Private Webhook (to test for lost
-messages).
+at start-up with both devices on the same Private Webhook; once running,
+both received every message (two speak + ring pairs a minute apart, all
+delivered), so one Private Webhook serves both devices.
 
 Speech never goes through the e-stim device: its audio output drives the
 ABox at an uncontrolled level. A per-word voice buzz on the phone was built
@@ -1118,8 +1119,7 @@ hotspot or the phone therefore costs debt.
 9. STANDBY run records: is the record created when the trainer fetches
    STANDBY (before the stroke) or when its rep completes? The debt exchange
    (§4c) detects acceptance by the rep's result, which works either way.
-10. Spoken keyholder (§11d): one Private Webhook delivering to two XToys
-    devices; voice replies via the Private Webhook's outbound websocket.
+10. Spoken keyholder (§11d): voice replies via the Private Webhook's outbound websocket.
     `vk_listen.py` is the listener, but the Claude cloud session's network
     proxy does not allow websocket upgrades (6 Dec), so replies need the
     always-on service (a Cloudflare Durable Object can hold the websocket)
