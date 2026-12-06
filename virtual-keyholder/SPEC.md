@@ -994,6 +994,17 @@ ABox at an uncontrolled level. A per-word voice buzz on the phone was built
 and dropped (6 Dec): its whole-second cut-off still did not fire (12–13
 pulses instead of 6), and with a real voice it is not needed.
 
+**Voice (chosen 6 Dec):** the Chromebook runs "VK voice" with the Local
+engine and the voice **"Chrome OS US English 6"**. Local voices belong to
+the device (ChromeOS, Windows and Android lists do not overlap), so "VK
+voice" stays on the Chromebook; a cloud engine (Amazon Polly, Microsoft
+Cognitive Services) would be needed for the same voice on any device. XToys
+offers no rate, pitch or volume control and no per-message voice choice:
+delivery is shaped by the wording only ("..." for a teasing pause, full
+stops for clipped orders).
+
+**Character:** stern and teasing: in charge and enjoying it.
+
 **What it says:** short lines only. It announces rings and quizzes ("Now.",
 "Two minutes."), kit checks ("Count."), exchange offers (price and amount),
 verdicts and the bedtime report. It never reads out session contents or
