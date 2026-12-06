@@ -136,6 +136,16 @@
     },
     {
       "type": "updateJob",
+      "job": "VOICE",
+      "action": "stop"
+    },
+    {
+      "type": "updateJob",
+      "job": "VOICE_T",
+      "action": "stop"
+    },
+    {
+      "type": "updateJob",
       "job": "METRONOME",
       "action": "stop"
     },
@@ -287,6 +297,16 @@
         {
           "type": "updateJob",
           "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
           "action": "stop"
         },
         {
@@ -468,6 +488,16 @@
         },
         {
           "type": "updateJob",
+          "job": "VOICE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -640,6 +670,16 @@
         },
         {
           "type": "updateJob",
+          "job": "VOICE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -803,6 +843,16 @@
         {
           "type": "updateJob",
           "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
           "action": "stop"
         },
         {
@@ -974,6 +1024,16 @@
         },
         {
           "type": "updateJob",
+          "job": "VOICE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -1140,6 +1200,16 @@
         },
         {
           "type": "updateJob",
+          "job": "VOICE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -1297,6 +1367,16 @@
         {
           "type": "updateJob",
           "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
           "action": "stop"
         },
         {
@@ -1462,6 +1542,16 @@
         },
         {
           "type": "updateJob",
+          "job": "VOICE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -1619,6 +1709,16 @@
         {
           "type": "updateJob",
           "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
           "action": "stop"
         },
         {
@@ -1795,6 +1895,16 @@
         },
         {
           "type": "updateJob",
+          "job": "VOICE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -1864,6 +1974,188 @@
         {
           "type": "updateJob",
           "job": "CHECK_T",
+          "action": "start",
+          "restart": true
+        }
+      ]
+    },
+    {
+      "type": "componentState",
+      "action": "say",
+      "parsedAction": "say",
+      "channel": "webhook-a",
+      "actions": [
+        {
+          "type": "updateJob",
+          "job": "THRUST",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "THRUST_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "REMINDER",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "GLOW",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "GLOW_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "BEDTIME",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "BEDTIME_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "EDGE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "EDGE_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "TREAT",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "TREAT_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VERDICT_PASS",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VERDICT_FAIL",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "JOLT",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "RING",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "RING_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "METRONOME",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "METRONOME_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "METRONOME_INSISTENT",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "METRONOME_INSISTENT_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "DISTRACTION",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "DISTRACTION_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "DENIAL",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "IRRITANT",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "IRRITANT_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "CORRECTION",
+          "action": "stop"
+        },
+        {
+          "type": "updateComponent",
+          "action": "setVolume",
+          "channel": "part-estim-a",
+          "rampTime": 0,
+          "percentVolume": "0"
+        },
+        {
+          "type": "updateVariable",
+          "variable": "vk_p1",
+          "value": "{trigger-p1}"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE",
+          "action": "start",
+          "restart": true
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
           "action": "start",
           "restart": true
         }
@@ -1963,6 +2255,16 @@
         {
           "type": "updateJob",
           "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
           "action": "stop"
         },
         {
@@ -2144,6 +2446,16 @@
         },
         {
           "type": "updateJob",
+          "job": "VOICE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -2321,6 +2633,16 @@
         },
         {
           "type": "updateJob",
+          "job": "VOICE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -2493,6 +2815,16 @@
         },
         {
           "type": "updateJob",
+          "job": "VOICE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -2650,6 +2982,16 @@
         {
           "type": "updateJob",
           "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
           "action": "stop"
         },
         {
@@ -2826,6 +3168,16 @@
         },
         {
           "type": "updateJob",
+          "job": "VOICE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -2998,6 +3350,16 @@
         },
         {
           "type": "updateJob",
+          "job": "VOICE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
           "job": "METRONOME",
           "action": "stop"
         },
@@ -3155,6 +3517,16 @@
         {
           "type": "updateJob",
           "job": "CHECK_T",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE",
+          "action": "stop"
+        },
+        {
+          "type": "updateJob",
+          "job": "VOICE_T",
           "action": "stop"
         },
         {
@@ -13252,6 +13624,113 @@
                 {
                   "type": "updateJob",
                   "job": "CHECK_T",
+                  "action": "stop"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "VOICE": {
+      "steps": {
+        "ON": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "18"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.25",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "VOICE",
+                  "action": "goTo",
+                  "step": "OFF"
+                }
+              ]
+            }
+          ]
+        },
+        "OFF": {
+          "actions": [
+            {
+              "type": "updateComponent",
+              "action": "setVolume",
+              "channel": "part-estim-a",
+              "rampTime": 0,
+              "percentVolume": "0"
+            }
+          ],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.15",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "VOICE",
+                  "action": "goTo",
+                  "step": "ON"
+                }
+              ]
+            }
+          ]
+        },
+        "START": {
+          "actions": [],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.05",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "VOICE",
+                  "action": "goTo",
+                  "step": "ON"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "VOICE_T": {
+      "steps": {
+        "START": {
+          "actions": [],
+          "triggers": [
+            {
+              "type": "stepState",
+              "event": "timer",
+              "amount": "0.4*min(max({vk_p1}, 1), 40)",
+              "actions": [
+                {
+                  "type": "updateJob",
+                  "job": "VOICE",
+                  "action": "stop"
+                },
+                {
+                  "type": "updateComponent",
+                  "action": "setVolume",
+                  "channel": "part-estim-a",
+                  "rampTime": 0,
+                  "percentVolume": "0"
+                },
+                {
+                  "type": "updateJob",
+                  "job": "VOICE_T",
                   "action": "stop"
                 }
               ]

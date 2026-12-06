@@ -8,7 +8,8 @@ The private ID works like a password: it is read from XTOYS_PRIVATE_WEBHOOK_ID
 or a 0600 file (~/.vk_xtoys_private_id), and never printed, logged or committed.
 
 Profiles are XToys Jobs, one webhook action each (xtoys-script/build_jobs.py):
-  ring p1=rings (session due) | check p1=pulses 3-9 (kit check) | glow p1=grade | bedtime p1=minutes | edge | treat
+  say text="..." (p1 = word count, added automatically; spoken by "VK voice",
+      felt as a buzz per word) | ring p1=rings (session due) | check p1=pulses 3-9 (kit check) | glow p1=grade | bedtime p1=minutes | edge | treat
   verdict --pass/--fail (p1=grade on pass) | jolt | reminder
   metronome p1=bpm p3=minutes [--insistent] | distraction p1=minutes
   denial | irritant p1=seconds | thrust p1=seconds
@@ -51,10 +52,10 @@ def webhook_id():
 TZ = ZoneInfo("Europe/London")
 STATE_FILE = os.environ.get("XTOYS_STATE_FILE", os.path.expanduser("~/.vk_xtoys_state.json"))
 
-PROFILES = ["ring", "check", "glow", "bedtime", "edge", "treat", "verdict", "jolt", "reminder",
+PROFILES = ["say", "ring", "check", "glow", "bedtime", "edge", "treat", "verdict", "jolt", "reminder",
             "metronome", "distraction", "denial", "irritant", "thrust", "correction"]
 # Parameters each XToys action reads; anything else is not sent.
-PARAMS = {"ring": ("p1",), "check": ("p1",), "glow": ("p1",), "bedtime": ("p1",), "verdict_pass": ("p1",), "metronome": ("p1", "p3"),
+PARAMS = {"say": ("p1",), "ring": ("p1",), "check": ("p1",), "glow": ("p1",), "bedtime": ("p1",), "verdict_pass": ("p1",), "metronome": ("p1", "p3"),
           "metronome_insistent": ("p1", "p3"), "distraction": ("p1",), "irritant": ("p1",), "thrust": ("p1",)}
 
 LIMITS = {
@@ -127,7 +128,7 @@ def post(payload, live):
 
 
 def send(profile, live=False, magbound_active=False, p1=None, p2=None, p3=None, test=False,
-         passed=None, insistent=False):
+         passed=None, insistent=False, text=None):
     state = load_state()
     reason = check(profile, magbound_active, state, test)
     if reason:
@@ -142,6 +143,12 @@ def send(profile, live=False, magbound_active=False, p1=None, p2=None, p3=None, 
     if profile == "metronome" and insistent:
         action = "metronome_insistent"
     payload = {"action": action}
+    if profile == "say":
+        if not text:
+            print("REFUSED  say: no text")
+            return False
+        payload["text"] = text[:300]
+        p1 = min(40, len(text.split()))
     values = {"p1": p1, "p2": p2, "p3": p3}
     for k in PARAMS.get(action, ()):
         if values[k] is not None:
@@ -174,8 +181,10 @@ def main():
     g.add_argument("--pass", dest="passed", action="store_true", default=None)
     g.add_argument("--fail", dest="passed", action="store_false")
     p.add_argument("--insistent", action="store_true")
+    p.add_argument("--text")
     a = p.parse_args()
-    send(a.profile, a.live, a.magbound_active, a.p1, a.p2, a.p3, passed=a.passed, insistent=a.insistent)
+    send(a.profile, a.live, a.magbound_active, a.p1, a.p2, a.p3, passed=a.passed, insistent=a.insistent,
+         text=a.text)
 
 
 if __name__ == "__main__":

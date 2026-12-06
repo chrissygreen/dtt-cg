@@ -18,6 +18,7 @@ more distraction sessions, no edge and half the bedtime ration. The trainee
 can override it with "estim": {"punishment_mode": false}.
 
 Usage (dry run unless --live):
+    python3 vk_events.py say --text "Count."             # spoken on the laptop, felt per word
     python3 vk_events.py kit_check                      # C1: count the pulses (N kept in ~/.vk_check.json)
     python3 vk_events.py session_warning                # 2 rings, ~3 min before due
     python3 vk_events.py session_due [--rings 5]        # telephone ring: start now
@@ -119,7 +120,11 @@ def debt_tax(a, r):
 
 def handle(event, a, r):
     harsh = r.harsh
-    if event == "kit_check":
+    if event == "say":
+        # V1: always spoken (the laptop's "VK voice" script) even on an
+        # e-stim-off night; the buzz plays only where the e-stim script runs.
+        xtoys.send("say", r.live, text=a.text)
+    elif event == "kit_check":
         # C1: N pulses; the trainee replies with N within 3 minutes. N is
         # stored for the keyholder (0600 file), never printed.
         n = random.randint(3, 9)
@@ -209,6 +214,7 @@ def main():
     p.add_argument("event")
     p.add_argument("--grade", type=float, default=85)
     p.add_argument("--rings", type=int, default=5)
+    p.add_argument("--text")
     p.add_argument("--session-fails", type=int, default=1)
     p.add_argument("--evening-fails", type=int, default=1)
     p.add_argument("--debt-hours", type=float, default=0)
