@@ -4,6 +4,7 @@ Writes one DTT template (JSON body for PATCH /api/v1/dtt/templates/{id}) to a
 file. Usage:
 
     python3 planner.py OUT.json [--redemption] [--punishment] [--seed N]
+    python3 planner.py OUT.json --state standby|done
 
 Levels are in template units and are tuned by hand from recent results until
 the always-on service exists. Session contents are never printed.
@@ -89,10 +90,31 @@ def plan(redemption=False, punishment=False, seed=None):
     return template, {"seed": seed, "thresholds": thresholds, "planned_seconds": int(used)}
 
 
+STATE_NAMES = {"standby": "Not yet", "done": "Done for tonight"}
+STATE_TEXTS = {"standby": ["Wait.", "Not yet.", "Patience."],
+               "done": ["Done for tonight.", "Enough for tonight.", "Rest now."]}
+
+
+def state_template(state, seed=None):
+    """STANDBY or DONE (SPEC.md §5): one ungraded Repetition rep, hands-free.
+
+    The trainer waits in the segment until one stroke, so the slot can be
+    swapped to the next session while it waits.
+    """
+    r = random.Random(seed if seed is not None else secrets.randbits(32))
+    seg = {"type": "repetition", "duration": 1, "speed": 60, "repeat": 1, "passFailEnabled": False}
+    template = {"name": STATE_NAMES[state], "message": r.choice(STATE_TEXTS[state]),
+                "handsFreeMode": True, "targetDepth": DEPTH, "targetWindow": 2.5, "Segment": [seg]}
+    return template, {"state": state, "thresholds": [], "planned_seconds": 0}
+
+
 if __name__ == "__main__":
     out = sys.argv[1]
     seed = int(sys.argv[sys.argv.index("--seed") + 1]) if "--seed" in sys.argv else None
-    tpl, meta = plan("--redemption" in sys.argv, "--punishment" in sys.argv, seed)
+    if "--state" in sys.argv:
+        tpl, meta = state_template(sys.argv[sys.argv.index("--state") + 1], seed)
+    else:
+        tpl, meta = plan("--redemption" in sys.argv, "--punishment" in sys.argv, seed)
     with open(out, "w") as f:
         json.dump(tpl, f)
     with open(out + ".meta.json", "w") as f:

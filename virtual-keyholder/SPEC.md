@@ -272,11 +272,57 @@ due:
 
 ### Template states shown on the trainer
 
-| `VK slot` | When | Effect if started |
-|---|---|---|
-| "Not yet" (one tiny segment) | Between sessions | Nothing; not counted |
-| "Session" (the planned session) | Session is due | Counted |
-| "Done for tonight" (one short cool-down) | Goal met or no time left | Not required |
+The trainer runs in hands-free mode and reads `VK slot` only when it
+fetches: at the start of each run, including the automatic re-fetch 10 s
+after a run's final page. The service decides what runs next by what is in
+the slot at that moment.
+
+| `VK slot` | Contents | When | Effect if started |
+|---|---|---|---|
+| **STANDBY** "Not yet" | 1 Repetition rep, hands-free, not graded | Between sessions | Waits in the segment until one stroke; not counted |
+| **ARMED** "Session" | The planned session | Session is due | Counted |
+| **DONE** "Done for tonight" | 1 Repetition rep, hands-free, not graded | Goal met or no time left | Waits; nothing required |
+
+`planner.py --state standby|done` writes the STANDBY and DONE templates.
+
+**Rules**
+1. **Lock-in:** write STANDBY. The trainer cycles into it and waits.
+2. **Due at T:** write ARMED, then alert (alarm, or an e-stim reminder on
+   an e-stim night).
+3. **One stroke:** STANDBY's rep completes, its result uploads, the final
+   page times out, and the trainer fetches ARMED and starts it hands-free.
+4. **Start detected:** a new "Session" record created after T appears in
+   `GET /dtt/sessions`. The service writes STANDBY straight away. The
+   running session is already in the trainer's memory, so it continues; its
+   automatic re-fetch at the end gets STANDBY, not a repeat.
+5. **Results arrive:** score, update debt and goal, plan the next due time,
+   send any e-stim. The trainer is already waiting in STANDBY.
+6. **Goal met or time out:** write DONE.
+
+**Exceptions**
+
+| Event | Rule |
+|---|---|
+| Stroke in STANDBY with nothing due | Re-fetches STANDBY and waits. Logged as an early stroke, no penalty |
+| ARMED, no start within 20 minutes | Missed: back to STANDBY, +60 debt, plan the next session |
+| Started, no results by planned length + 10 minutes | Abandoned: +60 per graded segment not completed |
+| A second start of the same session (step 4 failed, or an offline stored copy) | Replay: recorded, not counted |
+| Trainer offline at step 3 | It runs its stored copy; treated as a replay and the alert is repeated |
+
+**Timing:** poll the API every 15 s while ARMED or RUNNING, every 60 s in
+STANDBY (well inside 60 requests a minute). Step 4 has the whole session
+(at least 15 minutes) to happen.
+
+**To test before relying on it** (first chance: Tuesday 8 Dec, done by hand:
+the trainee messages "done", the keyholder writes the next state, one stroke
+starts it):
+1. A mid-session swap of `VK slot`: do the running session's remaining
+   segments still upload normally?
+2. When the session record appears: at the fetch, or with the first result?
+
+If test 1 fails, swap only after the last result, in the 10–15 s before the
+re-fetch. That needs polling every few seconds near each session's end,
+which only the always-on service can do.
 
 ### Alerts and response
 1. **Alarm set in advance.** As soon as the next session is planned, the
@@ -884,3 +930,6 @@ hotspot or the phone therefore costs debt.
    on the free tier, and set up a dedicated device for audio e-stim (ABox MK2).
 7. The always-on service itself (until then the keyholder is run manually
    from a Claude session with scheduled checks).
+8. Template swap (§5): does a mid-session `VK slot` swap leave the running
+   session's uploads intact, and does the session record appear at the
+   fetch or with the first result?
