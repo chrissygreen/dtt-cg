@@ -86,9 +86,10 @@ profiles were too mild.
 - **Each jolt:** 0.2 s onset ramp to 65%, held 1.8 s, cut to 0.
 
 ### A1 Ring (session due)
-- **When:** a session is written to `VK slot` (an extra alert alongside the
-  message in the Claude session). If the session has not started 10 minutes
-  later, it rings again with 3 rings. Group `alerts`; same on punishment
+- **When:** a heads-up of 2 rings 3 minutes before a session is due (get
+  ready); 5 rings when it is written to `VK slot` and can be started (start
+  now); 3 more rings if it has not started 10 minutes later. Sent by
+  `vk_watch.py` itself, alongside the message in the Claude session. Group `alerts`; same on punishment
   nights.
 - **Pattern:** a classic telephone "brring-brring": each brring is 0.4 s of
   rattle (50 ms at 45% / 50 ms off), 0.2 s between the two, then a 2 s
@@ -173,7 +174,7 @@ at the planned session length + 5 min. Maximum 50% throughout.
 | Redemption passed | T1 → R1 (6 min) |
 | Redemption failed or skipped | X1 + X3 180 s; R2 halved |
 | Debt at 22:00 | T2 (debt unchanged) |
-| Session due (written to the slot) | A1 (5 rings; 3 more if not started after 10 min) |
+| Session due | A1: 2 rings 3 min before; 5 rings when it can be started; 3 more if not started after 10 min |
 | Between sessions | T3 (2–4 per evening), R4 (≈1 night in 3) |
 | Session marked paced / distraction | P1 / P2 during it |
 | 22:15–22:30 | R3 (if earned) then R2 |

@@ -4,7 +4,8 @@ Runs in the background during a training night and exits with one line when
 the keyholder needs to act (SPEC.md §5, template states):
 
     python3 vk_watch.py arm --at 20:37 --session S.json --standby STANDBY.json
-        Sleeps until the due time, writes the session into VK slot, prints
+        Rings a heads-up (A1, 2 rings) 3 minutes before the due time, then at
+        the due time writes the session into VK slot, rings (5 rings), prints
         ARMED and exits (the keyholder then alerts the trainee and starts
         `watch`).
 
@@ -13,7 +14,8 @@ the keyholder needs to act (SPEC.md §5, template states):
         starts it writes STANDBY straight away (rule 4) and prints STARTED,
         then waits for every segment's result and prints COMPLETE. Prints
         MISSED (no start within 20 min, STANDBY written) or ABANDONED (no
-        complete results by planned length + 10 min).
+        complete results by planned length + 10 min). Rings again (3 rings)
+        if the session has not started 10 minutes after it was written.
 
 Nothing about the session's contents is printed: only ids, times and states.
 The R+D token is added by the session's network proxy.
@@ -22,11 +24,13 @@ The R+D token is added by the session's network proxy.
 import argparse
 import datetime as dt
 import json
+import os
 import subprocess
 import sys
 import time
 from zoneinfo import ZoneInfo
 
+HERE = os.path.dirname(os.path.abspath(__file__))
 API = "https://dashboard.researchanddesire.com/api/v1"
 SLOT = 62758
 TZ = ZoneInfo("Europe/London")
@@ -92,12 +96,34 @@ def new_runs(since):
     return [r for r in recs if r.get("settings_id") == SLOT and ts(r["created_at"]) > since]
 
 
+def alert(event, *args):
+    """E-stim ring via vk_events (it checks night.json: nothing is sent on an
+    e-stim-off night). Never blocks the watcher for long."""
+    if DRY:
+        say(f"ALERT {event} (dry run, not sent)")
+        return
+    try:
+        r = subprocess.run([sys.executable, os.path.join(HERE, "vk_events.py"), event, *args, "--live"],
+                           capture_output=True, text=True, timeout=60)
+        say(f"ALERT {event}: " + (r.stdout.strip().splitlines() or ["?"])[-1])
+    except (OSError, subprocess.TimeoutExpired):
+        say(f"ALERT {event}: failed")
+
+
+def sleep_until(when):
+    while (left := (when - dt.datetime.now(TZ)).total_seconds()) > 0:
+        time.sleep(min(left, 30))
+
+
 def cmd_arm(a):
     hh, mm = map(int, a.at.split(":"))
     due = dt.datetime.now(TZ).replace(hour=hh, minute=mm, second=0, microsecond=0)
-    while (left := (due - dt.datetime.now(TZ)).total_seconds()) > 0:
-        time.sleep(min(left, 30))
+    if a.warn_min > 0:
+        sleep_until(due - dt.timedelta(minutes=a.warn_min))
+        alert("session_warning")                      # A1, 2 rings: get ready
+    sleep_until(due)
     if write_slot(a.session, "SESSION"):
+        alert("session_due")                          # A1, 5 rings: start now
         say(f"ARMED at {now().isoformat()}")
     else:
         sys.exit(1)
@@ -111,6 +137,7 @@ def cmd_watch(a):
     armed = ts(a.armed_at)
     run_id, started, standby_done = None, None, False
     seen_early = set()
+    rang_again = False
     while True:
         runs = new_runs(armed)
         if runs is not None:
@@ -132,6 +159,9 @@ def cmd_watch(a):
                 say(f"COMPLETE run {run_id}")
                 return
         t = now()
+        if run_id is None and not rang_again and t > armed + dt.timedelta(minutes=10):
+            rang_again = True
+            alert("session_due", "--rings", "3")      # not started yet: ring again
         if run_id is None and t > armed + RESPONSE_WINDOW:
             write_slot(a.standby, "STANDBY")
             say("MISSED")
@@ -147,6 +177,7 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     pa = sub.add_parser("arm")
     pa.add_argument("--at", required=True, help="HH:MM Europe/London")
+    pa.add_argument("--warn-min", type=float, default=3, help="heads-up ring this many minutes before (0 = none)")
     pw = sub.add_parser("watch")
     pw.add_argument("--armed-at", required=True, help="ISO time the session was written")
     pw.add_argument("--poll", type=int, default=15)

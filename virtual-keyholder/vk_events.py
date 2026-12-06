@@ -18,7 +18,8 @@ more distraction sessions, no edge and half the bedtime ration. The trainee
 can override it with "estim": {"punishment_mode": false}.
 
 Usage (dry run unless --live):
-    python3 vk_events.py session_due [--rings 5]        # telephone ring alert
+    python3 vk_events.py session_warning                # 2 rings, ~3 min before due
+    python3 vk_events.py session_due [--rings 5]        # telephone ring: start now
     python3 vk_events.py session_passed --grade 92
     python3 vk_events.py attempt_failed --session-fails 1 --evening-fails 2
     python3 vk_events.py session_missed
@@ -117,7 +118,9 @@ def debt_tax(a, r):
 
 def handle(event, a, r):
     harsh = r.harsh
-    if event == "session_due":
+    if event == "session_warning":
+        r.play("ring", p1=2)                       # heads-up: due in ~3 minutes
+    elif event == "session_due":
         # A1 ring: an extra alert when a session is written to the slot. It
         # rings again (shorter) if the session has not started 10 min later.
         r.play("ring", p1=a.rings)

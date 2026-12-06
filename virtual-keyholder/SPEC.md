@@ -289,8 +289,9 @@ the slot at that moment.
 **Rules**
 1. **Lock-in:** write STANDBY. The trainer cycles into it and waits.
 2. **Due at T:** write ARMED, then alert: a message in the Claude session
-   and, on an e-stim night, the A1 telephone ring (again after 10 minutes
-   if not started). Later: the phone alarm.
+   and, on an e-stim night, the A1 telephone ring: 2 rings 3 minutes before
+   T (get ready), 5 rings at T (start now), 3 more after 10 minutes if not
+   started. Later: the phone alarm.
 3. **One stroke:** STANDBY's rep completes, its result uploads, the final
    page times out, and the trainer fetches ARMED and starts it hands-free.
 4. **Start detected:** a new "Session" record created after T appears in
@@ -845,7 +846,7 @@ override with `"estim": {"punishment_mode": false}`):
 | Missed / abandoned session | thrust 120 s | thrust 180 s |
 | Late start | 1 correction | 2 corrections, 8 s apart |
 | Passed session | verdict → glow by grade | verdict → short low glow only (2 min, 20%) |
-| Session due | A1 ring (5 rings; 3 more after 10 min if not started) | same |
+| Session due | A1 ring: 2 rings 3 min before, 5 at the due time, 3 more after 10 min if not started | same |
 | Between sessions | reminder ~45%, treat ~15% | reminder ~75%, no treats |
 | Debt tax | at 22:00 | also at lock-in, for the carried debt |
 | During training | paced ~25%, distraction ~20% of sessions | distraction ~40%, paced ~20% |
