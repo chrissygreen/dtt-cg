@@ -15,8 +15,9 @@ later iteration (§11).
 These override anything below that disagrees. Aim: **a balance of enjoyment
 and challenge**, with little impact on sleep.
 
-**Training nights:** usually **Tuesday and Wednesday** (chosen by the
-trainee). Other nights: no lock, no training, no checks.
+**Training nights:** every evening spanned by a marker event on the
+trainee's calendar (§11e; no weekday or weekly limit). Other nights: no
+lock, no training, no checks.
 
 | Time | What happens |
 |---|---|
@@ -217,8 +218,8 @@ Other rules:
   session start is recorded); the hidden goal lives only in the service's
   store. If the store is lost, the fallback goal is "at least 2 sessions with
   every graded segment passed".
-- **Schedule:** training nights are chosen by the trainee (the next is
-  Tuesday 8 December). Nights without training have no lock and no checks.
+- **Schedule:** training nights follow the marker events on the trainee's
+  calendar (§11e); the next is Tuesday 8 December. Nights without training have no lock and no checks.
 
 ## 4a-2. Emergency unlock
 
@@ -1078,14 +1079,18 @@ the trainee's real availability.
   with nobody (several existing calendars are shared with other people, so
   nothing is ever written to them). Event titles are discreet (e.g. "Busy"):
   training nights, lock-in at 20:00 and the e-stim reply deadline at 19:45.
-- **Default nights:** Tuesday and Wednesday. A night is available when
-  nothing busy overlaps 19:30–22:30 that evening and nothing starts before
-  08:00 the next morning.
-- **If Tuesday or Wednesday is busy,** the night moves to Monday or Thursday
-  of the same week; at most 2 training nights a week, weekdays only (the
-  08:00 work cap).
-- **Planning:** every Sunday at 18:00 for the coming week. The trainee gets
-  the nights in the calendar, never the session plan.
+- **Source of truth: a marker event** on the trainee's main calendar (an
+  all-day, possibly multi-day event; which calendar and title are in the
+  keyholder's private notes, not in this public repo). **Every evening it
+  spans is a training night** when the next day is also inside the event
+  (the last day is travel home). No other rule (weekday or nights per week)
+  limits this. Created 6 Dec: the first night, Tue 8 Dec.
+- **Event written:** "Busy", 19:45–22:30, 30-minute popup reminder,
+  description `vk:training-night` (how the keyholder recognises its own
+  events), no notifications to anyone.
+- **Planning:** every Sunday at 18:00 for the coming weeks, and whenever a
+  marker event is added or changed. The trainee gets the nights in the
+  calendar, never the session plan.
 - **Carry-over and punishment nights** attach to the next scheduled night.
 - **Travel:** an all-day or multi-day travel event switches that night to
   travel mode (§12).
@@ -1093,8 +1098,7 @@ the trainee's real availability.
   moves it automatically. A change asked for with less notice than that
   counts as a missed night (+60 min debt), unless it is a genuine
   emergency.
-- **Decisions needed:** which calendars, the titles, the Sunday cadence and
-  the 24-hour rule.
+- **Still to confirm:** the Sunday cadence and the 24-hour rule.
 
 ## 12. Travel and connectivity
 
