@@ -1069,7 +1069,10 @@ Google Calendar is connected to this account, so training nights can follow
 the trainee's real availability.
 
 - **Access:** the Google Calendar connector on the trainee's claude.ai
-  account (already connected); no separate sharing is needed.
+  account. The training calendar belongs to a separate Google account and
+  is shared into the connected account with "Make changes to events"
+  (writer access confirmed 6 Dec). Its ID is kept out of this public repo
+  (`~/.vk_calendar_id` and the keyholder's notes).
 - **Reads:** busy events only, from the calendars the trainee names.
 - **Writes:** only to one new calendar that the trainee creates and shares
   with nobody (several existing calendars are shared with other people, so
