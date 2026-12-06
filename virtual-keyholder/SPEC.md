@@ -20,11 +20,11 @@ trainee). Other nights: no lock, no training, no checks.
 
 | Time | What happens |
 |---|---|
-| 20:00 (18:00 on a punishment night) | Lock-in. The lock is set to end at 06:00; the extension is sent straight away, while the box is online |
+| 20:00 | Lock-in (every training night, punishment nights included). The lock is set to end at 06:00 (07:30 on a punishment night); the extension is sent straight away, while the box is online |
 | 20:00–22:30 | Training. **2–3 sessions, about 60–75 minutes of training in total**, at random times within the evening. The hidden goal is set so it can be met within that |
 | ~22:00 | If there is debt, the **last session of the evening is the redemption** (long-ish, achievable, high pass marks). Passed → all debt cleared |
 | By 22:30 | Training finished. "Done for tonight". **Nothing overnight: no alarms, no wake-ups** |
-| Failed or skipped redemption (decided by ~22:30) | The lock is extended straight away to the **07:30 cap**; the **debt doubles** and carries over; the next training night is a **punishment night** (18:00 lock-in, harder goal within the same 75-minute cap) |
+| Failed or skipped redemption (decided by ~22:30) | The lock is extended straight away to the **07:30 cap**; the **debt doubles** and carries over; the next training night is a **punishment night** (20:00 lock-in as usual, harder goal within the same 75-minute cap, lock held to the 07:30 cap overnight) |
 | 06:00 / 07:30 | The lock ends by itself. No morning session |
 
 **Difficulty:**
@@ -49,7 +49,7 @@ redemption and a lock to 07:30, which was too demanding to repeat weekly.
 | Accounts | One account (the trainee's). No keyholder account |
 | Lock type | Self-lock, started by the service |
 | Lockout | Must not rely on honour. Give Up Control is the intended mechanism; its effect on API tokens is still to be tested (§13) |
-| Nightly cycle | Lock from 20:00 (18:00 on punishment nights) to 06:00 Europe/London; training 20:00–22:30 only (§0) |
+| Nightly cycle | Lock from 20:00 to 06:00 Europe/London (07:30 on punishment nights); training 20:00–22:30 only (§0) |
 | Goal | Hidden, randomised each night |
 | Number of sessions | Hidden; capped at 2–3 sessions / ~60–75 min of training per night (§0) |
 | Planning | On the fly: each session is planned from the previous results |
@@ -201,8 +201,9 @@ set by the trainee on 2 Dec, replacing 08:00); the lock is never extended past i
 **Failed redemption (more costly than before):**
 - the lock is extended to the 07:30 cap;
 - **the debt doubles** and carries over;
-- the next training night is a **punishment night** and its lock-in is at
-  **18:00**, whatever the debt.
+- the next training night is a **punishment night**, whatever the debt:
+  20:00 lock-in as usual, a harder goal (not more training) and the lock
+  held to the **07:30 cap** overnight.
 
 Other rules:
 - The redemption must finish before 06:50 so a failure is caught while the
@@ -313,12 +314,23 @@ the slot at that moment.
 STANDBY (well inside 60 requests a minute). Step 4 has the whole session
 (at least 15 minutes) to happen.
 
-**To test before relying on it** (first chance: Tuesday 8 Dec, done by hand:
-the trainee messages "done", the keyholder writes the next state, one stroke
-starts it):
+**Automatic checking:** `vk_watch.py` runs in the background all evening, so
+the trainee never reports in. `arm --at HH:MM` writes the session at its due
+time and exits (the keyholder then alerts); `watch` polls every 15 s, writes
+STANDBY as soon as the run starts, and exits on COMPLETE, MISSED or
+ABANDONED, which wakes the keyholder to score and plan. STANDBY/DONE runs
+(one segment, one rep) are ignored. Checked against the 2 Dec data: the
+session record is created at the start of the run, about two minutes before
+the first segment result. The record's `name` is the slot's *current* name,
+not the name at the time of the run, so runs are matched by `settings_id`
+and `created_at`.
+
+**To test before relying on it** (first chance: Tuesday 8 Dec, full run-through
+with `vk_watch.py`):
 1. A mid-session swap of `VK slot`: do the running session's remaining
    segments still upload normally?
-2. When the session record appears: at the fetch, or with the first result?
+2. Confirm the session record appears at the start of the run (the 2 Dec
+   data says so) for a run started from STANDBY.
 
 If test 1 fails, swap only after the last result, in the 10–15 s before the
 re-fetch. That needs polling every few seconds near each session's end,
@@ -931,5 +943,4 @@ hotspot or the phone therefore costs debt.
 7. The always-on service itself (until then the keyholder is run manually
    from a Claude session with scheduled checks).
 8. Template swap (§5): does a mid-session `VK slot` swap leave the running
-   session's uploads intact, and does the session record appear at the
-   fetch or with the first result?
+   session's uploads intact? (The record appears at the start of the run.)

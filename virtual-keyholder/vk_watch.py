@@ -1,0 +1,164 @@
+"""Virtual keyholder: watch the trainer so the trainee never has to report in.
+
+Runs in the background during a training night and exits with one line when
+the keyholder needs to act (SPEC.md §5, template states):
+
+    python3 vk_watch.py arm --at 20:37 --session S.json --standby STANDBY.json
+        Sleeps until the due time, writes the session into VK slot, prints
+        ARMED and exits (the keyholder then alerts the trainee and starts
+        `watch`).
+
+    python3 vk_watch.py watch --armed-at ISO --session S.json --standby STANDBY.json
+        Polls GET /dtt/sessions every 15 s. When a new run of the session
+        starts it writes STANDBY straight away (rule 4) and prints STARTED,
+        then waits for every segment's result and prints COMPLETE. Prints
+        MISSED (no start within 20 min, STANDBY written) or ABANDONED (no
+        complete results by planned length + 10 min).
+
+Nothing about the session's contents is printed: only ids, times and states.
+The R+D token is added by the session's network proxy.
+"""
+
+import argparse
+import datetime as dt
+import json
+import subprocess
+import sys
+import time
+from zoneinfo import ZoneInfo
+
+API = "https://dashboard.researchanddesire.com/api/v1"
+SLOT = 62758
+TZ = ZoneInfo("Europe/London")
+RESPONSE_WINDOW = dt.timedelta(minutes=20)
+GRACE = dt.timedelta(minutes=10)
+
+
+def now():
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def say(msg):
+    print(f"{now().astimezone(TZ):%H:%M:%S} {msg}", flush=True)
+
+
+def api(method, path, body=None):
+    cmd = ["curl", "-sS", "--max-time", "30", "-X", method, API + path]
+    if body is not None:
+        cmd += ["-H", "Content-Type: application/json", "--data-binary", "@-"]
+    for attempt in range(4):
+        r = subprocess.run(cmd, input=json.dumps(body) if body is not None else None,
+                           capture_output=True, text=True)
+        try:
+            data = json.loads(r.stdout)
+            if data.get("ok", True):
+                return data
+        except ValueError:
+            pass
+        time.sleep(5 * (attempt + 1))
+    say(f"API ERROR {method} {path}")
+    return None
+
+
+DRY = False
+
+
+def write_slot(path, label):
+    with open(path) as f:
+        tpl = json.load(f)
+    if DRY:
+        say(f"{label} (dry run, not written)")
+        return True
+    ok = api("PATCH", f"/dtt/templates/{SLOT}", tpl) is not None
+    say(f"{label} {'written' if ok else 'NOT WRITTEN'}")
+    return ok
+
+
+def ts(s):
+    return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+def is_state_run(rec):
+    """A STANDBY/DONE run: one segment of a single rep."""
+    segs = rec.get("TrainerSegment") or []
+    return len(segs) == 1 and segs[0].get("repsTarget") == 1
+
+
+def new_runs(since):
+    d = api("GET", "/dtt/sessions?limit=5")
+    if d is None:
+        return None
+    recs = d["data"]["data"]
+    return [r for r in recs if r.get("settings_id") == SLOT and ts(r["created_at"]) > since]
+
+
+def cmd_arm(a):
+    hh, mm = map(int, a.at.split(":"))
+    due = dt.datetime.now(TZ).replace(hour=hh, minute=mm, second=0, microsecond=0)
+    while (left := (due - dt.datetime.now(TZ)).total_seconds()) > 0:
+        time.sleep(min(left, 30))
+    if write_slot(a.session, "SESSION"):
+        say(f"ARMED at {now().isoformat()}")
+    else:
+        sys.exit(1)
+
+
+def cmd_watch(a):
+    with open(a.session) as f:
+        expected = len(json.load(f)["Segment"])
+    with open(a.session + ".meta.json") as f:
+        planned = dt.timedelta(seconds=json.load(f).get("planned_seconds", 1800))
+    armed = ts(a.armed_at)
+    run_id, started, standby_done = None, None, False
+    seen_early = set()
+    while True:
+        runs = new_runs(armed)
+        if runs is not None:
+            for r in sorted(runs, key=lambda r: r["created_at"]):
+                if is_state_run(r):
+                    if r["id"] not in seen_early:
+                        seen_early.add(r["id"])
+                        say(f"state run {r['id']} (not counted)")
+                    continue
+                if run_id is None and len(r.get("TrainerSegment") or []) <= expected:
+                    run_id, started = r["id"], ts(r["created_at"])
+                    say(f"STARTED run {run_id} at {started.astimezone(TZ):%H:%M:%S}")
+                elif r["id"] != run_id and run_id is not None:
+                    say(f"REPLAY run {r['id']} (not counted)")
+            if run_id is not None and not standby_done:
+                standby_done = write_slot(a.standby, "STANDBY")
+            cur = next((r for r in runs if r["id"] == run_id), None)
+            if cur and len(cur.get("TrainerSegment") or []) >= expected:
+                say(f"COMPLETE run {run_id}")
+                return
+        t = now()
+        if run_id is None and t > armed + RESPONSE_WINDOW:
+            write_slot(a.standby, "STANDBY")
+            say("MISSED")
+            return
+        if run_id is not None and t > started + planned + GRACE:
+            say(f"ABANDONED run {run_id}")
+            return
+        time.sleep(a.poll)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    pa = sub.add_parser("arm")
+    pa.add_argument("--at", required=True, help="HH:MM Europe/London")
+    pw = sub.add_parser("watch")
+    pw.add_argument("--armed-at", required=True, help="ISO time the session was written")
+    pw.add_argument("--poll", type=int, default=15)
+    for s in (pa, pw):
+        s.add_argument("--session", required=True)
+        s.add_argument("--standby", required=True)
+        s.add_argument("--dry-run", action="store_true", help="never write VK slot")
+    a = p.parse_args()
+    global DRY
+    DRY = a.dry_run
+    (cmd_arm if a.cmd == "arm" else cmd_watch)(a)
+
+
+if __name__ == "__main__":
+    main()
