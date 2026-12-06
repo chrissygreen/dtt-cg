@@ -1,0 +1,188 @@
+{
+  "_about": "Keyholder phrase bank (SPEC.md §11d). Voice: stern and teasing. Spoken by the laptop's 'VK voice'. Never states session contents, length or the hidden goal. Lines are picked by vk_voice.py from 'any' plus the night's mood, without repetition (shuffle bags kept across nights). Openers and closers are added to framed moments at random. {placeholders} are filled by the caller.",
+  "framed": ["session_passed", "attempt_failed", "session_ended_failures", "session_missed", "session_abandoned", "late_start", "between_tease", "quiz_passed", "quiz_failed", "kit_check_correct", "exchange_declined", "debt_tax", "streak_broken"],
+  "openers": {
+    "any": ["Well.", "Hm.", "So.", "Right.", "Listen.", "Look at you."],
+    "strict": ["Attention.", "Eyes front.", "Quiet.", "Stand straight."],
+    "capricious": ["Oh, now this is interesting.", "Guess what.", "Funny thing.", "I've decided something."],
+    "generous": ["Oh, look who's being good.", "Mm.", "There you are.", "Good timing."],
+    "bored": ["Ugh.", "Finally.", "Oh. You.", "If I must."]
+  },
+  "closers": {
+    "any": ["Don't make me repeat myself.", "Think about that.", "I'm watching.", "Remember who holds the key.", "We're not finished."],
+    "strict": ["That is all.", "Dismissed.", "No answer is required.", "Obey."],
+    "capricious": ["Or maybe not. We'll see.", "I might change my mind.", "Keep guessing.", "Wouldn't you like to know."],
+    "generous": ["I'm almost proud.", "Don't let it go to your head.", "Enjoy it while it lasts.", "Mostly."],
+    "bored": ["Entertain me.", "Try harder to be interesting.", "Yawn.", "Wake me if you improve."]
+  },
+  "moments": {
+    "lock_in": {
+      "any": ["Locked. Your evening belongs to me now.", "Click. That's the sound of you being mine until morning.", "The box is shut. So is the discussion.", "Locked in. Comfortable? You won't be.", "There. Nothing leaves without my say."],
+      "strict": ["Locked. Rules apply from this second.", "You are locked. Behave accordingly.", "Locked. I expect obedience, not excuses."],
+      "capricious": ["Locked. I haven't decided what kind of night this is. Neither have you.", "Locked. Let's find out what I'm in the mood for.", "Click. Now the fun starts. For me, anyway."],
+      "generous": ["Locked. Be good and this might even be pleasant.", "Locked. I'm in a kind mood. Don't waste it.", "There we are, safely locked. Good."],
+      "bored": ["Locked. Try to make tonight worth my time.", "Locked. Again. Impress me for once.", "Click. Right. What shall we do with you."]
+    },
+    "lock_in_punishment": {
+      "any": ["Locked. And you know exactly why tonight is different.", "Locked. You owe me, and tonight you pay.", "Punishment night. I've been looking forward to it.", "Locked. Your debt came with you. So did my patience. Most of it.", "Locked until half past seven. Earned, every minute."],
+      "strict": ["Locked. Tonight there will be no leniency.", "Punishment night. Every mistake will be counted."],
+      "capricious": ["Punishment night. I might be cruel. I might be very cruel.", "Locked. I wonder how much you'll regret last time."],
+      "bored": ["Punishment night. At least you'll be interesting to watch."]
+    },
+    "kit_check_intro": {
+      "any": ["Count.", "Count them.", "Pay attention. Count.", "Counting time.", "Tell me how many."],
+      "strict": ["Count. Accurately.", "Count. And answer promptly."],
+      "capricious": ["Let's play a game. Count.", "Quick. Count."],
+      "generous": ["Count for me."],
+      "bored": ["Count. If you can manage that."]
+    },
+    "kit_check_correct": {
+      "any": ["Correct.", "Good. Still wired.", "Right answer.", "Good. Keep it on.", "Mm. Correct."],
+      "strict": ["Correct. As expected.", "Correct. Carry on."],
+      "capricious": ["Correct. Lucky guess?", "Right. Annoyingly."],
+      "generous": ["Well counted.", "Good. That's what I like to feel."],
+      "bored": ["Correct. Thrilling."]
+    },
+    "kit_check_wrong": {
+      "any": ["Wrong. Again, and properly this time.", "No. Count again.", "Wrong. Pay attention.", "That isn't the number. Again."],
+      "strict": ["Incorrect. Again. Now.", "Wrong. Concentrate."],
+      "capricious": ["Oh, wrong. How exciting. Again.", "Wrong. Shall we see if it's on at all?"],
+      "generous": ["Not quite. Once more."],
+      "bored": ["Wrong. Of course. Again."]
+    },
+    "kit_check_failed": {
+      "any": ["Wrong twice. I'll assume it's off, and you'll pay for not telling me.", "No answer. Then it's off, and that costs an hour.", "You hid it from me. Sixty minutes. And the streak is gone.", "I asked nicely. Now it's an hour."]
+    },
+    "kit_off_ack": {
+      "any": ["Noted. Thank you for telling me.", "Off. Understood. Tell me when it's back.", "Fine. Honesty is noted. Punishments become debt.", "Understood. I'll keep count another way."]
+    },
+    "kit_on_ack": {
+      "any": ["Back on. Good.", "Noted. Wired again.", "Good. I can reach you again.", "Back on. I've missed that."]
+    },
+    "warning": {
+      "any": ["Three minutes. Get in position.", "Three minutes... Get in position. I won't ask twice.", "Soon. Get ready.", "Three minutes. Whatever you're doing, stop.", "Get ready. You're about to be busy.", "Three minutes. Breathe while you can."],
+      "strict": ["Three minutes. In position, now.", "Three minutes. No delays."],
+      "capricious": ["Three minutes. Or is it? Get ready anyway.", "Get ready. I've got something for you."],
+      "generous": ["Three minutes. Take a moment, then be ready.", "Get ready. I'll be gentle. Perhaps."],
+      "bored": ["Three minutes. Don't make me wait.", "Get ready. Something to do, finally."]
+    },
+    "start_now": {
+      "any": ["Now.", "Begin.", "Now. Start.", "Go.", "Start. Now.", "Your turn. Begin."],
+      "strict": ["Now. Immediately.", "Begin. No hesitation."],
+      "capricious": ["Now! Surprise.", "Go on then. Now."],
+      "generous": ["Now. Show me something lovely.", "Begin. Make me proud."],
+      "bored": ["Now. Do try to be quick.", "Go. I'm waiting."]
+    },
+    "last_call": {
+      "any": ["I'm waiting.", "Still waiting. Ten minutes left.", "Have you forgotten me? Start.", "Last call. Start, or it counts as missed.", "Ticking. Start."],
+      "strict": ["You were told. Start. Now.", "Unacceptable. Begin immediately."],
+      "capricious": ["Hiding from me? Cute. Start.", "I'll count that as a no. Unless you start now."],
+      "generous": ["Come on. You can do this. Start.", "I'm still here. Start."],
+      "bored": ["Hello? Anyone there? Start.", "Waiting is boring. Start."]
+    },
+    "late_start": {
+      "any": ["Late. That earns a correction.", "You kept me waiting. Feel that.", "Late. Don't do it again.", "Tardy. Noted and punished."]
+    },
+    "session_passed": {
+      "any": ["Acceptable.", "Good.", "That will do.", "Passed. Don't get used to it.", "Better.", "Fine. You passed.", "Adequate. Barely, but adequate."],
+      "strict": ["Passed. As required.", "Satisfactory. Continue to perform."],
+      "capricious": ["Passed. Shall I reward you? Maybe.", "Passed. How unexpected. Or was it."],
+      "generous": ["Very good. Really.", "Lovely. You've earned a little something.", "Good. I enjoyed watching that."],
+      "bored": ["Passed. I suppose.", "Fine. You passed. Moving on."]
+    },
+    "attempt_failed": {
+      "any": ["Not good enough. That will cost you.", "Oh dear... not good enough.", "Failed. Feel what that costs.", "No. That wasn't it.", "Sloppy. You'll pay for sloppy.", "That was a failure. Debt, and a reminder.", "Disappointing. Hold still."],
+      "strict": ["Failed. Unacceptable.", "Failed. One hour. Concentrate."],
+      "capricious": ["Failed! Oh, I was hoping you would.", "Failed. Now what shall I do to you."],
+      "generous": ["Failed. That's a pity, you were close.", "Not quite. I still have to punish you."],
+      "bored": ["Failed. Again. How predictable.", "Failed. At least that's entertaining."]
+    },
+    "session_ended_failures": {
+      "any": ["That session had failures. No glow for you.", "You failed in there. So no reward.", "Finished, but not well. Nothing nice tonight for that one.", "Over. Not your finest."]
+    },
+    "session_missed": {
+      "any": ["Missed. Sixty minutes, and something to remember it by.", "You didn't start. That's an hour, and this.", "Missed. I don't like being ignored.", "No show. You'll feel that."],
+      "strict": ["Missed. That will not be tolerated."],
+      "capricious": ["Missed. Oh, you're in trouble now."],
+      "bored": ["Missed. Typical."]
+    },
+    "session_abandoned": {
+      "any": ["You stopped. I didn't say stop.", "Abandoned. Every graded segment you skipped costs an hour.", "Quitting is not an option you have.", "Stopped early. You'll regret that."]
+    },
+    "between_tease": {
+      "any": ["I haven't forgotten you.", "Thinking of you. Not kindly.", "Rest. While I let you.", "Enjoying the quiet? It won't last.", "Still locked. Just checking you remember.", "I know exactly where you are.", "Tick tock.", "Don't get comfortable."],
+      "strict": ["Stay ready.", "You may rest. Briefly."],
+      "capricious": ["I've had an idea. You'll find out.", "Something's coming. Or not.", "Are you nervous? Good."],
+      "generous": ["You're doing well tonight. Mostly.", "A little peace. You've earned it."],
+      "bored": ["I'm bored. That's bad news for you.", "Nothing happening. I should fix that."]
+    },
+    "quiz_start": {
+      "any": ["Pop quiz. Two minutes. Now.", "Surprise. Two minutes to start.", "Quiz time. You have two minutes.", "Didn't expect that, did you? Two minutes.", "Drop everything. Two minutes."],
+      "capricious": ["Gotcha. Pop quiz. Two minutes.", "A little surprise for you. Two minutes."],
+      "bored": ["Pop quiz. I needed entertaining. Two minutes."]
+    },
+    "quiz_passed": {
+      "any": ["Quiz passed. A credit for you.", "Passed. You can keep a credit.", "Good reflexes. One credit.", "Well. You were ready. Credit earned."]
+    },
+    "quiz_failed": {
+      "any": ["Quiz failed. Thirty minutes.", "Not ready. Thirty minutes of debt.", "Failed the quiz. Half an hour.", "Caught out. Thirty minutes."]
+    },
+    "quiz_missed": {
+      "any": ["Too slow. Thirty minutes.", "Missed the quiz. Thirty minutes.", "Two minutes was plenty. Thirty minutes.", "Asleep at the wheel. Thirty minutes."]
+    },
+    "exchange_offer": {
+      "any": ["An offer. {cleared} minutes off your debt, for {price}. One stroke to accept. Sixty seconds.", "I'm feeling generous. {cleared} minutes off, if you take {price}. One stroke. Sixty seconds.", "Let's trade. {price}, and I'll forget {cleared} minutes. Stroke to accept. Sixty seconds.", "{cleared} minutes of debt could disappear. The price is {price}. One stroke. You have sixty seconds."],
+      "strict": ["Terms: {price}. In return, {cleared} minutes. One stroke to accept. Sixty seconds."],
+      "capricious": ["A deal, just this once. {cleared} minutes for {price}. Sixty seconds, one stroke. Tick tock."],
+      "generous": ["A kind offer. {cleared} minutes off for only {price}. One stroke. Sixty seconds."],
+      "bored": ["Entertain me. {price}, and {cleared} minutes go away. One stroke. Sixty seconds."]
+    },
+    "exchange_accepted": {
+      "any": ["Accepted. Brace yourself.", "Deal. Here it comes.", "Good choice. Or is it.", "Accepted. Don't you dare flinch.", "A bargain. For me."]
+    },
+    "exchange_declined": {
+      "any": ["Declined. The debt stays.", "No? Your loss.", "Too late. The offer's gone.", "Cowardice noted. Debt unchanged."]
+    },
+    "debt_tax": {
+      "any": ["Debt tax. This pays off nothing.", "You still owe me. Here's a reminder.", "Interest is due.", "This doesn't count. It's just for me."]
+    },
+    "redemption_start": {
+      "any": ["Your redemption. Everything rides on this.", "Last chance tonight. Pass, and your debt is gone.", "Redemption. Fail, and it doubles.", "This one matters. Earn your freedom."]
+    },
+    "redemption_passed": {
+      "any": ["Redeemed. The debt is cleared.", "You did it. Debt gone. Don't get cocky.", "Passed. Clean slate. For now.", "Well done. Truly. Debt cleared."]
+    },
+    "redemption_failed": {
+      "any": ["Failed. Your debt doubles, and you stay locked until half past seven.", "Oh dear. Double debt. Half past seven.", "Failed redemption. Next time is a punishment night.", "That was your chance. Gone. Doubled."]
+    },
+    "done_for_tonight": {
+      "any": ["Done for tonight.", "That's enough for tonight.", "Finished. For tonight.", "You may stop. Tonight's training is over.", "No more tonight."],
+      "strict": ["Training complete. Rest."],
+      "capricious": ["Done. Unless I change my mind. I won't. Probably."],
+      "generous": ["Done for tonight. You did well."],
+      "bored": ["Done. Finally."]
+    },
+    "bedtime": {
+      "any": ["Enough for tonight. Sleep. I'll still be here in the morning.", "Sleep. You're still mine.", "Goodnight. The box stays shut.", "Rest now. I'll be holding the key.", "Sleep well. Or don't. Locked either way."],
+      "strict": ["Lights out. Sleep."],
+      "capricious": ["Goodnight. Dream about what I might do next time."],
+      "generous": ["Goodnight. You were good tonight."],
+      "bored": ["Goodnight. Do better next time."]
+    },
+    "mood_reveal": {
+      "strict": ["I was feeling strict tonight.", "Tonight I was strict. You noticed.", "Strict tonight. Did you feel it?"],
+      "capricious": ["I was feeling capricious tonight.", "Tonight I was capricious. Keep you guessing.", "Capricious tonight. Did you work it out?"],
+      "generous": ["I was feeling generous tonight. Don't expect it again.", "Generous tonight. Lucky you.", "I was in a generous mood. Remember it."],
+      "bored": ["I was bored tonight. You were my entertainment.", "Bored tonight. Did you notice?", "Tonight I was bored. You did your best."]
+    },
+    "streak_up": {
+      "any": ["{streak} clean nights in a row.", "Streak: {streak}. Keep it going.", "{streak} nights without a mistake. Interesting.", "That's {streak} in a row. I'm keeping count."]
+    },
+    "streak_broken": {
+      "any": ["Your streak is gone.", "Back to zero.", "Streak broken. Start again.", "And the streak ends. Pity."]
+    },
+    "emergency_unlock": {
+      "any": ["You used the emergency unlock. The penalty applies.", "Emergency unlock. If it was a real emergency, tell me.", "You opened it. I'll deal with that next time."]
+    }
+  }
+}

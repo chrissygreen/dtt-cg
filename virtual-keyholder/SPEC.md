@@ -1005,6 +1005,14 @@ stops for clipped orders).
 
 **Character:** stern and teasing: in charge and enjoying it.
 
+**Phrase bank:** `phrases.json`, spoken by `vk_voice.py MOMENT --live`:
+35 moments, about 270 lines plus 43 openers and closers that frame 13 of
+the moments at random. Lines come from the moment's shared lines plus the
+night's mood. Anti-repetition: shuffle bags that persist across nights
+(every line is used before any repeats; the half used most recently goes to
+the back of the refilled bag), with separate bags for openers and closers.
+The trainee does not read the bank.
+
 **What it says:** short lines only. It announces rings and quizzes ("Now.",
 "Two minutes."), kit checks ("Count."), exchange offers (price and amount),
 verdicts and the bedtime report. It never reads out session contents or
