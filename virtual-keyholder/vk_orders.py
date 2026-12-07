@@ -31,6 +31,7 @@ import datetime as dt
 import json
 import os
 import random
+import re
 import secrets
 import subprocess
 import sys
@@ -147,8 +148,10 @@ def cmd_plan_night(a, s):
     day = dt.date.fromisoformat(a.date) if a.date else now().date()
     at = lambda d, h, m: dt.datetime.combine(d, dt.time(h, m), TZ).isoformat()
     slots = [{"kind": "lockin", "at": at(day, 20, 0)}]
-    for _ in range(r.randint(1, 2)):
-        mins = r.randint(35, 115)                   # 20:35-21:55
+    spots = sorted(r.sample(range(35, 116, 5), k=r.randint(1, 2)))   # 20:35-21:55
+    if len(spots) == 2 and spots[1] - spots[0] < 25:
+        spots = spots[:1]
+    for mins in spots:
         slots.append({"kind": "spot", "at": at(day, 20 + mins // 60, mins % 60)})
     if r.random() < 0.5:
         slots.append({"kind": "late", "at": at(day, 22, r.randint(5, 20))})
@@ -315,7 +318,7 @@ def cmd_week(a, s):
         upcoming = sorted(n for n in nights if n >= day)
         nxt = upcoming[0] if upcoming else None
         after = (day - dt.timedelta(days=1)) in nights
-        first = dt.time(8, 0) if i else max(dt.time(8, 0), (now() + dt.timedelta(minutes=20)).time())
+        first = dt.time(8, 0) if i else max(dt.time(8, 0), (now() + dt.timedelta(minutes=20)).time().replace(second=0, microsecond=0))
         last = dt.time(19, 30) if day in nights else dt.time(22, 0)
         if first >= last:
             continue
@@ -347,6 +350,8 @@ def cmd_week(a, s):
                 v["deadline"] = dl.strftime("%H:%M")
                 v["deadline_iso"] = dl.isoformat()
             text = serial_chapter(s, a.last) if k == "serial" else line(r, k, **v)
+            if v["night"] == "Tonight":
+                text = re.sub(r"(?<=[a-z0-9,] )(?:on )?Tonight", "tonight", text)
             label = {"serial": "a chapter", "week_order_attendance": "an order",
                      "week_order_ack": "an order"}.get(k, "a note")
             out.append({"at": t.isoformat(), "kind": k, "title": f"Keyholder: {label}", "text": text,
