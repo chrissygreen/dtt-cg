@@ -1513,6 +1513,28 @@
       "capricious": [
         "I've changed my mind about your rest. Again."
       ]
+    },
+    "skirt_bet_open": {
+      "any": [
+        "A bet. Your skirt, on the next session. Pass, and you choose. Fail, and it's mine for the night.",
+        "Let's make this interesting. The skirt rides on the next one.",
+        "I'm betting your skirt on this session. Win it and decide for yourself. Lose it and it's gone until morning.",
+        "Wager: the skirt. Stakes: your modesty for the rest of the night."
+      ]
+    },
+    "skirt_bet_won": {
+      "any": [
+        "You won the bet. On or off? Tell me in chat. Choose carefully.",
+        "Bet won. The skirt's yours to decide. Tell me.",
+        "Fine. You won. Skirt on or off, your choice. Tell me now."
+      ]
+    },
+    "skirt_bet_lost": {
+      "any": [
+        "You lost the bet. The skirt's mine. Off for the rest of the night.",
+        "Bet lost. No skirt until morning.",
+        "Lost. The skirt stays off. Everyone can see everything now."
+      ]
     }
   }
 }

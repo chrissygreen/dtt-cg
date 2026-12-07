@@ -1193,6 +1193,13 @@ with rings and "Again.", and must be started within 2 minutes (`watch
 --window 2`); a miss costs 30 minutes. The trainer's new run is the
 evidence.
 
+**Skirt bet** (`vk_orders.py bet`, with the heads-up before about 1
+session in 5, once a night): the skirt is staked on that session. Pass:
+the trainee chooses on or off in chat for the rest of the night. Fail: off
+for the rest of the night, with a photo if it was on. Either way the
+night's planned skirt changes stop. The grade and the next photo are the
+evidence.
+
 **Other evidence:** "ten strokes now" on the trainer (STANDBY run
 timestamps), the pulse count (§11c), Lockbox status from the API.
 

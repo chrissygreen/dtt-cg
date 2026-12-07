@@ -147,6 +147,7 @@ def clamps(action, *args):
 
 P_CLAMPS_SESSION = 0.35   # clamps ordered on with the heads-up, off when the run ends
 P_FEET_SESSION = 0.25     # heels off with the heads-up (tiptoes or a lowered trainer)
+P_SKIRT_BET = 0.2         # the skirt staked on this session (once a night; vk_orders refuses repeats)
 
 
 def feet(action, *args):
@@ -188,6 +189,10 @@ def cmd_arm(a):
             clamps("on", "--proof", "--speak", "--minutes", "10")
         if __import__("random").random() < P_FEET_SESSION:
             feet("off", "--speak")
+        if __import__("random").random() < P_SKIRT_BET and not DRY:
+            r = subprocess.run([sys.executable, os.path.join(HERE, "vk_orders.py"), "bet", "open", "--speak"],
+                               capture_output=True, text=True, timeout=60)
+            say("SKIRT BET " + ("open" if r.returncode == 0 else "not open"))
     sleep_until(due)
     if write_slot(a.session, "SESSION"):
         alert("session_due")                          # A1, 5 rings: start now

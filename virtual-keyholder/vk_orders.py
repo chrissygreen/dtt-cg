@@ -42,6 +42,9 @@ State is kept in ~/.vk_orders.json (VK_ORDERS to override, 0600).
     python3 vk_orders.py walk [--minutes N]    # a covered walk outside (night.json "walk": true)
     python3 vk_orders.py walk-check PINGS.json # movement from MacroDroid's location pings
     python3 vk_orders.py add-debt MIN WHY      # debt from other evidence (a missed drill)
+    python3 vk_orders.py bet open [--speak]    # skirt bet on the next session
+    python3 vk_orders.py bet passed|failed [--speak]   # settle it from the trainer grade
+    python3 vk_orders.py bet choose on|off     # after a pass: the trainee's choice
 """
 
 import argparse
@@ -191,7 +194,7 @@ def build(r, s, kind, items):
         slot["used"] = True
     if kind == "lockin":
         parts.append("Skirt on for lock-in." if n.get("skirt") else "No skirt at lock-in.")
-    elif slot and slot.get("skirt_change"):
+    elif slot and slot.get("skirt_change") and not n.get("skirt_locked"):
         n["skirt"] = not n.get("skirt", False)
         parts.append(line(r, "skirt_on_order" if n["skirt"] else "skirt_off_order"))
     if n.get("skirt"):
@@ -609,6 +612,48 @@ def cmd_walk_check(a, s):
           f"ends {km(ll[0], ll[-1]) * 1000:.0f} m from the start")
 
 
+def cmd_bet(a, s):
+    """Skirt bet: the skirt is staked on the next session. Pass: the trainee
+    chooses on or off for the rest of the night. Fail: off for the rest of
+    the night (a photo order if it is on now). Either way the night's
+    planned skirt changes stop. Evidence: the grade, then the next photo."""
+    n, r = s.setdefault("night", {}), random.Random()
+    if a.action == "open":
+        if n.get("skirt_locked") or n.get("bet"):
+            sys.exit("skirt already settled or staked tonight")
+        n["bet"] = "open"
+        text = line(r, "skirt_bet_open")
+    elif a.action in ("passed", "failed"):
+        if n.get("bet") != "open":
+            sys.exit("no open bet")
+        n["bet"], n["skirt_locked"] = a.action, True
+        if a.action == "passed":
+            text = line(r, "skirt_bet_won")
+        else:
+            was = n.get("skirt")
+            n["skirt"] = False
+            text = line(r, "skirt_bet_lost")
+            if was:
+                word = new_word(r, s)
+                s["seq"] = s.get("seq", 0) + 1
+                oid, dl = f"p{s['seq']}", now() + dt.timedelta(minutes=5)
+                s.setdefault("open", {})[oid] = {"type": "photo", "kind": "skirt bet", "sent": now().isoformat(),
+                                                 "deadline": dl.isoformat(), "expect": {
+                                                     "word": word, "view": "skirt off, folded on the chair in shot, neck down, face out"}}
+                text += (f" Photo within 5 minutes: skirt off and folded on the chair, code word {word},"
+                         " neck down, face out of the shot.")
+                print(f"{oid} deadline {dl:%H:%M}")
+    else:                                           # choose on|off after a pass
+        if n.get("bet") != "passed" or a.choice not in ("on", "off"):
+            sys.exit("usage: bet choose on|off, after a passed bet")
+        n["skirt"] = a.choice == "on"
+        n["bet"] = "chosen"
+        text = f"Skirt {a.choice} for the rest of the night, then. Your choice. Don't make me regret it."
+    print(text)
+    if getattr(a, "speak", False):
+        speak(text)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -655,6 +700,10 @@ def main():
     wl.add_argument("--minutes", type=int, default=20)
     wc = sub.add_parser("walk-check")
     wc.add_argument("file")
+    bt = sub.add_parser("bet")
+    bt.add_argument("action", choices=["open", "passed", "failed", "choose"])
+    bt.add_argument("choice", nargs="?")
+    bt.add_argument("--speak", action="store_true")
     ad = sub.add_parser("add-debt")
     ad.add_argument("minutes", type=int)
     ad.add_argument("why")
@@ -663,7 +712,7 @@ def main():
     {"plan-night": cmd_plan_night, "request": cmd_request, "hold": cmd_hold, "result": cmd_result,
      "ack": cmd_ack, "due": cmd_due, "debt": cmd_debt, "week": cmd_week, "story": cmd_story,
      "clamps": cmd_clamps, "feet": cmd_feet,
-     "tally": cmd_tally, "walk": cmd_walk, "walk-check": cmd_walk_check, "add-debt": cmd_add_debt}[a.cmd](a, s)
+     "tally": cmd_tally, "walk": cmd_walk, "walk-check": cmd_walk_check, "bet": cmd_bet, "add-debt": cmd_add_debt}[a.cmd](a, s)
     save(s)
 
 
