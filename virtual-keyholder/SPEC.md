@@ -1193,11 +1193,6 @@ with rings and "Again.", and must be started within 2 minutes (`watch
 --window 2`); a miss costs 30 minutes. The trainer's new run is the
 evidence.
 
-**Skirt bet** (optional): before a session the keyholder bets the skirt on
-the result. Pass: the trainee chooses skirt on or off for the rest of the
-night. Fail: off for the rest of the night. The trainer grade and the next
-photo are the evidence.
-
 **Other evidence:** "ten strokes now" on the trainer (STANDBY run
 timestamps), the pulse count (§11c), Lockbox status from the API.
 
