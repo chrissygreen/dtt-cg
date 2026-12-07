@@ -1485,10 +1485,10 @@
     },
     "walk_order": {
       "any": [
-        "Coat on over the uniform, {shoes} on. You're going for a walk. About {minutes} minutes.",
-        "Out you go. Uniform underneath, coat on top, {shoes} on. {minutes} minutes.",
-        "A little walk, I think. Fully dressed underneath, covered on top. {minutes} minutes in your {shoes}.",
-        "Get your coat. Everything stays on under it. {minutes} minutes outside, in your {shoes}."
+        "Coat on over the uniform, ordinary clothes over the rest. You're going for a walk. About {minutes} minutes.",
+        "Out you go. Uniform underneath, everything covered on top. {minutes} minutes.",
+        "A little walk, I think. Corset, stockings, cage, all under your coat. {minutes} minutes.",
+        "Get your coat. Everything stays on under it except your heels. {minutes} minutes outside."
       ]
     },
     "walk_return": {
@@ -1497,6 +1497,21 @@
         "Welcome back. All that leather and lace under a coat, and nobody knew.",
         "Home. Coat off. Show me what was underneath all along.",
         "Back. Your secret was walking down the street with you."
+      ]
+    },
+    "replay": {
+      "any": [
+        "Again. Same session. Right now.",
+        "No rest. Start it again.",
+        "That wasn't good enough. Do it again. Now.",
+        "Replay. You have two minutes.",
+        "Same again. And properly this time."
+      ],
+      "strict": [
+        "Again. Two minutes."
+      ],
+      "capricious": [
+        "I've changed my mind about your rest. Again."
       ]
     }
   }

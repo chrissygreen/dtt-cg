@@ -40,6 +40,7 @@ State is kept in ~/.vk_orders.json (VK_ORDERS to override, 0600).
     python3 vk_orders.py tally [--speak]       # a failed attempt: one more mark on the tally
         sheet; every later photo must show the sheet with the right count
     python3 vk_orders.py walk [--minutes N]    # a covered walk outside (night.json "walk": true)
+    python3 vk_orders.py walk-check PINGS.json # movement from MacroDroid's location pings
     python3 vk_orders.py add-debt MIN WHY      # debt from other evidence (a missed drill)
 """
 
@@ -543,12 +544,13 @@ def cmd_add_debt(a, s):
 
 
 def cmd_walk(a, s):
-    """A walk outside, uniform fully covered by ordinary clothes. Only on
-    nights with night.json "walk": true, back by 22:00. Evidence: a photo
-    at the door, a photo of the heels on the pavement at the far point, the
-    tracker's route screenshot and a photo back home. No clamps, e-stim or
-    photos of other people; "not safe" (people, family, weather, footing)
-    cancels it for free at any point."""
+    """A walk outside, the uniform (heels and boots excepted) fully covered
+    by ordinary clothes and flat shoes. Only on nights with night.json
+    "walk": true, back by 22:00. Evidence: photos before, at the far point
+    and after, and MacroDroid's location pings on the private calendar
+    (events "vk:loc", every 5 minutes while the walk switch is on). No
+    clamps, e-stim or photos of other people; "not safe" (people, family,
+    weather, footing) cancels it for free at any point."""
     t = now()
     try:
         allowed = json.load(open(NIGHT)).get("walk", False)
@@ -557,30 +559,54 @@ def cmd_walk(a, s):
     if not allowed:
         sys.exit("no walk tonight (night.json \"walk\": true to allow)")
     mins = max(10, min(a.minutes, 40))
-    back = t + dt.timedelta(minutes=mins + 5)
-    if not dt.time(20, 0) <= t.time() or back.time() > dt.time(22, 0) or t.time() >= dt.time(22, 0):
+    back = t + dt.timedelta(minutes=mins + 10)
+    if not dt.time(20, 0) <= t.time() < dt.time(22, 0) or back.time() > dt.time(22, 0):
         sys.exit("a walk must start after 20:00 and be back by 22:00")
-    c = clamp_state(s)
-    if c.get("on_since"):
+    if clamp_state(s).get("on_since"):
         sys.exit("clamps are on: take them off first")
     r = random.Random(secrets.randbits(32))
-    shoes = footwear(outfit())
     words = [new_word(r, s) for _ in range(3)]
-    plan = [("door", 5, f"at the door, coat on and buttoned, your {shoes} in shot, code word {words[0]} on paper, face out"),
-            ("far point", mins // 2 + 10, f"your {shoes} on the pavement at the far point, code word {words[1]} on paper beside them, nobody else in shot"),
-            ("home", mins + 15, f"back inside, coat off, full uniform in the mirror neck down, code word {words[2]}, plus the tracker's screenshot of the route and times")]
-    lines_ = [line(r, "walk_order", minutes=mins, shoes=shoes),
-              f"Start the tracker as you step out and stop it at the door when you're back. Out for about {mins} minutes, back by {back:%H:%M}.",
-              "Everything covered. Nothing shows."]
-    for kind, due, what in plan:
+    plan = [("dressed", 8, f"before you go: coat open over the uniform, corset and stockings in shot, "
+                           f"flat shoes on, code word {words[0]} on paper, face out"),
+            ("far point", mins // 2 + 15, f"at the far point: code word {words[1]} on paper against a street sign "
+                                          f"or a landmark, nobody else in shot"),
+            ("home", mins + 20, f"back inside: coat off, uniform in the mirror neck down, code word {words[2]}")]
+    text = [line(r, "walk_order", minutes=mins),
+            f"Turn the walk switch on in MacroDroid as you step out and off when you're back. "
+            f"Out for about {mins} minutes, back by {back:%H:%M}."]
+    for k, (kind, due, what) in enumerate(plan):
         s["seq"] = s.get("seq", 0) + 1
         oid = f"p{s['seq']}"
         dl = t + dt.timedelta(minutes=due)
         s.setdefault("open", {})[oid] = {"type": "photo", "kind": f"walk {kind}", "sent": t.isoformat(),
-                                         "deadline": dl.isoformat(), "expect": {"word": words[plan.index((kind, due, what))], "view": what}}
-        lines_.append(f"Photo by {dl:%H:%M}: {what}.")
+                                         "deadline": dl.isoformat(), "expect": {"word": words[k], "view": what}}
+        text.append(f"Photo by {dl:%H:%M}, {what}.")
         print(f"{oid} walk {kind} deadline {dl:%H:%M}")
-    print(" ".join(lines_))
+    s.setdefault("night", {})["walk"] = {"start": t.isoformat(), "minutes": mins}
+    print(" ".join(text))
+
+
+def cmd_walk_check(a, s):
+    """Check MacroDroid's pings (JSON list of {"at": ISO, "loc": "lat,long"}
+    read from the private calendar). Prints only distances and times."""
+    import math
+    pts = sorted(json.load(open(a.file)), key=lambda p: p["at"])
+    if len(pts) < 2:
+        sys.exit("fewer than 2 pings: no movement shown")
+    ll = [tuple(map(float, p["loc"].split(","))) for p in pts]
+
+    def km(p, q):
+        (a1, b1), (a2, b2) = [(math.radians(x), math.radians(y)) for x, y in (p, q)]
+        h = math.sin((a2 - a1) / 2) ** 2 + math.cos(a1) * math.cos(a2) * math.sin((b2 - b1) / 2) ** 2
+        return 12742 * math.asin(math.sqrt(h))
+    far = max(km(ll[0], x) for x in ll)
+    path = sum(km(x, y) for x, y in zip(ll, ll[1:]))
+    t0, t1 = dt.datetime.fromisoformat(pts[0]["at"]), dt.datetime.fromisoformat(pts[-1]["at"])
+    gaps = max((dt.datetime.fromisoformat(q["at"]) - dt.datetime.fromisoformat(p["at"])).seconds / 60
+               for p, q in zip(pts, pts[1:]))
+    print(f"{len(pts)} pings over {(t1 - t0).seconds // 60} min, longest gap {gaps:.0f} min; "
+          f"path {path * 1000:.0f} m, furthest {far * 1000:.0f} m from the start, "
+          f"ends {km(ll[0], ll[-1]) * 1000:.0f} m from the start")
 
 
 def main():
@@ -627,6 +653,8 @@ def main():
     tl.add_argument("--speak", action="store_true")
     wl = sub.add_parser("walk")
     wl.add_argument("--minutes", type=int, default=20)
+    wc = sub.add_parser("walk-check")
+    wc.add_argument("file")
     ad = sub.add_parser("add-debt")
     ad.add_argument("minutes", type=int)
     ad.add_argument("why")
@@ -635,7 +663,7 @@ def main():
     {"plan-night": cmd_plan_night, "request": cmd_request, "hold": cmd_hold, "result": cmd_result,
      "ack": cmd_ack, "due": cmd_due, "debt": cmd_debt, "week": cmd_week, "story": cmd_story,
      "clamps": cmd_clamps, "feet": cmd_feet,
-     "tally": cmd_tally, "walk": cmd_walk, "add-debt": cmd_add_debt}[a.cmd](a, s)
+     "tally": cmd_tally, "walk": cmd_walk, "walk-check": cmd_walk_check, "add-debt": cmd_add_debt}[a.cmd](a, s)
     save(s)
 
 

@@ -20,6 +20,10 @@ the keyholder needs to act (SPEC.md §5, template states):
         segment in three, and with --mode paced|distraction an order or a
         tease every 3-6 minutes.
 
+    python3 vk_watch.py replay --session S.json
+        Instant replay after a failed run: writes the same session again,
+        rings and says "Again."; then `watch --window 2`.
+
     python3 vk_watch.py drill [--seconds 120]
         False alarm: rings as if a session were due (STANDBY still loaded);
         one stroke within the window prints READY, else MISSED (+15 min).
@@ -158,6 +162,20 @@ def feet(action, *args):
 def sleep_until(when):
     while (left := (when - dt.datetime.now(TZ)).total_seconds()) > 0:
         time.sleep(min(left, 30))
+
+
+def cmd_replay(a):
+    """Instant replay after a failed run: the same session goes straight
+    back in, rings and a spoken order, and it must be started within the
+    window (default 2 minutes) or it is MISSED (+30 min). Prints ARMED with
+    the time for `watch --armed-at`."""
+    if write_slot(a.session, "SESSION"):
+        background("speak", "--text", __import__("random").choice(
+            json.load(open(os.path.join(HERE, "phrases.json")))["moments"]["replay"]["any"]))
+        alert("session_due", "--rings", "3")
+        say(f"ARMED at {now().isoformat()}")
+    else:
+        sys.exit(1)
 
 
 def cmd_arm(a):
@@ -327,18 +345,20 @@ def main():
     po = sub.add_parser("offer", help="wait for a one-stroke acceptance (a STANDBY run)")
     po.add_argument("--seconds", type=int, default=60)
     po.add_argument("--poll", type=int, default=5)
+    pr = sub.add_parser("replay", help="the same session again at once (then watch --window 2)")
     pd = sub.add_parser("drill", help="false alarm: one stroke within --seconds proves readiness")
     pd.add_argument("--seconds", type=int, default=120)
     pd.add_argument("--poll", type=int, default=5)
-    for s in (pa, pw):
+    for s in (pa, pw, pr):
         s.add_argument("--session", required=True)
-        s.add_argument("--standby", required=True)
-    for s in (pa, pw, po, pd):
+        s.add_argument("--standby", required=(s is not pr))
+    for s in (pa, pw, po, pd, pr):
         s.add_argument("--dry-run", action="store_true", help="never write VK slot")
     a = p.parse_args()
     global DRY
     DRY = a.dry_run
-    {"arm": cmd_arm, "watch": cmd_watch, "offer": cmd_offer, "drill": cmd_drill}[a.cmd](a)
+    {"arm": cmd_arm, "watch": cmd_watch, "offer": cmd_offer, "drill": cmd_drill,
+     "replay": cmd_replay}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -1174,15 +1174,29 @@ more mark on a sheet by the mirror. Every later photo that night must show
 the sheet with the right count, or it fails.
 
 **Covered walk** (`vk_orders.py walk`, only on nights with night.json
-`"walk": true`, as the family schedule allows): the full uniform under
-ordinary clothes and a buttoned coat, heels or boots on, 10–40 minutes,
-starting after 20:00 and back by 22:00, in a gap with no session armed.
-Evidence: a photo at the door, a photo of the heels on the pavement at the
-far point with the second word, a GPS tracker's route screenshot with
-times (Strava or similar), and a photo back home, coat off, with the third
-word. Nothing shows in public, no one else appears in any photo, no clamps
-or e-stim outside, and "not safe" (people, family, weather, footing)
-cancels it at any point for free.
+`"walk": true`, as the family schedule allows): the uniform under ordinary
+clothes and a buttoned coat, with flat everyday shoes (no heels or boots),
+10–40 minutes, starting after 20:00 and back by 22:00, in a gap with no
+session armed. Evidence: a photo before leaving (coat open over the
+corset and stockings), a photo of the second code word against a street
+sign or landmark at the far point, a photo back home with the third word,
+and MacroDroid's location pings on the private calendar every 5 minutes
+while its walk switch is on (MACRODROID.md; checked with `vk_orders.py
+walk-check`, which reports only distances and times, then deleted).
+Nothing shows in public, no one else appears in any photo, no clamps or
+e-stim outside, and "not safe" (people, family, weather, footing) cancels
+it at any point for free.
+
+**Instant replay** (`vk_watch.py replay`, after about 40% of failed runs,
+instead of the usual gap): the same session is written straight back,
+with rings and "Again.", and must be started within 2 minutes (`watch
+--window 2`); a miss costs 30 minutes. The trainer's new run is the
+evidence.
+
+**Skirt bet** (optional): before a session the keyholder bets the skirt on
+the result. Pass: the trainee chooses skirt on or off for the rest of the
+night. Fail: off for the rest of the night. The trainer grade and the next
+photo are the evidence.
 
 **Other evidence:** "ten strokes now" on the trainer (STANDBY run
 timestamps), the pulse count (§11c), Lockbox status from the API.
