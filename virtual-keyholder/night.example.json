@@ -14,5 +14,9 @@
     "enabled": true
   },
   "outfit": [],
-  "_outfit_items": "any of: chastity, corset, stockings, suspenders, panties, gloves, heels, boots (boots = lace-up knee boots; add heels too)"
+  "_outfit_items": "any of: chastity, corset, stockings, suspenders, panties, gloves, heels, boots (boots = 5-inch stacked-heel leather knee boots; add heels too)",
+  "kit": [
+    "clamps"
+  ],
+  "_kit": "optional kit the keyholder may order: clamps (string nipple clamps)"
 }

@@ -127,6 +127,19 @@ def background(event, *args):
     say(f"VOICE {event}")
 
 
+def clamps(action, *args):
+    """Nipple clamps via vk_orders (it checks the kit, caps and times)."""
+    if DRY:
+        say(f"CLAMPS {action} (dry run)")
+        return
+    r = subprocess.run([sys.executable, os.path.join(HERE, "vk_orders.py"), "clamps", action, *args],
+                       capture_output=True, text=True, timeout=60)
+    say(f"CLAMPS {action}: " + ((r.stdout or r.stderr).strip().splitlines() or ["?"])[0])
+
+
+P_CLAMPS_SESSION = 0.35   # clamps ordered on with the heads-up, off when the run ends
+
+
 def sleep_until(when):
     while (left := (when - dt.datetime.now(TZ)).total_seconds()) > 0:
         time.sleep(min(left, 30))
@@ -138,6 +151,8 @@ def cmd_arm(a):
     if a.warn_min > 0:
         sleep_until(due - dt.timedelta(minutes=a.warn_min))
         alert("session_warning")                      # A1, 2 rings: get ready
+        if __import__("random").random() < P_CLAMPS_SESSION:
+            clamps("on", "--proof", "--speak", "--minutes", "15")
     sleep_until(due)
     if write_slot(a.session, "SESSION"):
         alert("session_due")                          # A1, 5 rings: start now
@@ -207,6 +222,7 @@ def cmd_watch(a):
                     next_line = t + dt.timedelta(seconds=rnd.uniform(180, 360))
             if cur and len(cur.get("TrainerSegment") or []) >= expected:
                 say(f"COMPLETE run {run_id}")
+                clamps("off", "--speak")
                 return
         t = now()
         window = dt.timedelta(minutes=a.window)
@@ -219,6 +235,7 @@ def cmd_watch(a):
             return
         if run_id is not None and t > started + planned + GRACE:
             say(f"ABANDONED run {run_id}")
+            clamps("off", "--speak")
             return
         time.sleep(a.poll)
 

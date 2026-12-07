@@ -25,6 +25,13 @@ State is kept in ~/.vk_orders.json (VK_ORDERS to override, 0600).
         hints, enticements, praise or scorn, ridicule and one serial
         chapter a day.
     python3 vk_orders.py story good|mixed|bad [--speak]   # a bedtime story (before 22:30)
+    python3 vk_orders.py clamps on [--minutes N] [--proof] [--speak]
+        Nipple clamps on (night.json "kit": ["clamps"]), within the caps:
+        at most 15 minutes on, 10 off between, 3 times a night, off by
+        22:25. Starts its own timer that orders them off. --proof adds a
+        photo order (the string held taut, neck to waist, face out).
+    python3 vk_orders.py clamps off [--speak]  # order them off now (never penalised)
+    python3 vk_orders.py clamps allowed        # exit 0 if they may go on now
 """
 
 import argparse
@@ -48,6 +55,7 @@ TZ = ZoneInfo("Europe/London")
 
 DEADLINE_MIN = {"lockin": 5, "spot": 10, "late": 10}
 DEBT_MIN = {"photo": 30, "ack": 15}
+CLAMPS = {"max_on_min": 15, "rest_min": 10, "max_per_night": 3, "off_by": dt.time(22, 25)}
 QUIET = (dt.time(22, 30), dt.time(6, 30))     # nothing sent in between
 
 CODE_WORDS = ["velvet", "scarlet", "marble", "harbour", "ribbon", "lantern", "orchid", "cobalt",
@@ -365,6 +373,95 @@ def cmd_story(a, s):
         time.sleep(len(p.split()) / 2.6 + 2)      # Chrome OS voice: about 2.6 words a second
 
 
+def kit():
+    try:
+        return set(json.load(open(NIGHT)).get("kit", []))
+    except (OSError, ValueError):
+        return set()
+
+
+def clamp_state(s):
+    c = s.setdefault("clamps", {})
+    if c.get("date") != now().date().isoformat():
+        c.clear()
+        c.update(date=now().date().isoformat(), count=0, on_since=None, last_off=None)
+    return c
+
+
+def clamps_allowed(s):
+    """Why the clamps may not go on now, or None."""
+    t, c = now(), clamp_state(s)
+    if "clamps" not in kit():
+        return "no clamps in tonight's kit"
+    if not dt.time(20, 0) <= t.time() < CLAMPS["off_by"]:
+        return "outside 20:00-22:25"
+    if c["on_since"]:
+        return "already on"
+    if c["count"] >= CLAMPS["max_per_night"]:
+        return "used the maximum tonight"
+    if c["last_off"] and t < dt.datetime.fromisoformat(c["last_off"]) + dt.timedelta(minutes=CLAMPS["rest_min"]):
+        return "resting"
+    return None
+
+
+def cmd_clamps(a, s):
+    c, t = clamp_state(s), now()
+    if a.action == "allowed":
+        why = clamps_allowed(s)
+        print(why or "allowed")
+        save(s)
+        sys.exit(1 if why else 0)
+    if a.action == "on":
+        why = clamps_allowed(s)
+        if why:
+            sys.exit(f"clamps not ordered: {why}")
+        r = random.Random(secrets.randbits(32))
+        end = min(t + dt.timedelta(minutes=min(a.minutes, CLAMPS["max_on_min"])),
+                  dt.datetime.combine(t.date(), CLAMPS["off_by"], TZ))
+        c.update(on_since=t.isoformat(), off_at=end.isoformat(), count=c["count"] + 1)
+        text = line(r, "clamps_on_order")
+        if a.proof:
+            word = new_word(r, s)
+            s["seq"] = s.get("seq", 0) + 1
+            oid = f"p{s['seq']}"
+            dl = t + dt.timedelta(minutes=5)
+            s.setdefault("open", {})[oid] = {"type": "photo", "kind": "clamps", "sent": t.isoformat(),
+                                             "deadline": dl.isoformat(), "expect": {
+                                                 "word": word, "view": "neck to waist, the string held taut in a gloved hand, clamps on, face out of the shot"}}
+            text += (f" Photo within 5 minutes: code word {word} on paper, the string pulled taut in your"
+                     " gloved hand, neck to waist, face out of the shot.")
+            print(f"{oid} deadline {dl:%H:%M}")
+        print(f"clamps on until {end:%H:%M}")
+        print(text)
+        save(s)
+        if a.speak:
+            speak(text)
+        # The timer that takes them off: always runs, whatever happens next.
+        subprocess.Popen([sys.executable, os.path.abspath(__file__), "clamps", "timer"]
+                         + (["--speak"] if a.speak else []),
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        return
+    if a.action == "timer":
+        end = dt.datetime.fromisoformat(c.get("off_at") or t.isoformat())
+        since = c.get("on_since")
+        while now() < end:
+            time.sleep(min(30, max(1, (end - now()).total_seconds())))
+        s.update(load())
+        c = clamp_state(s)
+        if c.get("on_since") != since or not since:
+            return                                  # already taken off
+    if not c.get("on_since"):
+        print("clamps are not on")
+        return
+    c.update(on_since=None, off_at=None, last_off=now().isoformat())
+    text = random.choice(BANK["clamps_off_order"]["any"])
+    print(f"clamps off at {now():%H:%M}")
+    print(text)
+    save(s)
+    if a.speak:
+        speak(text)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -396,10 +493,16 @@ def main():
     sy = sub.add_parser("story")
     sy.add_argument("grade", choices=["good", "mixed", "bad"])
     sy.add_argument("--speak", action="store_true")
+    cl = sub.add_parser("clamps")
+    cl.add_argument("action", choices=["on", "off", "allowed", "timer"])
+    cl.add_argument("--minutes", type=int, default=12)
+    cl.add_argument("--proof", action="store_true")
+    cl.add_argument("--speak", action="store_true")
     a = p.parse_args()
     s = load()
     {"plan-night": cmd_plan_night, "request": cmd_request, "hold": cmd_hold, "result": cmd_result,
-     "ack": cmd_ack, "due": cmd_due, "debt": cmd_debt, "week": cmd_week, "story": cmd_story}[a.cmd](a, s)
+     "ack": cmd_ack, "due": cmd_due, "debt": cmd_debt, "week": cmd_week, "story": cmd_story,
+     "clamps": cmd_clamps}[a.cmd](a, s)
     save(s)
 
 

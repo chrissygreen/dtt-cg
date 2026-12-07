@@ -54,6 +54,11 @@ THROAT_SUB = {"segment_good": ("throat_good", 0.5), "segment_weak": ("throat_wea
               "punish_start": ("throat_punish", 0.2), "punish_mid": ("throat_punish", 0.35),
               "punish_end": ("throat_punish", 0.25), "reward_mid": ("throat_reward", 0.4),
               "reward_start": ("throat_reward", 0.25)}
+# Nipple play and (while the clamps are on) a tug on their string stand in
+# for some lines during sessions and punishments. Never penalised: no proof.
+NIPPLE_SUB = {"paced_order": 0.2, "distraction_tease": 0.2, "throat_hold": 0.25,
+              "punish_mid": 0.25, "between_tease": 0.1}
+TUG_SUB = {"paced_order": 0.3, "punish_mid": 0.35, "throat_hold": 0.3, "segment_weak": 0.2}
 LEVEL_WEIGHTS = {"default": {"s": 50, "f": 35, "c": 15},
                  "throat_punish": {"s": 20, "f": 45, "c": 35},
                  "throat_weak": {"s": 30, "f": 45, "c": 25},
@@ -115,7 +120,19 @@ def draw(state, key, lines, r):
     return line
 
 
+def clamps_on():
+    try:
+        c = json.load(open(ORDERS)).get("clamps", {})
+    except (OSError, ValueError):
+        return False
+    return bool(c.get("on_since")) and c.get("date") == dt.date.today().isoformat()
+
+
 def compose(moment, values, m, state, r):
+    if clamps_on() and r.random() < TUG_SUB.get(moment, 0):
+        moment = "clamps_tug"
+    elif r.random() < NIPPLE_SUB.get(moment, 0):
+        moment = "nipple_play"
     sub = THROAT_SUB.get(moment)
     if sub and r.random() < sub[1]:
         moment = sub[0]

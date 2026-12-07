@@ -1372,6 +1372,67 @@
         "One story, then sleep.",
         "Story time. You won't like how it ends. Or you'll like it too much."
       ]
+    },
+    "clamps_on_order": {
+      "any": [
+        "Clamps on. Both. Now.",
+        "Get the clamps. On. Feel them bite.",
+        "Clamps on, and let the string hang where I can see it.",
+        "Put the clamps on. You'll wear them until I say otherwise.",
+        "Clamps. Now. Don't be gentle with yourself.",
+        "On with the clamps. Something to think about while you work.",
+        "Clamps on. Every stroke, you'll feel them.",
+        "I want the clamps on. Tug the string once, so you know they're there."
+      ],
+      "strict": [
+        "Clamps on. No fuss."
+      ],
+      "capricious": [
+        "Clamps. Because I feel like it."
+      ],
+      "bored": [
+        "Clamps on. Let's make this more interesting."
+      ]
+    },
+    "clamps_off_order": {
+      "any": [
+        "Clamps off. Slowly. One at a time. Feel that.",
+        "Take them off now. Slowly. Breathe through it.",
+        "Off. One, then the other. That's the part that really stings.",
+        "Clamps off. Rub them gently. You'll want them sensitive later.",
+        "Remove the clamps. Slowly. I want you to feel every second of it."
+      ]
+    },
+    "nipple_play": {
+      "_levels": {
+        "s": [
+          "Touch your nipples. Lightly. Keep going.",
+          "Circle them with a gloved fingertip. Slowly.",
+          "Hands on your chest. Gently. Don't stop until I say.",
+          "Through the corset. Find them. Tease them."
+        ],
+        "f": [
+          "Pinch your nipples. Hold it.",
+          "Pinch and twist. A little harder.",
+          "Roll them between your fingers while you hold that depth.",
+          "Pinch them every time you go deep.",
+          "Nipples. Pinch. Pull. Release. Again."
+        ],
+        "c": [
+          "Pinch them hard, like you mean it.",
+          "Twist them until you gasp. Then once more.",
+          "Pull them. Harder. You know you like it.",
+          "Squeeze until it hurts, then hold it there."
+        ]
+      }
+    },
+    "clamps_tug": {
+      "any": [
+        "Tug the string. Twice.",
+        "Pull the string gently. Feel that?",
+        "Give the string a sharp tug. Now.",
+        "Lift the string and hold it. Ten seconds."
+      ]
     }
   }
 }

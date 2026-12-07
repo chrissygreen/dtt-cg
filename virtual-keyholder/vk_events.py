@@ -42,6 +42,7 @@ import argparse
 import json
 import os
 import random
+import subprocess
 import sys
 import time
 
@@ -159,7 +160,7 @@ VOICE_ONLY = {"kit_check_correct", "kit_check_wrong", "kit_check_failed", "kit_o
               "streak_broken", "emergency_unlock", "mood_reveal", "wardrobe", "between_tease",
               "throat_hold", "throat_tease", "throat_good", "throat_weak", "throat_pace",
               "inspection_passed", "inspection_failed", "inspection_missed", "not_safe_ack",
-              "skirt_on_order", "skirt_off_order"}
+              "skirt_on_order", "skirt_off_order", "nipple_play", "clamps_tug"}
 
 
 def glow_seconds(grade):
@@ -200,6 +201,9 @@ def handle(event, a, r):
         r.reward("verdict", 20 + glow_seconds(grade), passed=True, p1=grade)
     elif event == "attempt_failed":
         r.say("attempt_failed")
+        if r.live and random.random() < 0.35:          # clamps for the punishment (caps in vk_orders)
+            subprocess.run([sys.executable, os.path.join(HERE, "vk_orders.py"), "clamps", "on",
+                            "--proof", "--speak", "--minutes", "10"], capture_output=True, timeout=60)
         r.play("verdict", passed=False, wait=RUNTIME["verdict_fail"])
         every = 2 if harsh else 3
         if a.evening_fails >= every and a.evening_fails % every == 0:
