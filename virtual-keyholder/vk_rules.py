@@ -12,6 +12,10 @@ until bedtime: commands print only what the keyholder needs to act on.
     python3 vk_rules.py show                          # streak and credits only
     python3 vk_rules.py passed                        # a clean pass: the mark moves up, secretly
     python3 vk_rules.py adj                           # pass_adj for the next session (secret)
+    python3 vk_rules.py predict N                     # the trainee's forecast of passes tonight
+    python3 vk_rules.py predict-settle PASSED         # 15 min per pass out (prints the line)
+    python3 vk_rules.py detention-check --debt-min N  # debt over 120 min: next night is detention
+    python3 vk_rules.py contract                      # Sunday: the week's term rules from the nights
 """
 
 import argparse
@@ -61,6 +65,17 @@ STREAK_REWARDS = {2: "surprise treat (R4) at bedtime",
                   3: "bedtime ration doubled (max 15 min); +1 bonus credit if e-stim is off",
                   5: "+1 bonus credit"}
 STREAK_BEYOND = (7, "+1 bonus credit")  # every clean night from 7 on
+P_DECOY = 0.3        # the voice borrows another mood's words, 40% of lines
+P_SEALED = 0.2       # no verdicts until the morning debrief
+DETENTION_OVER_MIN = 120
+PREDICT_MIN = 15     # debt per pass the forecast was out by
+# Weekly contract levels: probabilities and extras the night's tools read.
+CONTRACT = {
+    "relaxed":  {"p_short": 0.10, "p_bet": 0.20, "p_double": 0.20, "p_sealed": 0.10, "pass_adj": 0},
+    "standard": {"p_short": 0.25, "p_bet": 0.20, "p_double": 0.40, "p_sealed": P_SEALED, "pass_adj": 0},
+    "strict":   {"p_short": 0.50, "p_bet": 1.00, "p_double": 0.70, "p_sealed": 0.25, "pass_adj": 0},
+    "severe":   {"p_short": 0.50, "p_bet": 1.00, "p_double": 0.70, "p_sealed": 0.50, "pass_adj": 1},
+}
 P_KNIFE_EDGE = 0.3   # a short graded session at 20:00, before the lock-in photo is accepted
 ORDERS = os.environ.get("VK_ORDERS", os.path.expanduser("~/.vk_orders.json"))
 
@@ -93,6 +108,12 @@ def night_start(a, s):
                     "quizzes_left": r.randint(*m["quizzes"]), "offers_left": r.randint(*m["offers"]),
                     "exchanged_min": 0, "events": [], "raised": 0,
                     "knife_edge": r.random() < P_KNIFE_EDGE}
+    s["tonight"]["mods"] = night_mods(s, r, mood)
+    for k, v in s["tonight"]["mods"].items():
+        if k not in ("decoy",) and v:
+            print(f"rule (secret): {k} = {v}")
+    if s["tonight"]["mods"].get("detention"):
+        print("DETENTION: run as a punishment night (night-start --punishment)")
     print(f"mood drawn (secret); quizzes planned: {s['tonight']['quizzes_left']}; "
           f"exchange offers planned: {s['tonight']['offers_left']}")
     if s["tonight"]["knife_edge"]:
@@ -174,6 +195,7 @@ def night_end(a, s):
         s["streak"] = 0
     if t:
         print(f"tonight's mood was: {t.get('mood')}")
+        t["result"] = a.result
         s.setdefault("nights", []).append({k: v for k, v in t.items() if k != "seed"})
         s.pop("tonight", None)
 
@@ -193,7 +215,81 @@ def adj(a, s):
     except (OSError, ValueError):
         tally = 0
     mood = MOODS.get(t.get("mood"), {}).get("pass_adj", 0)
-    print(min(mood + t.get("raised", 0) + tally, 6))
+    print(min(mood + t.get("mods", {}).get("pass_adj", 0) + t.get("raised", 0) + tally, 6))
+
+
+def story_gate(orders):
+    """Rules unlocked by the Academy serial's latest chapter and branch."""
+    hist = orders.get("serial_hist", [])
+    if not hist:
+        return {}
+    ch, b = hist[-1]["chapter"], hist[-1]["branch"]
+    if b == "bad":
+        if ch >= 6:
+            return {"story": "estate night", "sealed": True, "pass_adj": 1}
+        if ch == 5:
+            return {"story": "gala night", "pass_adj": 2, "p_short": 0.5}
+        if ch == 3:
+            return {"story": "basement", "tally_start": 1}
+        return {}
+    gate = {"privilege_choice": True} if ch >= 4 else {}
+    if ch == 5:
+        gate.update(story="gala star", ration_double=True)
+    return gate
+
+
+def night_mods(s, r, mood):
+    try:
+        orders = json.load(open(ORDERS))
+    except (OSError, ValueError):
+        orders = {}
+    c = dict(CONTRACT[s.get("contract", "standard")])
+    gate = story_gate(orders)
+    mods = {"p_short": gate.get("p_short", c["p_short"]), "p_bet": c["p_bet"], "p_double": c["p_double"],
+            "pass_adj": c["pass_adj"] + gate.get("pass_adj", 0),
+            "sealed": gate.get("sealed", False) or r.random() < c["p_sealed"],
+            "decoy": r.choice([m for m in MOODS if m != mood]) if r.random() < P_DECOY else None,
+            "story": gate.get("story"), "tally_start": gate.get("tally_start", 0),
+            "privilege_choice": gate.get("privilege_choice", False),
+            "ration_double": gate.get("ration_double", False),
+            "detention": s.pop("detention_next", False)}
+    return mods
+
+
+def predict(a, s):
+    tonight(s)["predict"] = a.n
+    print(f"forecast {a.n} recorded")
+
+
+def predict_settle(a, s):
+    t = tonight(s)
+    if "predict" not in t:
+        raise SystemExit("no forecast tonight")
+    off = abs(t["predict"] - a.passed)
+    t["predict_off"] = off
+    print(f"forecast out by {off}: +{off * PREDICT_MIN} min debt" if off else "forecast exact")
+    print("voice: vk_voice.py " + ("predict_settle --var off=" + str(off) if off else "predict_exact"))
+
+
+def detention_check(a, s):
+    if a.debt_min > DETENTION_OVER_MIN:
+        s["detention_next"] = True
+        print("detention: the next training night runs as a punishment night")
+        print("voice/calendar: detention_notice")
+    else:
+        print("no detention")
+
+
+def contract(a, s):
+    """Sunday: the last 7 nights set this week's terms."""
+    week = s.get("nights", [])[-7:]
+    clean = sum(1 for n in week if n.get("result") == "clean")
+    broken = sum(1 for n in week if n.get("result") == "broken")
+    score = clean - broken
+    level = "relaxed" if score >= 2 else "standard" if score >= 0 else "strict" if score >= -1 else "severe"
+    s["contract"] = level
+    print(f"contract: {level} ({clean} clean, {broken} broken)")
+    print(f"letter: contract_{level}")
 
 
 def show(a, s):
@@ -216,12 +312,20 @@ def main():
     ne.add_argument("result", choices=["clean", "broken"])
     sub.add_parser("show")
     sub.add_parser("passed")
+    pr = sub.add_parser("predict")
+    pr.add_argument("n", type=int)
+    ps = sub.add_parser("predict-settle")
+    ps.add_argument("passed", type=int)
+    dc = sub.add_parser("detention-check")
+    dc.add_argument("--debt-min", type=int, required=True)
+    sub.add_parser("contract")
     sub.add_parser("adj")
     a = p.parse_args()
     s = load()
     {"night-start": night_start, "offer": offer, "offer-result": offer_result,
      "quiz-result": quiz_result, "night-end": night_end, "show": show,
-     "passed": passed, "adj": adj}[a.cmd](a, s)
+     "passed": passed, "adj": adj, "predict": predict, "predict-settle": predict_settle,
+     "detention-check": detention_check, "contract": contract}[a.cmd](a, s)
     save(s)
 
 

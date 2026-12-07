@@ -164,6 +164,14 @@ def feet(action, *args):
     return r.stdout
 
 
+def mods():
+    try:
+        return json.load(open(os.environ.get("VK_STATE", os.path.expanduser("~/.vk_state.json"))))\
+            .get("tonight", {}).get("mods", {})
+    except (OSError, ValueError):
+        return {}
+
+
 def sleep_until(when):
     while (left := (when - dt.datetime.now(TZ)).total_seconds()) > 0:
         time.sleep(min(left, 30))
@@ -211,7 +219,8 @@ def cmd_arm(a):
     else:
         hh, mm = map(int, a.at.split(":"))
         due = dt.datetime.now(TZ).replace(hour=hh, minute=mm, second=0, microsecond=0)
-    if a.warn_min >= 3 and __import__("random").random() < P_SHORT_NOTICE:
+    md = mods()
+    if a.warn_min >= 3 and __import__("random").random() < md.get("p_short", P_SHORT_NOTICE):
         a.warn_min = 1                                # short notice
     if a.warn_min > 0:
         sleep_until(due - dt.timedelta(minutes=a.warn_min))
@@ -225,7 +234,7 @@ def cmd_arm(a):
             clamps("on", "--proof", "--speak", "--minutes", "10")
         if __import__("random").random() < P_FEET_SESSION:
             feet("off", "--speak")
-        if __import__("random").random() < P_SKIRT_BET and not DRY:
+        if __import__("random").random() < md.get("p_bet", P_SKIRT_BET) and not DRY:
             r = subprocess.run([sys.executable, os.path.join(HERE, "vk_orders.py"), "bet", "open", "--speak"],
                                capture_output=True, text=True, timeout=60)
             say("SKIRT BET " + ("open" if r.returncode == 0 else "not open"))
@@ -257,6 +266,7 @@ def cmd_watch(a):
     planned = dt.timedelta(seconds=meta.get("planned_seconds", 1800))
     marks = {t["order"]: t["threshold"] for t in meta.get("thresholds", [])}
     judged, replays, held = set(), set(), set()
+    sealed = mods().get("sealed", False)     # sealed night: no verdicts until the debrief
     next_line = None        # paced/distraction: next spoken order or tease
     rnd = __import__("random").Random()
     armed = ts(a.armed_at)
@@ -296,7 +306,7 @@ def cmd_watch(a):
                         background("throat_hold")      # the next segment is a hold
                 if o in marks and o not in judged:
                     judged.add(o)
-                    if rnd.random() < 1 / 3:
+                    if rnd.random() < 1 / 3 and not sealed:
                         good = (seg.get("percentGrade") or 0) >= marks[o]
                         background("segment_good" if good else "segment_weak")
             if cur and a.mode:

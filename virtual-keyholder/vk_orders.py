@@ -146,9 +146,26 @@ def pick(r, options, items):
     return r.choice([t for t, need in options if need <= items])
 
 
+def branch(s=None):
+    hist = (s or load()).get("serial_hist", [])
+    return hist[-1]["branch"] if hist else "bad"
+
+
+RULES = os.environ.get("VK_STATE", os.path.expanduser("~/.vk_state.json"))
+
+
+def mods():
+    try:
+        return json.load(open(RULES)).get("tonight", {}).get("mods", {})
+    except (OSError, ValueError):
+        return {}
+
+
 def line(r, moment, **v):
+    """A line in Madame Orla's voice: shared, Academy and branch lines."""
     sec = BANK[moment]
-    return r.choice(sec.get("any", [])).format(**v)
+    pool = sec.get("any", []) + sec.get("academy", []) + sec.get("academy_" + branch(), [])
+    return r.choice(pool).format(**v)
 
 
 def new_word(r, s):
@@ -193,7 +210,17 @@ def build(r, s, kind, items):
     if slot:
         slot["used"] = True
     if kind == "lockin":
-        parts.append("Skirt on for lock-in." if n.get("skirt") else "No skirt at lock-in.")
+        md = mods()
+        if md.get("tally_start") and not n.get("tally"):
+            n["tally"] = md["tally_start"]
+            parts.append(f"The prefect's chalkboard starts tonight with {n['tally']} mark already on it:"
+                         " a sheet by the mirror, in every photograph.")
+        if md.get("privilege_choice") and not n.get("skirt_locked"):
+            n["skirt_locked"] = True
+            n["bet"] = "passed"                 # reuse: bet choose on|off records it
+            parts.append(line(r, "privilege_choice") + " Then the photo, dressed as you chose.")
+        else:
+            parts.append("Skirt on for lock-in." if n.get("skirt") else "No skirt at lock-in.")
     elif slot and slot.get("skirt_change") and not n.get("skirt_locked"):
         n["skirt"] = not n.get("skirt", False)
         parts.append(line(r, "skirt_on_order" if n["skirt"] else "skirt_off_order"))
@@ -324,7 +351,10 @@ def serial_chapter(s, grade):
     chs = STORIES["serial"]["chapters"]
     i = s.get("serial", 0) % len(chs)
     s["serial"] = i + 1
-    return chs[i]["good" if grade == "good" else "bad"]
+    b = "good" if grade == "good" else "bad"
+    s.setdefault("serial_hist", []).append({"chapter": i + 1, "branch": b, "date": now().date().isoformat()})
+    s["serial_hist"] = s["serial_hist"][-30:]
+    return chs[i][b]
 
 
 def cmd_week(a, s):

@@ -1,5 +1,5 @@
 {
-  "_about": "Keyholder phrase bank (SPEC.md §11d). Voice: stern and teasing. Spoken by the laptop's 'VK voice'. Never states session contents, length or the hidden goal. Lines are picked by vk_voice.py from 'any' plus the night's mood, without repetition (shuffle bags kept across nights). Openers and closers are added to framed moments at random. {placeholders} are filled by the caller. Week messages (week_*, debrief_*) are written to the trainee's private calendar and the chat, not spoken; they are read only and ask for no action; orders and inspections (session window only) follow SPEC.md §11f.",
+  "_about": "Keyholder phrase bank (SPEC.md §11d). Voice: stern and teasing. Spoken by the laptop's 'VK voice'. Never states session contents, length or the hidden goal. Lines are picked by vk_voice.py from 'any' plus the night's mood, without repetition (shuffle bags kept across nights). Openers and closers are added to framed moments at random. {placeholders} are filled by the caller. Week messages (week_*, debrief_*) are written to the trainee's private calendar and the chat, not spoken; they are read only and ask for no action; orders and inspections (session window only) follow SPEC.md §11f. The voice is Madame Orla, principal of the Larkspur Academy (stories.json serial): 'academy' lines join every pool, 'academy_good' or 'academy_bad' join by the serial's current branch.",
   "framed": [
     "attempt_failed",
     "between_tease",
@@ -112,6 +112,20 @@
         "Locked. Try to make tonight worth my time.",
         "Locked. Again. Impress me for once.",
         "Click. Right. What shall we do with you."
+      ],
+      "academy": [
+        "The Academy has you until morning. So do I.",
+        "Locked. Larkspur rules apply from this second.",
+        "Your probation resumes. Locked.",
+        "Madame Orla's student is locked in. Good."
+      ],
+      "academy_good": [
+        "Locked. The patrons are asking after you. Don't disappoint them.",
+        "Locked. Mr Vane sends his regards. Keep earning them."
+      ],
+      "academy_bad": [
+        "Locked. The basement wall is waiting for students like you.",
+        "Locked. The steward has opened a fresh page in his ledger. For you."
       ]
     },
     "lock_in_punishment": {
@@ -132,6 +146,13 @@
       ],
       "bored": [
         "Punishment night. At least you'll be interesting to watch."
+      ],
+      "academy": [
+        "Detention. Locked until morning, as the Academy decrees.",
+        "A punishment night. The prefect is taking notes."
+      ],
+      "academy_bad": [
+        "Locked. The estate van is still parked outside. Remember that."
       ]
     },
     "kit_check_intro": {
@@ -251,6 +272,10 @@
       "bored": [
         "Three minutes. Don't make me wait.",
         "Get ready. Something to do, finally."
+      ],
+      "academy": [
+        "The bell. Three minutes to your lesson.",
+        "Lesson soon. Take your place."
       ]
     },
     "start_now": {
@@ -277,6 +302,11 @@
       "bored": [
         "Now. Do try to be quick.",
         "Go. I'm waiting."
+      ],
+      "academy": [
+        "Lesson. Now.",
+        "Your examiner is waiting. Begin.",
+        "Class is in session. Start."
       ]
     },
     "last_call": {
@@ -302,6 +332,10 @@
       "bored": [
         "Hello? Anyone there? Start.",
         "Waiting is boring. Start."
+      ],
+      "academy": [
+        "The prefect is writing your name down. Start.",
+        "Late for class. Start, now."
       ]
     },
     "late_start": {
@@ -338,6 +372,17 @@
       "bored": [
         "Passed. I suppose.",
         "Fine. You passed. Moving on."
+      ],
+      "academy": [
+        "The registrar marks it passed.",
+        "A pass. I'll write that in your file.",
+        "Passed. The Academy noticed."
+      ],
+      "academy_good": [
+        "Passed. Another nine for Mr Vane's notebook."
+      ],
+      "academy_bad": [
+        "Passed. The steward crosses out a line. One."
       ]
     },
     "attempt_failed": {
@@ -365,6 +410,17 @@
       "bored": [
         "Failed. Again. How predictable.",
         "Failed. At least that's entertaining."
+      ],
+      "academy": [
+        "Failed. The prefect reaches for the chalk.",
+        "That goes in your file. In red.",
+        "Fail. The registrar sighs."
+      ],
+      "academy_good": [
+        "Failed. Patrons don't pay for that."
+      ],
+      "academy_bad": [
+        "Failed. The wall has room for you."
       ]
     },
     "session_ended_failures": {
@@ -427,6 +483,17 @@
       "bored": [
         "I'm bored. That's bad news for you.",
         "Nothing happening. I should fix that."
+      ],
+      "academy": [
+        "The Academy is never far away.",
+        "Madame Orla is reading your file.",
+        "The bell will ring again. You won't know when."
+      ],
+      "academy_good": [
+        "A patron asked about you today. I said: wait and see."
+      ],
+      "academy_bad": [
+        "The steward asked whether you'd be ready for the estate. I said: nearly."
       ]
     },
     "quiz_start": {
@@ -557,6 +624,10 @@
       ],
       "bored": [
         "Done. Finally."
+      ],
+      "academy": [
+        "Class dismissed.",
+        "Lessons are over for tonight."
       ]
     },
     "bedtime": {
@@ -578,6 +649,10 @@
       ],
       "bored": [
         "Goodnight. Do better next time."
+      ],
+      "academy": [
+        "Dormitory. Sleep. The Academy keeps the key.",
+        "Lights out, student."
       ]
     },
     "mood_reveal": {
@@ -1153,6 +1228,9 @@
       ],
       "bored": [
         "Skirt off. Let's see if that wakes you up."
+      ],
+      "academy": [
+        "The skirt goes to the cloakroom. Off. Photograph."
       ]
     },
     "skirt_on_order": {
@@ -1169,6 +1247,9 @@
       ],
       "generous": [
         "Have your skirt back. You earned that much."
+      ],
+      "academy": [
+        "The cloakroom returns your skirt. On. Photograph."
       ]
     },
     "footwear_off_order": {
@@ -1208,6 +1289,11 @@
       ],
       "generous": [
         "Let me see how you look."
+      ],
+      "academy": [
+        "Academy inspection.",
+        "Uniform inspection. Larkspur standards.",
+        "The prefect wants a photograph. Now."
       ]
     },
     "inspection_passed": {
@@ -1232,6 +1318,10 @@
       ],
       "capricious": [
         "Passed. This time."
+      ],
+      "academy": [
+        "Inspection passed. Larkspur standard.",
+        "The prefect is satisfied. For now."
       ]
     },
     "inspection_failed": {
@@ -1248,6 +1338,10 @@
       ],
       "bored": [
         "Failed. How tediously predictable."
+      ],
+      "academy": [
+        "Below Academy standard. Thirty minutes.",
+        "The prefect rejects it. Thirty minutes."
       ]
     },
     "inspection_missed": {
@@ -1257,6 +1351,9 @@
         "Time's up and I've seen nothing. Thirty minutes.",
         "Silence costs. Thirty minutes.",
         "You ignored me. That's thirty minutes you'll regret."
+      ],
+      "academy": [
+        "No photograph. The prefect writes thirty minutes in the book."
       ]
     },
     "not_safe_ack": {
@@ -1289,6 +1386,16 @@
         "Something new on the trainer for {night}. Guess. You'll be wrong.",
         "I wonder how long you'll last on {night}. I've got a number in mind.",
         "{night}. Bring your best throat. Leave your excuses."
+      ],
+      "academy": [
+        "The Academy's timetable for {night} is written. You'll see it at eight.",
+        "Madame Orla has chosen your lessons for {night}."
+      ],
+      "academy_good": [
+        "A patron has asked to hear about {night}. Give me something to tell him."
+      ],
+      "academy_bad": [
+        "{night}: the basement is booked. Unless you surprise me."
       ]
     },
     "week_entice": {
@@ -1303,6 +1410,9 @@
         "The streak is waiting. {night} could feed it.",
         "Be good on {night}. I like rewarding good.",
         "Get every segment on {night} and I'll tell you exactly how proud I am. Slowly."
+      ],
+      "academy": [
+        "A clean {night} and the next chapter takes you somewhere lovely."
       ]
     },
     "week_praise": {
@@ -1315,6 +1425,9 @@
         "Last night earned you a little respect. Don't spend it all at once.",
         "Clean night. That's how it's done.",
         "I'd frame last night's grades if I could."
+      ],
+      "academy": [
+        "Your file looks better this morning. Madame Orla smiled. Briefly."
       ]
     },
     "week_scorn": {
@@ -1327,6 +1440,9 @@
         "Disappointing. That's the polite word.",
         "You owe me for last night. I'll be collecting.",
         "Sloppy, slow and sorry. That was you last night."
+      ],
+      "academy": [
+        "Your file is a mess. The steward has been told."
       ]
     },
     "week_ridicule": {
@@ -1339,6 +1455,10 @@
         "The cage is the only thing about you that's working perfectly.",
         "I described last night to a friend. She asked if you were new.",
         "You try so hard. It's adorable. It isn't enough."
+      ],
+      "academy": [
+        "The other students heard about your grades. They laughed.",
+        "The prefect pinned your marks to the noticeboard."
       ]
     },
     "debrief_good": {
@@ -1347,6 +1467,9 @@
         "Debrief. You did well. Don't let it make you lazy tonight.",
         "Debrief. Clean. I enjoyed that. Do it again.",
         "Debrief. Good night's work. The story moves somewhere nice."
+      ],
+      "academy": [
+        "Debrief. The registrar records a good night. The story moves upstairs."
       ]
     },
     "debrief_mixed": {
@@ -1355,6 +1478,9 @@
         "Debrief. Average. I don't keep you locked for average.",
         "Debrief. Half a good night. I'll take half the credit off you.",
         "Debrief. You had moments. Not enough of them."
+      ],
+      "academy": [
+        "Debrief. A middling night. The Academy doesn't do middling."
       ]
     },
     "debrief_bad": {
@@ -1363,6 +1489,9 @@
         "Debrief. That was a failure, start to finish.",
         "Debrief. I've seen enough. The story's going somewhere dark.",
         "Debrief. You failed. The debt remembers, even if you'd rather not."
+      ],
+      "academy": [
+        "Debrief. A bad night. The story moves downstairs."
       ]
     },
     "story_intro": {
@@ -1392,6 +1521,10 @@
       ],
       "bored": [
         "Clamps on. Let's make this more interesting."
+      ],
+      "academy": [
+        "The Academy's clamps. On. Both.",
+        "Patrons like a student who feels everything. Clamps on."
       ]
     },
     "clamps_off_order": {
@@ -1401,6 +1534,9 @@
         "Off. One, then the other. That's the part that really stings.",
         "Clamps off. Rub them gently. You'll want them sensitive later.",
         "Remove the clamps. Slowly. I want you to feel every second of it."
+      ],
+      "academy": [
+        "Clamps off. Slowly. The prefect counts to ten."
       ]
     },
     "nipple_play": {
@@ -1473,6 +1609,9 @@
         "A sheet of paper by the mirror. One mark on it. Every photo from now shows it.",
         "Get a sheet of paper. Draw one mark. It stays in every photo tonight.",
         "Paper, pen, one mark. That's your ledger. I'll want to see it."
+      ],
+      "academy": [
+        "The prefect's chalkboard starts tonight: a sheet by the mirror, one mark. Every photograph shows it."
       ]
     },
     "tally_more": {
@@ -1481,6 +1620,10 @@
         "Add a mark. {count} now.",
         "That's {count} marks now. Keep counting. I am.",
         "One more line on your ledger. {count}."
+      ],
+      "academy": [
+        "Another mark on the chalkboard. {count}.",
+        "The prefect adds a line. That's {count}."
       ]
     },
     "walk_order": {
@@ -1489,6 +1632,9 @@
         "Out you go. Uniform underneath, everything covered on top. {minutes} minutes.",
         "A little walk, I think. Corset, stockings, cage, all under your coat. {minutes} minutes.",
         "Get your coat. Everything stays on under it except your heels. {minutes} minutes outside."
+      ],
+      "academy": [
+        "An errand for the Academy. Uniform underneath, coat on top. {minutes} minutes."
       ]
     },
     "walk_return": {
@@ -1497,6 +1643,9 @@
         "Welcome back. All that leather and lace under a coat, and nobody knew.",
         "Home. Coat off. Show me what was underneath all along.",
         "Back. Your secret was walking down the street with you."
+      ],
+      "academy": [
+        "Back from your errand. The Academy's secret walked the streets with you."
       ]
     },
     "replay": {
@@ -1512,6 +1661,10 @@
       ],
       "capricious": [
         "I've changed my mind about your rest. Again."
+      ],
+      "academy": [
+        "Repeat the lesson. Now.",
+        "The examiner wants it again. Two minutes."
       ]
     },
     "skirt_bet_open": {
@@ -1520,6 +1673,9 @@
         "Let's make this interesting. The skirt rides on the next one.",
         "I'm betting your skirt on this session. Win it and decide for yourself. Lose it and it's gone until morning.",
         "Wager: the skirt. Stakes: your modesty for the rest of the night."
+      ],
+      "academy": [
+        "Madame Orla's wager: your skirt, on this lesson. Win, and you choose. Lose, and it goes to the cloakroom."
       ]
     },
     "skirt_bet_won": {
@@ -1527,6 +1683,9 @@
         "You won the bet. On or off? Tell me in chat. Choose carefully.",
         "Bet won. The skirt's yours to decide. Tell me.",
         "Fine. You won. Skirt on or off, your choice. Tell me now."
+      ],
+      "academy": [
+        "The wager's yours. On or off? Tell me in chat."
       ]
     },
     "skirt_bet_lost": {
@@ -1534,6 +1693,9 @@
         "You lost the bet. The skirt's mine. Off for the rest of the night.",
         "Bet lost. No skirt until morning.",
         "Lost. The skirt stays off. Everyone can see everything now."
+      ],
+      "academy": [
+        "Wager lost. The skirt goes to the cloakroom until morning."
       ]
     },
     "replay_double": {
@@ -1542,6 +1704,9 @@
         "Again. And this time it counts twice. Either way.",
         "One more go. Win, and a little debt disappears. Lose, and it doubles.",
         "Double or nothing. Two minutes. Choose wisely. You can't choose."
+      ],
+      "academy": [
+        "Double or nothing, the Academy way: pass and the steward tears out a page. Fail and he writes two."
       ]
     },
     "fake_bedtime": {
@@ -1551,6 +1716,10 @@
         "Bedtime? Not yet. Start it.",
         "I lied. Get back to the trainer.",
         "You'd started to relax. Lovely. Now start."
+      ],
+      "academy": [
+        "Lights out was a test. Back to class.",
+        "Madame Orla changed her mind. One more lesson."
       ]
     },
     "knife_edge": {
@@ -1558,6 +1727,80 @@
         "Before I accept your lock-in, a little test. Start it now.",
         "You're not locked in properly until you pass this. Two minutes.",
         "First, a short one. Fail it and the night starts in debt."
+      ],
+      "academy": [
+        "Before the register is signed: an entrance test. Now."
+      ]
+    },
+    "predict_ask": {
+      "any": [
+        "Declare to the registrar: how many lessons will you pass tonight? Tell me in chat.",
+        "A prediction for your file. How many passes tonight? Chat. Now.",
+        "Your forecast, please. How many will you pass? Every one you're out by costs you."
+      ]
+    },
+    "predict_settle": {
+      "any": [
+        "Your forecast was {off} out. The registrar charges for that.",
+        "Off by {off}. Overconfidence and modesty cost the same here."
+      ]
+    },
+    "predict_exact": {
+      "any": [
+        "Exactly right. The registrar is impressed. Nothing owed.",
+        "Spot on. You know yourself. Good."
+      ]
+    },
+    "sealed": {
+      "any": [
+        "The registrar has your grade. You'll learn it in the morning.",
+        "Sealed. No verdict tonight. Lie awake wondering.",
+        "Recorded. Not revealed. Sleep on it."
+      ]
+    },
+    "sealed_night": {
+      "any": [
+        "Tonight the grades are sealed. You won't hear a single verdict until morning."
+      ]
+    },
+    "detention_notice": {
+      "any": [
+        "Your debt has earned you detention. The next training night is the Academy's, not yours."
+      ]
+    },
+    "gala_night": {
+      "any": [
+        "Tonight is gala night. The patrons are watching. The marks are higher."
+      ]
+    },
+    "estate_night": {
+      "any": [
+        "Tonight you train as the estate trains its girls. Sealed grades. No mercy."
+      ]
+    },
+    "privilege_choice": {
+      "any": [
+        "A privilege, earned in your file: choose the skirt tonight. On or off. Tell me."
+      ]
+    },
+    "contract_relaxed": {
+      "any": [
+        "Term letter from Madame Orla. Your file is good. The rules relax this week. Don't get used to it."
+      ]
+    },
+    "contract_standard": {
+      "any": [
+        "Term letter from Madame Orla. The rules stand as they are. Earn better."
+      ]
+    },
+    "contract_strict": {
+      "any": [
+        "Term letter from Madame Orla. Your file is poor. The rules tighten this week: short notice, wagers, double or nothing."
+      ]
+    },
+    "contract_severe": {
+      "any": [
+        "Term letter from Madame Orla. Your file is a disgrace. This week: sealed grades, higher marks, and the estate in sight."
       ]
     }
   }

@@ -167,8 +167,20 @@ def glow_seconds(grade):
     return 60 * max(2, min(6, 2 + (grade - 85) * 0.27))
 
 
+def sealed():
+    try:
+        return json.load(open(os.environ.get("VK_STATE", os.path.expanduser("~/.vk_state.json"))))\
+            .get("tonight", {}).get("mods", {}).get("sealed", False)
+    except (OSError, ValueError):
+        return False
+
+
 def handle(event, a, r):
     harsh = r.harsh
+    if event in ("session_passed", "attempt_failed", "segment_good", "segment_weak") and sealed():
+        # Sealed night: the result is recorded, revealed (with its debt) at the debrief.
+        r.say("sealed")
+        return
     v = dict(x.split("=", 1) for x in a.var)
     if event in VOICE_ONLY:
         r.say(event, **v)

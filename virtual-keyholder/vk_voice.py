@@ -90,15 +90,31 @@ def wardrobe_pool():
     return lines + (w["_outfit"] if lines else [])
 
 
-def mood():
+def mood(true=False):
+    """Tonight's mood. On decoy nights 40% of lines use the decoy mood's
+    words instead, so the hints mislead; the bedtime reveal is true."""
     try:
-        return json.load(open(RULES_STATE)).get("tonight", {}).get("mood", "")
+        t = json.load(open(RULES_STATE)).get("tonight", {})
     except (OSError, ValueError):
         return ""
+    decoy = t.get("mods", {}).get("decoy")
+    if decoy and not true and random.random() < 0.4:
+        return decoy
+    return t.get("mood", "")
+
+
+def branch():
+    """The Academy serial's current branch ("good" or "bad"), from vk_orders."""
+    try:
+        hist = json.load(open(ORDERS)).get("serial_hist", [])
+    except (OSError, ValueError):
+        hist = []
+    return hist[-1]["branch"] if hist else "bad"
 
 
 def pool(section, m):
-    return list(section.get("any", [])) + list(section.get(m, []))
+    return (list(section.get("any", [])) + list(section.get(m, [])) + list(section.get("academy", []))
+            + list(section.get("academy_" + branch(), [])))
 
 
 def draw(state, key, lines, r):
@@ -177,7 +193,8 @@ def say(moment, live=False, **values):
         state = json.load(open(STATE))
     except (OSError, ValueError):
         state = {}
-    text = compose(moment, values, values.pop("_mood", None) or mood(), state, random.Random())
+    text = compose(moment, values, values.pop("_mood", None) or mood(true=moment == "mood_reveal"),
+                   state, random.Random())
     with open(STATE, "w") as f:
         json.dump(state, f)
     os.chmod(STATE, 0o600)

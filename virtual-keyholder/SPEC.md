@@ -1221,6 +1221,39 @@ evidence.
   `--quiz` session at 20:00, before the lock-in photo is accepted; a fail
   starts the night with 30 minutes of debt.
 
+**The Larkspur Academy, everywhere.** The voice is Madame Orla, the
+Academy's principal (stories.json serial). Every moment's pool includes
+Academy lines, plus lines for the serial's current branch (good: patrons,
+Mr Vane, the hotel; bad: the basement wall, the steward, the estate).
+Spoken lines and written orders share the same bank, so inspections are
+"Academy inspections", the tally sheet is the prefect's chalkboard, the
+skirt bet is Madame Orla's wager and goes "to the cloakroom".
+
+**Sophisticated rules** (`vk_rules.py`, set at night-start as tonight's
+secret `mods`, read by the watcher, events and orders):
+- **Prediction contract:** at lock-in the trainee forecasts tonight's
+  passes in chat (`predict N`); at bedtime `predict-settle PASSED` charges
+  15 minutes per pass out, either way.
+- **Sealed results:** on about 1 night in 5 (more under a strict
+  contract) no verdict, reward, punishment, clamps or tally during the
+  night: "The registrar has your grade." Results and their debt come in the
+  morning debrief.
+- **Detention:** debt over 120 minutes after a night (`detention-check`)
+  makes the next training night a punishment night.
+- **Weekly contract** (`contract`, Sundays, from the last 7 nights):
+  relaxed, standard, strict or severe; sets the chances of short notice,
+  skirt wagers (every session when strict), double or nothing and sealed
+  nights, and a pass-mark extra when severe. Delivered as a term letter
+  from Madame Orla.
+- **Story-gated rules,** from the serial's latest chapter and branch: bad
+  chapter 3, the basement (the chalkboard starts with a mark); bad chapter
+  5, gala night (marks +2, short notice half the time); bad chapters 6–7,
+  estate night (sealed, marks +1); good chapter 4 on, a privilege (the
+  trainee chooses the skirt at lock-in); good chapter 5, gala star (bedtime
+  ration doubled if clean).
+- **Misleading hints:** on about 3 nights in 10 the voice takes 40% of its
+  words from a decoy mood. The bedtime reveal is always true.
+
 **Other evidence:** "ten strokes now" on the trainer (STANDBY run
 timestamps), the pulse count (§11c), Lockbox status from the API.
 
