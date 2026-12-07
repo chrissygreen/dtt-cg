@@ -20,6 +20,10 @@ the keyholder needs to act (SPEC.md §5, template states):
         segment in three, and with --mode paced|distraction an order or a
         tease every 3-6 minutes.
 
+    python3 vk_watch.py drill [--seconds 120]
+        False alarm: rings as if a session were due (STANDBY still loaded);
+        one stroke within the window prints READY, else MISSED (+15 min).
+
     python3 vk_watch.py offer [--seconds 60]
         Debt exchange: prints ACCEPTED if a one-stroke STANDBY run starts
         within the window, otherwise DECLINED.
@@ -265,6 +269,33 @@ def cmd_watch(a):
         time.sleep(a.poll)
 
 
+def stroke_within(seconds, poll):
+    """True if a STANDBY run's single rep arrives within seconds from now."""
+    since = now()
+    end = since + dt.timedelta(seconds=seconds)
+    while now() < end:
+        runs = new_runs(since - dt.timedelta(hours=6)) or []
+        if any(is_state_run(r) and ts(r["TrainerSegment"][0]["createdAt"]) > since for r in runs):
+            return True
+        time.sleep(poll)
+    return False
+
+
+def cmd_drill(a):
+    """False alarm: rings as if a session were due, with STANDBY still
+    loaded. One stroke within the window proves readiness (READY);
+    otherwise MISSED and 15 minutes of debt."""
+    alert("session_due", "--rings", "3")
+    if stroke_within(a.seconds, a.poll):
+        say("READY")
+        background("speak", "--text", "Good. Just checking. That one wasn't real.")
+    else:
+        say("MISSED")
+        if not DRY:
+            subprocess.run([sys.executable, os.path.join(HERE, "vk_orders.py"), "add-debt", "15", "drill missed"],
+                           capture_output=True, timeout=60)
+
+
 def cmd_offer(a):
     """Debt exchange (SPEC.md §4c): one stroke in STANDBY within the window
     accepts. Prints ACCEPTED or DECLINED."""
@@ -296,15 +327,18 @@ def main():
     po = sub.add_parser("offer", help="wait for a one-stroke acceptance (a STANDBY run)")
     po.add_argument("--seconds", type=int, default=60)
     po.add_argument("--poll", type=int, default=5)
+    pd = sub.add_parser("drill", help="false alarm: one stroke within --seconds proves readiness")
+    pd.add_argument("--seconds", type=int, default=120)
+    pd.add_argument("--poll", type=int, default=5)
     for s in (pa, pw):
         s.add_argument("--session", required=True)
         s.add_argument("--standby", required=True)
-    for s in (pa, pw, po):
+    for s in (pa, pw, po, pd):
         s.add_argument("--dry-run", action="store_true", help="never write VK slot")
     a = p.parse_args()
     global DRY
     DRY = a.dry_run
-    {"arm": cmd_arm, "watch": cmd_watch, "offer": cmd_offer}[a.cmd](a)
+    {"arm": cmd_arm, "watch": cmd_watch, "offer": cmd_offer, "drill": cmd_drill}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -18,5 +18,7 @@
   "kit": [
     "clamps"
   ],
-  "_kit": "optional kit the keyholder may order: clamps (string nipple clamps)"
+  "_kit": "optional kit the keyholder may order: clamps (string nipple clamps)",
+  "walk": false,
+  "_walk": "true on nights when a covered walk outside is possible"
 }

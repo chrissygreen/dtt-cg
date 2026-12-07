@@ -1139,20 +1139,21 @@ ordered with a photo.
 Photos are never explicit: outfit, pose and proof only. Deadlines: 5 minutes
 at lock-in, 10 otherwise. A failed or missed photo adds 30 minutes of debt.
 
-**Nipple clamps** (two strong clamps with strings, not joined; night.json
-`"kit": ["clamps"]`), ordered
-by `vk_orders.py clamps on`:
+**Nipple clamps** (two strong clamps, no strings; night.json
+`"kit": ["clamps"]`), ordered by `vk_orders.py clamps on`:
 - When: with the 3-minute heads-up before about a third of sessions (off
-  when the run ends), and for about a third of failed-attempt punishments.
-- Proof: a photo within 5 minutes, code word on paper, both strings pulled
-  taut in a gloved hand, neck to waist, face out of shot. A missed or wrong
+  when the run ends), for about a third of failed-attempt punishments, and
+  as a debt-exchange price (5–10 minutes clears 20–45 minutes; the only
+  price on e-stim-off nights).
+- Proof: a photo within 5 minutes, both clamps in shot, code word on paper
+  in a gloved hand, neck to waist, face out of shot. A missed or wrong
   photo costs 30 minutes like any other.
 - Caps (strong clamps): at most 10 minutes on (6 for a punishment), at
   least 15 minutes off between, 3 times a night, never on after 22:25. Every "on" starts
   its own timer that orders them off. Taking them off early (numbness,
   white tips, "not safe") is never penalised.
-- While they are on, some pacing, hold and punishment lines become a tug
-  on the strings. Nipple play ("pinch and twist while you hold that depth")
+- While they are on, some pacing, hold and punishment lines become a
+  reminder to press on them. Nipple play ("pinch and twist while you hold that depth")
   stands in for some lines in sessions and punishments at three levels; it
   cannot be evidenced, so it is never penalised.
 
@@ -1163,6 +1164,25 @@ train on tiptoe until told to stand flat (6–12 minutes in). Proof: a photo
 within 3 minutes of the heels beside stockinged feet and the trainer's
 mount, code word on the floor, face out. Heels go back on when the run
 ends. Coming down off the toes to keep balance is never penalised.
+
+**False alarm** (`vk_watch.py drill`): rings as if a session were due,
+with STANDBY still loaded. One stroke within 2 minutes proves readiness;
+a miss costs 15 minutes.
+
+**Mirror ledger** (`vk_orders.py tally`, after every failed attempt): one
+more mark on a sheet by the mirror. Every later photo that night must show
+the sheet with the right count, or it fails.
+
+**Covered walk** (`vk_orders.py walk`, only on nights with night.json
+`"walk": true`, as the family schedule allows): the full uniform under
+ordinary clothes and a buttoned coat, heels or boots on, 10–40 minutes,
+starting after 20:00 and back by 22:00, in a gap with no session armed.
+Evidence: a photo at the door, a photo of the heels on the pavement at the
+far point with the second word, a GPS tracker's route screenshot with
+times (Strava or similar), and a photo back home, coat off, with the third
+word. Nothing shows in public, no one else appears in any photo, no clamps
+or e-stim outside, and "not safe" (people, family, weather, footing)
+cancels it at any point for free.
 
 **Other evidence:** "ten strokes now" on the trainer (STANDBY run
 timestamps), the pulse count (§11c), Lockbox status from the API.

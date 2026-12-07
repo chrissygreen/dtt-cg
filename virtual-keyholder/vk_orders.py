@@ -27,16 +27,20 @@ State is kept in ~/.vk_orders.json (VK_ORDERS to override, 0600).
     python3 vk_orders.py story good|mixed|bad [--speak]   # a bedtime story (before 22:30)
     python3 vk_orders.py clamps on [--minutes N] [--proof] [--speak]
         Nipple clamps on (night.json "kit": ["clamps"]: two strong clamps,
-        not joined), within the caps: at most 10 minutes on, 15 off
+        no strings), within the caps: at most 10 minutes on, 15 off
         between, 3 times a night, off by 22:25. Starts its own timer that
-        orders them off. --proof adds a photo order (both strings held
-        taut, neck to waist, face out).
+        orders them off. --proof adds a photo order (both clamps in shot,
+        neck to waist, face out).
     python3 vk_orders.py clamps off [--speak]  # order them off now (never penalised)
     python3 vk_orders.py clamps allowed        # exit 0 if they may go on now
     python3 vk_orders.py feet off [--speak]    # heels off for the next session, photo proof;
         at random the trainer may be lowered, or stays at heel height
         (tiptoes, for 6-12 minutes, then flat feet are allowed)
     python3 vk_orders.py feet on [--speak]     # heels back on after the session
+    python3 vk_orders.py tally [--speak]       # a failed attempt: one more mark on the tally
+        sheet; every later photo must show the sheet with the right count
+    python3 vk_orders.py walk [--minutes N]    # a covered walk outside (night.json "walk": true)
+    python3 vk_orders.py add-debt MIN WHY      # debt from other evidence (a missed drill)
 """
 
 import argparse
@@ -219,12 +223,15 @@ def build(r, s, kind, items):
         parts.append(r.choice(OBJECTS).capitalize() + ".")
     if r.random() < 0.25:
         parts.append(r.choice(SCREENS).capitalize() + ".")
+    if n.get("tally"):
+        parts.append(f"The tally sheet in the shot, {n['tally']} mark{'s' if n['tally'] > 1 else ''} on it.")
     parts.append("Face out of the shot.")
     if kind == "spot" and r.random() < 0.25:
         extra["hold_word"] = new_word(r, s)
         parts.append("Then hold that pose. In five minutes I'll give you a second word for a second photo.")
     expect = {"word": word, "place": place, "pose": pose, "view": view,
-              "skirt": bool(n.get("skirt")), "footwear_on": n.get("footwear_on", True), **extra}
+              "skirt": bool(n.get("skirt")), "footwear_on": n.get("footwear_on", True),
+              "tally": n.get("tally", 0), **extra}
     return " ".join(parts), expect
 
 
@@ -433,8 +440,8 @@ def cmd_clamps(a, s):
             dl = t + dt.timedelta(minutes=5)
             s.setdefault("open", {})[oid] = {"type": "photo", "kind": "clamps", "sent": t.isoformat(),
                                              "deadline": dl.isoformat(), "expect": {
-                                                 "word": word, "view": "neck to waist, both strings held taut in a gloved hand, clamps on, face out of the shot"}}
-            text += (f" Photo within 5 minutes: code word {word} on paper, both strings pulled taut in your"
+                                                 "word": word, "view": "neck to waist, both clamps on and in shot, face out of the shot"}}
+            text += (f" Photo within 5 minutes: both clamps in shot, code word {word} on paper in your"
                      " gloved hand, neck to waist, face out of the shot.")
             print(f"{oid} deadline {dl:%H:%M}")
         print(f"clamps on until {end:%H:%M}")
@@ -517,6 +524,65 @@ def cmd_feet(a, s):
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
 
+def cmd_tally(a, s):
+    """The mirror ledger: each failed attempt is a mark on a sheet by the
+    mirror, and every later photo tonight must show it with the right count."""
+    n = s.setdefault("night", {})
+    n["tally"] = n.get("tally", 0) + 1
+    r = random.Random()
+    text = line(r, "tally_first" if n["tally"] == 1 else "tally_more", count=n["tally"])
+    print(f"tally {n['tally']}")
+    print(text)
+    if a.speak and not quiet(now()):
+        speak(text)
+
+
+def cmd_add_debt(a, s):
+    add_debt(s, a.minutes, a.why)
+    print(f"+{a.minutes} min debt ({a.why})")
+
+
+def cmd_walk(a, s):
+    """A walk outside, uniform fully covered by ordinary clothes. Only on
+    nights with night.json "walk": true, back by 22:00. Evidence: a photo
+    at the door, a photo of the heels on the pavement at the far point, the
+    tracker's route screenshot and a photo back home. No clamps, e-stim or
+    photos of other people; "not safe" (people, family, weather, footing)
+    cancels it for free at any point."""
+    t = now()
+    try:
+        allowed = json.load(open(NIGHT)).get("walk", False)
+    except (OSError, ValueError):
+        allowed = False
+    if not allowed:
+        sys.exit("no walk tonight (night.json \"walk\": true to allow)")
+    mins = max(10, min(a.minutes, 40))
+    back = t + dt.timedelta(minutes=mins + 5)
+    if not dt.time(20, 0) <= t.time() or back.time() > dt.time(22, 0) or t.time() >= dt.time(22, 0):
+        sys.exit("a walk must start after 20:00 and be back by 22:00")
+    c = clamp_state(s)
+    if c.get("on_since"):
+        sys.exit("clamps are on: take them off first")
+    r = random.Random(secrets.randbits(32))
+    shoes = footwear(outfit())
+    words = [new_word(r, s) for _ in range(3)]
+    plan = [("door", 5, f"at the door, coat on and buttoned, your {shoes} in shot, code word {words[0]} on paper, face out"),
+            ("far point", mins // 2 + 10, f"your {shoes} on the pavement at the far point, code word {words[1]} on paper beside them, nobody else in shot"),
+            ("home", mins + 15, f"back inside, coat off, full uniform in the mirror neck down, code word {words[2]}, plus the tracker's screenshot of the route and times")]
+    lines_ = [line(r, "walk_order", minutes=mins, shoes=shoes),
+              f"Start the tracker as you step out and stop it at the door when you're back. Out for about {mins} minutes, back by {back:%H:%M}.",
+              "Everything covered. Nothing shows."]
+    for kind, due, what in plan:
+        s["seq"] = s.get("seq", 0) + 1
+        oid = f"p{s['seq']}"
+        dl = t + dt.timedelta(minutes=due)
+        s.setdefault("open", {})[oid] = {"type": "photo", "kind": f"walk {kind}", "sent": t.isoformat(),
+                                         "deadline": dl.isoformat(), "expect": {"word": words[plan.index((kind, due, what))], "view": what}}
+        lines_.append(f"Photo by {dl:%H:%M}: {what}.")
+        print(f"{oid} walk {kind} deadline {dl:%H:%M}")
+    print(" ".join(lines_))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -557,11 +623,19 @@ def main():
     ft.add_argument("action", choices=["off", "on", "flat"])
     ft.add_argument("--after", type=int, default=480)
     ft.add_argument("--speak", action="store_true")
+    tl = sub.add_parser("tally")
+    tl.add_argument("--speak", action="store_true")
+    wl = sub.add_parser("walk")
+    wl.add_argument("--minutes", type=int, default=20)
+    ad = sub.add_parser("add-debt")
+    ad.add_argument("minutes", type=int)
+    ad.add_argument("why")
     a = p.parse_args()
     s = load()
     {"plan-night": cmd_plan_night, "request": cmd_request, "hold": cmd_hold, "result": cmd_result,
      "ack": cmd_ack, "due": cmd_due, "debt": cmd_debt, "week": cmd_week, "story": cmd_story,
-     "clamps": cmd_clamps, "feet": cmd_feet}[a.cmd](a, s)
+     "clamps": cmd_clamps, "feet": cmd_feet,
+     "tally": cmd_tally, "walk": cmd_walk, "add-debt": cmd_add_debt}[a.cmd](a, s)
     save(s)
 
 

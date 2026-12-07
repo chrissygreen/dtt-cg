@@ -1377,12 +1377,12 @@
       "any": [
         "Clamps on. Both. Now.",
         "Get the clamps. On. Feel them bite.",
-        "Clamps on, and let the strings hang where I can see them.",
+        "Clamps on. One, then the other. Slowly.",
         "Put the clamps on. You'll wear them until I say otherwise.",
-        "Clamps. Now. One, then the other.",
+        "Clamps. Now. Don't flinch.",
         "On with the clamps. Something to think about while you work.",
         "Clamps on. Every stroke, you'll feel them.",
-        "I want the clamps on. Tug each string once, so you know they're there."
+        "I want the clamps on. Both. Then hands where I can see them."
       ],
       "strict": [
         "Clamps on. No fuss."
@@ -1428,11 +1428,11 @@
     },
     "clamps_tug": {
       "any": [
-        "Tug the strings. Twice.",
-        "Pull one string gently. Now the other.",
-        "Give each string a sharp tug. Now.",
-        "Lift both strings and hold them. Ten seconds.",
-        "Left string. Tug. Right string. Tug."
+        "Press on each clamp. Gently. Feel that?",
+        "Tap the clamps. Both. Twice.",
+        "Breathe into the clamps. Don't you dare take them off.",
+        "Feel the clamps? They feel you.",
+        "Lean forward. Let the clamps remind you."
       ]
     },
     "heels_off_session": {
@@ -1466,6 +1466,37 @@
         "Heels down. Breathe.",
         "That's enough tiptoe. Stand flat.",
         "Down off your toes. For now."
+      ]
+    },
+    "tally_first": {
+      "any": [
+        "A sheet of paper by the mirror. One mark on it. Every photo from now shows it.",
+        "Get a sheet of paper. Draw one mark. It stays in every photo tonight.",
+        "Paper, pen, one mark. That's your ledger. I'll want to see it."
+      ]
+    },
+    "tally_more": {
+      "any": [
+        "Another mark on the sheet. That's {count}.",
+        "Add a mark. {count} now.",
+        "That's {count} marks now. Keep counting. I am.",
+        "One more line on your ledger. {count}."
+      ]
+    },
+    "walk_order": {
+      "any": [
+        "Coat on over the uniform, {shoes} on. You're going for a walk. About {minutes} minutes.",
+        "Out you go. Uniform underneath, coat on top, {shoes} on. {minutes} minutes.",
+        "A little walk, I think. Fully dressed underneath, covered on top. {minutes} minutes in your {shoes}.",
+        "Get your coat. Everything stays on under it. {minutes} minutes outside, in your {shoes}."
+      ]
+    },
+    "walk_return": {
+      "any": [
+        "Back home. Did anyone notice? Did you want them to?",
+        "Welcome back. All that leather and lace under a coat, and nobody knew.",
+        "Home. Coat off. Show me what was underneath all along.",
+        "Back. Your secret was walking down the street with you."
       ]
     }
   }

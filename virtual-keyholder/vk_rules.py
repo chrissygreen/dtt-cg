@@ -5,7 +5,7 @@ State is kept in ~/.vk_state.json (VK_STATE to override). The mood is secret
 until bedtime: commands print only what the keyholder needs to act on.
 
     python3 vk_rules.py night-start [--punishment]   # draw the mood, plan quizzes and offers
-    python3 vk_rules.py offer --debt-min 240         # the next debt-exchange offer, if any
+    python3 vk_rules.py offer --debt-min 240 [--estim]   # the next debt-exchange offer, if any
     python3 vk_rules.py offer-result accepted|declined --cleared 30
     python3 vk_rules.py quiz-result passed|failed|missed
     python3 vk_rules.py night-end clean|broken       # update the streak; prints reward and mood
@@ -36,13 +36,15 @@ MOODS = {
 }
 PUNISHMENT_MOODS = ("strict", "capricious", "bored")
 
-# Debt exchange: (minutes of debt cleared, e-stim price as [(profile, p1)]).
+# Debt exchange: (minutes of debt cleared, price as [(profile, seconds)]).
+# "clamps" is paid in the nipple clamps (vk_orders.py clamps on --proof),
+# any other profile in e-stim (only offered on e-stim nights).
 EXCHANGE = {
-    "strict":     [(20, [("thrust", 180)]), (30, [("irritant", 90), ("thrust", 150)])],
+    "strict":     [(20, [("thrust", 180)]), (30, [("irritant", 90), ("thrust", 150)]), (20, [("clamps", 360)])],
     "capricious": [(15, [("thrust", 180)]), (30, [("thrust", 120)]), (60, [("thrust", 120)]),
-                   (45, [("irritant", 90), ("thrust", 180)])],
-    "generous":   [(45, [("thrust", 120)]), (60, [("irritant", 60), ("thrust", 120)])],
-    "bored":      [(30, [("irritant", 90), ("thrust", 120)]), (30, [("thrust", 180)])],
+                   (45, [("irritant", 90), ("thrust", 180)]), (30, [("clamps", 480)])],
+    "generous":   [(45, [("thrust", 120)]), (60, [("irritant", 60), ("thrust", 120)]), (45, [("clamps", 300)])],
+    "bored":      [(30, [("irritant", 90), ("thrust", 120)]), (30, [("thrust", 180)]), (30, [("clamps", 600)])],
 }
 EXCHANGE_CAP_MIN = 90        # most debt the exchange can clear in one night
 ACCEPT_WINDOW_S = 60         # accept with one stroke on the trainer (a STANDBY run)
@@ -93,8 +95,9 @@ def night_start(a, s):
 
 
 WORDS = {30: "thirty seconds", 45: "forty-five seconds", 60: "one minute", 90: "ninety seconds",
-         120: "two minutes", 150: "two and a half minutes", 180: "three minutes"}
-NAMES = {"thrust": "thrust", "irritant": "the irritant"}
+         120: "two minutes", 150: "two and a half minutes", 180: "three minutes",
+         300: "five minutes", 360: "six minutes", 480: "eight minutes", 600: "ten minutes"}
+NAMES = {"thrust": "thrust", "irritant": "the irritant", "clamps": "the clamps"}
 
 
 def price_words(price):
@@ -108,7 +111,13 @@ def offer(a, s):
         print("no offer")
         return
     r = random.Random(t["seed"] + t["offers_left"])
-    cleared, price = r.choice(EXCHANGE[t["mood"]])
+    options = EXCHANGE[t["mood"]]
+    if not a.estim:
+        options = [o for o in options if all(p == "clamps" for p, _ in o[1])]
+    if not options:
+        print("no offer")
+        return
+    cleared, price = r.choice(options)
     cleared = min(cleared, left, a.debt_min)
     t["offers_left"] -= 1
     t["pending_offer"] = {"cleared": cleared, "price": price}
@@ -126,7 +135,8 @@ def offer_result(a, s):
     if a.result == "accepted":
         t["exchanged_min"] = t.get("exchanged_min", 0) + o["cleared"]
         print(f"debt -{o['cleared']} min once the price has been paid: "
-              + "; ".join(f"vk_events {p} p1={v}" for p, v in o["price"]))
+              + "; ".join(f"vk_orders clamps on --proof --speak --minutes {v // 60}" if p == "clamps"
+                          else f"vk_events {p} p1={v}" for p, v in o["price"]))
     t["events"].append({"offer": o, "result": a.result})
     print(f"offer {a.result}")
 
@@ -172,6 +182,7 @@ def main():
     ns.add_argument("--punishment", action="store_true")
     of = sub.add_parser("offer")
     of.add_argument("--debt-min", type=int, required=True)
+    of.add_argument("--estim", action="store_true", help="e-stim is on tonight (else clamp prices only)")
     orr = sub.add_parser("offer-result")
     orr.add_argument("result", choices=["accepted", "declined"])
     qr = sub.add_parser("quiz-result")
