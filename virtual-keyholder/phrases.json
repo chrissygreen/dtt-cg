@@ -1,5 +1,5 @@
 {
-  "_about": "Keyholder phrase bank (SPEC.md §11d). Voice: stern and teasing. Spoken by the laptop's 'VK voice'. Never states session contents, length or the hidden goal. Lines are picked by vk_voice.py from 'any' plus the night's mood, without repetition (shuffle bags kept across nights). Openers and closers are added to framed moments at random. {placeholders} are filled by the caller.",
+  "_about": "Keyholder phrase bank (SPEC.md §11d). Voice: stern and teasing. Spoken by the laptop's 'VK voice'. Never states session contents, length or the hidden goal. Lines are picked by vk_voice.py from 'any' plus the night's mood, without repetition (shuffle bags kept across nights). Openers and closers are added to framed moments at random. {placeholders} are filled by the caller. Week messages (week_*, debrief_*) are written to the trainee's private calendar and the chat, not spoken; orders and inspections follow SPEC.md §11f.",
   "framed": [
     "attempt_failed",
     "between_tease",
@@ -870,9 +870,16 @@
           "Those gloves make it very hard to cheat. Good."
         ],
         "boots": [
-          "Laced to the knee. You're not going anywhere fast.",
-          "Six inches, laced to the knee. Very proper.",
-          "Knee boots. All those laces. All that time to think."
+          "Five-inch heels and leather to the knee. Stand up straight in them.",
+          "The boots tonight. Stacked heels. No excuse for wobbling.",
+          "Leather to the knee. I like hearing those heels on the floor.",
+          "Knee boots. You look like you mean business. You don't. Yet.",
+          "Those boots make you taller. They don't make you any less mine.",
+          "Five inches. Every step reminds you who chose them.",
+          "Leather boots, locked cage. You're dressed for exactly one purpose.",
+          "Boots on. You'll kneel in them, stand in them, and like it.",
+          "I can hear the boots when you move. So I know when you're restless.",
+          "Polished leather to the knee. Keep them that way."
         ],
         "heels": [
           "Heels on. Stand tall. Don't wobble.",
@@ -883,6 +890,26 @@
           "High heels and a long night. My favourite combination.",
           "Weight on your toes. Exactly where I want it.",
           "Heels. Because standing should never be easy."
+        ],
+        "skirt": [
+          "The skirt's on. Don't think it hides anything from me.",
+          "A little black skirt. It barely covers the suspenders. That's the point.",
+          "Skirt on. Keep your knees together like you were brought up properly.",
+          "That skirt flares every time you turn. I notice.",
+          "Short skirt, tight corset, locked cage. Very tidy.",
+          "I let you have the skirt. For now.",
+          "The skirt makes you look almost respectable. Almost.",
+          "Smooth the skirt down. Then remember it can come off any time I say."
+        ],
+        "no_skirt": [
+          "No skirt now. Nothing to hide behind.",
+          "Skirt off. Stockings, suspenders and nothing to cover them.",
+          "Without the skirt, everyone can see exactly what you are.",
+          "I took the skirt away. I might give it back. Or not.",
+          "Bare thighs above the stockings. Keep them on show.",
+          "No skirt. Every clasp on display. Good.",
+          "You look much more honest without the skirt.",
+          "The skirt's folded on the chair. Leave it there until I say."
         ]
       },
       "_outfit": [
@@ -1108,6 +1135,269 @@
           "Throat-trained and rewarded. Don't get greedy."
         ]
       }
+    },
+    "skirt_off_order": {
+      "any": [
+        "Take the skirt off. Now. Then a photo.",
+        "Skirt off. Fold it, put it on the chair, and show me.",
+        "I want the skirt off. Photo when it is.",
+        "Off with the skirt. You don't need it for what's coming.",
+        "Remove the skirt. Slowly. I'll want to see the result.",
+        "That skirt's coming off. Prove it."
+      ],
+      "strict": [
+        "Skirt off. Photo. Ten minutes."
+      ],
+      "capricious": [
+        "Skirt off. I'll probably want it back on later."
+      ],
+      "bored": [
+        "Skirt off. Let's see if that wakes you up."
+      ]
+    },
+    "skirt_on_order": {
+      "any": [
+        "Put the skirt back on. Photo when you're decent. Ish.",
+        "Skirt on. Smooth it down, and show me.",
+        "You may have the skirt back. Prove you're wearing it.",
+        "Skirt on again. Don't get used to it.",
+        "Back in the skirt. Knees together for the photo.",
+        "Dress yourself properly. Skirt. Photo."
+      ],
+      "capricious": [
+        "Skirt on. I've changed my mind. I do that."
+      ],
+      "generous": [
+        "Have your skirt back. You earned that much."
+      ]
+    },
+    "footwear_off_order": {
+      "any": [
+        "Take your heels off first. You'll kneel barefoot in your stockings.",
+        "Footwear off. Kneel in your stockings.",
+        "Heels off for this one. Put them neatly beside you.",
+        "Shoes off. Kneel. Leave them where I can see them in the photo."
+      ]
+    },
+    "footwear_on_order": {
+      "any": [
+        "Heels back on. You never stand without them.",
+        "Put your heels back on before you get up.",
+        "Footwear on. Then stand."
+      ]
+    },
+    "inspection_call": {
+      "any": [
+        "Inspection.",
+        "Camera. Now.",
+        "Photo inspection.",
+        "I want to see you.",
+        "Show me.",
+        "Time to prove it.",
+        "Inspection. Don't keep me waiting.",
+        "Stop what you're doing. Photo."
+      ],
+      "strict": [
+        "Inspection. Exactly as ordered."
+      ],
+      "capricious": [
+        "Surprise. Inspection."
+      ],
+      "bored": [
+        "I'm bored. Show me something."
+      ],
+      "generous": [
+        "Let me see how you look."
+      ]
+    },
+    "inspection_passed": {
+      "any": [
+        "Inspection passed.",
+        "Good. That's what I asked for.",
+        "Acceptable. You may carry on.",
+        "Correct in every detail. Well done.",
+        "Passed. Don't let it go to your head.",
+        "Good. Exactly as ordered.",
+        "That will do.",
+        "Pretty. And obedient. Passed."
+      ],
+      "strict": [
+        "Passed. Barely worth mentioning."
+      ],
+      "generous": [
+        "Lovely. Passed."
+      ],
+      "bored": [
+        "Fine. Passed."
+      ],
+      "capricious": [
+        "Passed. This time."
+      ]
+    },
+    "inspection_failed": {
+      "any": [
+        "Wrong. Thirty minutes.",
+        "That isn't what I asked for. Thirty minutes added.",
+        "Failed inspection. It'll cost you.",
+        "Sloppy. Thirty more minutes.",
+        "No. Read the order next time. Debt added.",
+        "Failed. I'm writing it down."
+      ],
+      "strict": [
+        "Failed. Thirty minutes. Next time, read the order."
+      ],
+      "bored": [
+        "Failed. How tediously predictable."
+      ]
+    },
+    "inspection_missed": {
+      "any": [
+        "No photo. Thirty minutes.",
+        "You missed the inspection. Debt added.",
+        "Time's up and I've seen nothing. Thirty minutes.",
+        "Silence costs. Thirty minutes.",
+        "You ignored me. That's thirty minutes you'll regret."
+      ]
+    },
+    "not_safe_ack": {
+      "any": [
+        "Understood. No penalty. Look after yourself.",
+        "Noted. Nothing owed. Carry on when it's safe.",
+        "Fine. That one's cancelled, free.",
+        "All right. Not now. No debt."
+      ]
+    },
+    "hold_second": {
+      "any": [
+        "Still holding? Second photo. Code word {word}.",
+        "Five minutes. Same pose. Second photo, code word {word}.",
+        "Don't move. Second photo now. Code word {word}.",
+        "Prove you held it. Code word {word}. Photo."
+      ]
+    },
+    "morning_inspection": {
+      "any": [
+        "Good morning. Inspection before you're released.",
+        "Morning. Show me you slept in uniform.",
+        "Up. Photo inspection, then the debrief.",
+        "Morning inspection. You know the drill.",
+        "Wake up. The box is still locked. Prove the rest of you is as I left it."
+      ]
+    },
+    "week_hint": {
+      "any": [
+        "{night}. I've already planned it. You haven't.",
+        "I've been thinking about {night}. You should be worried.",
+        "{night} is coming. So is something you won't like.",
+        "I have a surprise for {night}. It isn't the nice kind.",
+        "Rest your throat. {night} will need all of it.",
+        "Every hour until {night}, I'm deciding a little more.",
+        "Don't ask what {night} holds. You'll find out at eight.",
+        "I've chosen the first session for {night}. You'd blush.",
+        "{night}: same uniform, new problems.",
+        "Something new on the trainer for {night}. Guess. You'll be wrong.",
+        "I wonder how long you'll last on {night}. I've got a number in mind.",
+        "{night}. Bring your best throat. Leave your excuses."
+      ]
+    },
+    "week_entice": {
+      "any": [
+        "Pass everything on {night} and I'll be very generous at bedtime.",
+        "Do well on {night} and the story you hear afterwards will be a kind one.",
+        "Imagine a clean night on {night}. Imagine what I'd let you have.",
+        "On {night}, the better you do, the nicer I become. Mostly.",
+        "A perfect {night} buys you a hotel room in tonight's story. A bad one buys you a booth.",
+        "I'm saving something lovely for {night}. Earn it.",
+        "Picture yourself on {night}, kneeling, steady, perfect. I'd like to see that.",
+        "The streak is waiting. {night} could feed it.",
+        "Be good on {night}. I like rewarding good.",
+        "Get every segment on {night} and I'll tell you exactly how proud I am. Slowly."
+      ]
+    },
+    "week_praise": {
+      "any": [
+        "Last night was good. I've been smiling about it.",
+        "Your throat surprised me last night. Do it again.",
+        "Last night, you were almost what I want. Almost.",
+        "Good work last night. I've told the Academy.",
+        "I'm still thinking about how steady you were last night.",
+        "Last night earned you a little respect. Don't spend it all at once.",
+        "Clean night. That's how it's done.",
+        "I'd frame last night's grades if I could."
+      ]
+    },
+    "week_scorn": {
+      "any": [
+        "Last night was a mess. You know it, I know it.",
+        "Last night. Really? That's what all that training buys me?",
+        "You gagged your way through last night. Embarrassing.",
+        "I've seen better throats on beginners.",
+        "Last night's grades are going on the fridge. As a warning.",
+        "Disappointing. That's the polite word.",
+        "You owe me for last night. I'll be collecting.",
+        "Sloppy, slow and sorry. That was you last night."
+      ]
+    },
+    "week_ridicule": {
+      "any": [
+        "Somewhere a trainer is laughing at you.",
+        "All dressed up and you still can't take it properly. Sweet.",
+        "Five-inch heels and a weak throat. What a combination.",
+        "Do you think about your grades during the day? I do. I laugh.",
+        "You know what the trainer calls you? Practice.",
+        "The cage is the only thing about you that's working perfectly.",
+        "I described last night to a friend. She asked if you were new.",
+        "You try so hard. It's adorable. It isn't enough."
+      ]
+    },
+    "week_order_attendance": {
+      "any": [
+        "{night}, 20:00, in uniform, phone ready for inspection. Confirm in chat by {deadline}: 'Confirmed, Keyholder.'",
+        "You will be locked at 20:00 on {night}. Reply 'Confirmed, Keyholder' in chat by {deadline}.",
+        "Attendance: {night}, 20:00 sharp, uniform, camera. Confirm by {deadline}. Silence costs fifteen minutes.",
+        "Be ready at 20:00 on {night}. I want 'Confirmed, Keyholder' in chat before {deadline}."
+      ]
+    },
+    "week_order_ack": {
+      "any": [
+        "Reply 'Yes, Keyholder' in chat by {deadline}. Late or silent costs fifteen minutes.",
+        "Acknowledge me. 'Yes, Keyholder', in chat, by {deadline}.",
+        "Are you paying attention? Prove it: 'Yes, Keyholder' in chat by {deadline}.",
+        "Two words in chat by {deadline}: 'Yes, Keyholder.' Or fifteen minutes.",
+        "I want to know you're listening. 'Yes, Keyholder' by {deadline}."
+      ]
+    },
+    "debrief_good": {
+      "any": [
+        "Debrief. A good night. The streak grows and so does my patience.",
+        "Debrief. You did well. Don't let it make you lazy tonight.",
+        "Debrief. Clean. I enjoyed that. Do it again.",
+        "Debrief. Good night's work. The story moves somewhere nice."
+      ]
+    },
+    "debrief_mixed": {
+      "any": [
+        "Debrief. Some good, some careless. Careless costs.",
+        "Debrief. Average. I don't keep you locked for average.",
+        "Debrief. Half a good night. I'll take half the credit off you.",
+        "Debrief. You had moments. Not enough of them."
+      ]
+    },
+    "debrief_bad": {
+      "any": [
+        "Debrief. Bad. You know exactly how bad.",
+        "Debrief. That was a failure, start to finish.",
+        "Debrief. I've seen enough. The story's going somewhere dark.",
+        "Debrief. You failed. The debt remembers, even if you'd rather not."
+      ]
+    },
+    "story_intro": {
+      "any": [
+        "Bedtime story. Listen.",
+        "Lie still. I'll tell you a story.",
+        "One story, then sleep.",
+        "Story time. You won't like how it ends. Or you'll like it too much."
+      ]
     }
   }
 }

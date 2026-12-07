@@ -1,0 +1,420 @@
+"""Virtual keyholder orders and evidence (SPEC.md §11f).
+
+Every order needs evidence: a photo checked by the keyholder, a trainer
+result, a pulse count or a timed reply in chat. Nothing is taken on trust.
+Physical orders (dress, poses, photos) are given only in the lock window,
+20:00-22:30 and 06:30-07:30; week messages may come at any time outside
+22:30-06:30. "Not safe" always cancels an order for free.
+
+State is kept in ~/.vk_orders.json (VK_ORDERS to override, 0600).
+
+    python3 vk_orders.py plan-night [--date YYYY-MM-DD]   # inspection times, skirt changes
+    python3 vk_orders.py request lockin|spot|late|morning [--speak]
+        A photo order: code word, where it is written, pose, view, and
+        sometimes fingers, an object, a screen or a timed hold. Prints the
+        order and its id; --speak also says it on "VK voice" (evening only).
+    python3 vk_orders.py hold ID [--speak]    # after 5 min: the second word of a timed hold
+    python3 vk_orders.py result ID passed|failed|missed|not-safe
+    python3 vk_orders.py ack add --kind KIND --deadline ISO   # an order answered in chat
+    python3 vk_orders.py ack ID done|missed|not-safe
+    python3 vk_orders.py due                  # open orders past their deadline
+    python3 vk_orders.py debt [--apply]       # debt from orders not yet added to the plan
+    python3 vk_orders.py week --start YYYY-MM-DD --days N --nights D1,D2 --last good|mixed|bad
+        Week messages (JSON) for the trainee's private calendar: hints,
+        enticements, praise or scorn, attendance orders, acknowledgements
+        and one serial chapter a day.
+    python3 vk_orders.py story good|mixed|bad [--speak]   # a bedtime story (before 22:30)
+"""
+
+import argparse
+import datetime as dt
+import json
+import os
+import random
+import secrets
+import subprocess
+import sys
+import time
+from zoneinfo import ZoneInfo
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+STATE = os.environ.get("VK_ORDERS", os.path.expanduser("~/.vk_orders.json"))
+NIGHT = os.environ.get("VK_NIGHT_CONFIG", os.path.join(HERE, "night.json"))
+BANK = json.load(open(os.path.join(HERE, "phrases.json")))["moments"]
+STORIES = json.load(open(os.path.join(HERE, "stories.json")))
+TZ = ZoneInfo("Europe/London")
+
+DEADLINE_MIN = {"lockin": 5, "spot": 10, "late": 10, "morning": 10}
+DEBT_MIN = {"photo": 30, "ack": 15}
+QUIET = (dt.time(22, 30), dt.time(6, 30))     # nothing sent in between
+
+CODE_WORDS = ["velvet", "scarlet", "marble", "harbour", "ribbon", "lantern", "orchid", "cobalt",
+              "saffron", "willow", "ember", "quartz", "juniper", "falcon", "linen", "copper",
+              "meadow", "pearl", "thistle", "onyx", "satin", "garnet", "heron", "amber", "violet",
+              "cinder", "lagoon", "sable", "tulip", "pewter", "raven", "silk", "clover", "ivory",
+              "plum", "comet", "fennel", "glacier", "mulberry", "shingle"]
+
+# (text, items it needs from night.json "outfit"). Never explicit: outfit,
+# pose and proof only.
+PLACES = [("written on a sheet of paper in your gloved hand", {"gloves"}),
+          ("written on paper in your hand", set()),
+          ("written on your thigh just above the stocking top", {"stockings"}),
+          ("on paper tucked into your stocking top", {"stockings"}),
+          ("on paper tucked into the top of your corset", {"corset"}),
+          ("on paper held between your teeth", set()),
+          ("on paper on the floor in front of you", set()),
+          ("on paper tucked into your boot", {"boots"})]
+VIEWS_STAND = [("full length in the mirror", set()),
+               ("from behind in the mirror, seams straight", {"stockings"}),
+               ("your back in the mirror, corset lacing in shot", {"corset"}),
+               ("close up of your feet and heels, word in shot", set()),
+               ("from the side in the mirror, posture straight", set()),
+               ("waist down, suspender clasps in shot", {"suspenders"})]
+VIEWS_KNEEL = [("full length in the mirror", set()),
+               ("from above, looking down at you", set()),
+               ("from the side in the mirror, back straight", set()),
+               ("close up of your gloved hands and the word", {"gloves"})]
+POSES_STAND = ["standing, hands behind your back", "standing against the wall, heels together",
+               "standing, one foot on a chair", "standing, hands on your head",
+               "standing, knees together, hands at your sides"]
+POSES_KNEEL = ["kneeling, hands on your thighs", "kneeling, knees apart, hands behind your back",
+               "kneeling, sitting back on your heels, hands in your lap",
+               "kneeling upright, hands clasped behind your neck"]
+OBJECTS = ["with something red in the shot", "holding a spoon", "with the TV remote in the shot",
+           "with a book in the shot", "with a mug in the shot", "with something blue in the shot",
+           "holding a hairbrush", "with a clock showing the time in the shot"]
+SCREENS = {"evening": ["with the trainer's screen in the shot", "with the Lockbox display in the shot"],
+           "morning": ["with the Lockbox display in the shot"]}
+
+
+def now():
+    return dt.datetime.now(TZ)
+
+
+def quiet(t):
+    return t.time() >= QUIET[0] or t.time() < QUIET[1]
+
+
+def load():
+    try:
+        with open(STATE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {"seq": 0, "open": {}, "log": [], "debt": [], "night": {}, "serial": 0, "words": []}
+
+
+def save(s):
+    with open(STATE, "w") as f:
+        json.dump(s, f, indent=1)
+    os.chmod(STATE, 0o600)
+
+
+def outfit():
+    try:
+        return set(json.load(open(NIGHT)).get("outfit", []))
+    except (OSError, ValueError):
+        return set()
+
+
+def footwear(items):
+    return "boots" if "boots" in items else "heels"
+
+
+def pick(r, options, items):
+    return r.choice([t for t, need in options if need <= items])
+
+
+def line(r, moment, **v):
+    sec = BANK[moment]
+    return r.choice(sec.get("any", [])).format(**v)
+
+
+def new_word(r, s):
+    word = r.choice([w for w in CODE_WORDS if w not in s.get("words", [])[-15:]])
+    s.setdefault("words", []).append(word)
+    s["words"] = s["words"][-30:]
+    return word
+
+
+def speak(text):
+    subprocess.run([sys.executable, os.path.join(HERE, "vk_events.py"), "speak", "--text", text, "--live"],
+                   capture_output=True, text=True, timeout=60)
+
+
+def cmd_plan_night(a, s):
+    """Inspection times and skirt changes for one night (secret from the trainee)."""
+    r = random.Random(secrets.randbits(32))
+    day = dt.date.fromisoformat(a.date) if a.date else now().date()
+    at = lambda d, h, m: dt.datetime.combine(d, dt.time(h, m), TZ).isoformat()
+    slots = [{"kind": "lockin", "at": at(day, 20, 0)}]
+    for _ in range(r.randint(1, 2)):
+        mins = r.randint(35, 115)                   # 20:35-21:55
+        slots.append({"kind": "spot", "at": at(day, 20 + mins // 60, mins % 60)})
+    if r.random() < 0.5:
+        slots.append({"kind": "late", "at": at(day, 22, r.randint(5, 20))})
+    nxt = day + dt.timedelta(days=1)
+    slots.append({"kind": "morning", "at": at(nxt, 6, r.randint(35, 59)) if r.random() < 0.6
+                  else at(nxt, 7, r.randint(0, 15))})
+    slots.sort(key=lambda x: x["at"])
+    changes = r.sample(range(1, len(slots)), k=min(len(slots) - 1, r.randint(1, 3)))
+    for i in changes:
+        slots[i]["skirt_change"] = True
+    s["night"] = {"date": day.isoformat(), "skirt": r.random() < 0.5, "footwear_on": True, "slots": slots}
+    print(f"night {day}: starts {'with' if s['night']['skirt'] else 'without'} the skirt")
+    for x in slots:
+        print(x["at"][11:16], x["kind"], "+ skirt change" if x.get("skirt_change") else "")
+
+
+def build(r, s, kind, items):
+    n = s.setdefault("night", {})
+    window = "morning" if kind == "morning" else "evening"
+    parts, outfit_now = [], set(items)
+    slot = next((x for x in n.get("slots", []) if x["kind"] == kind and not x.get("used")), None)
+    if slot:
+        slot["used"] = True
+    if kind == "lockin":
+        parts.append("Skirt on for lock-in." if n.get("skirt") else "No skirt at lock-in.")
+    elif slot and slot.get("skirt_change"):
+        n["skirt"] = not n.get("skirt", False)
+        parts.append(line(r, "skirt_on_order" if n["skirt"] else "skirt_off_order"))
+    if n.get("skirt"):
+        outfit_now.add("skirt")
+    shoes = footwear(items)
+    if r.random() < 0.5:
+        pose = r.choice(POSES_KNEEL)
+        view = pick(r, VIEWS_KNEEL, outfit_now)
+        if r.random() < 0.5:
+            parts.append(f"Take your {shoes} off and kneel in your stockings.")
+            n["footwear_on"] = False
+        elif not n.get("footwear_on", True):
+            parts.append(f"{shoes.capitalize()} back on first.")
+            n["footwear_on"] = True
+    else:
+        pose = r.choice(POSES_STAND)
+        view = pick(r, VIEWS_STAND, outfit_now)
+        if not n.get("footwear_on", True):
+            parts.append(f"{shoes.capitalize()} back on. You never stand without them.")
+            n["footwear_on"] = True
+    word = new_word(r, s)
+    place = pick(r, PLACES, items if n.get("footwear_on", True) else items - {"boots"})
+    parts.append(f"Photo within {DEADLINE_MIN[kind]} minutes. Code word: {word}, {place}.")
+    parts.append(f"Pose: {pose}. View: {view}.")
+    extra = {}
+    if r.random() < 0.5:
+        extra["fingers"] = r.randint(1, 5)
+        parts.append(f"Hold up {extra['fingers']} finger{'s' if extra['fingers'] > 1 else ''} with your free hand.")
+    if r.random() < 0.3:
+        parts.append(r.choice(OBJECTS).capitalize() + ".")
+    if r.random() < (0.25 if window == "evening" else 0.4):
+        parts.append(r.choice(SCREENS[window]).capitalize() + ".")
+    if kind == "spot" and r.random() < 0.25:
+        extra["hold_word"] = new_word(r, s)
+        parts.append("Then hold that pose. In five minutes I'll give you a second word for a second photo.")
+    expect = {"word": word, "place": place, "pose": pose, "view": view,
+              "skirt": bool(n.get("skirt")), "footwear_on": n.get("footwear_on", True), **extra}
+    return " ".join(parts), expect
+
+
+def cmd_request(a, s):
+    t = now()
+    if quiet(t) or not (dt.time(20, 0) <= t.time() < dt.time(22, 30) or dt.time(6, 30) <= t.time() < dt.time(7, 30)):
+        sys.exit("outside the lock window: no physical orders")
+    r = random.Random(secrets.randbits(32))
+    text, expect = build(r, s, a.kind, outfit())
+    s["seq"] = s.get("seq", 0) + 1
+    oid = f"p{s['seq']}"
+    deadline = t + dt.timedelta(minutes=DEADLINE_MIN[a.kind])
+    call = line(r, "morning_inspection" if a.kind == "morning" else "inspection_call")
+    s.setdefault("open", {})[oid] = {"type": "photo", "kind": a.kind, "sent": t.isoformat(),
+                                     "deadline": deadline.isoformat(), "expect": expect}
+    full = f"{call} {text}"
+    print(f"{oid} deadline {deadline:%H:%M}")
+    print(full)
+    if a.speak:
+        speak(full)
+
+
+def cmd_hold(a, s):
+    o = s["open"].get(a.id) or sys.exit("no such order")
+    word = o["expect"].get("hold_word") or sys.exit("not a timed hold")
+    time.sleep(a.wait)
+    text = random.choice(BANK["hold_second"]["any"]).format(word=word)
+    o["hold_sent"] = now().isoformat()
+    print(text)
+    if a.speak:
+        speak(text)
+
+
+def add_debt(s, minutes, why):
+    s.setdefault("debt", []).append({"at": now().isoformat(), "min": minutes, "why": why, "applied": False})
+
+
+def close(s, oid, result, debt):
+    o = s["open"].pop(oid, None) or sys.exit("no such open order")
+    if result in ("failed", "missed"):
+        add_debt(s, debt, f"{o.get('kind', o['type'])} {result}")
+    o.update(result=result, closed=now().isoformat())
+    s.setdefault("log", []).append({"id": oid, **o})
+    moment = {"photo": {"passed": "inspection_passed", "failed": "inspection_failed",
+                        "missed": "inspection_missed"}}.get(o["type"], {}).get(result)
+    print(f"{oid} {result}" + (f": +{debt} min debt" if result in ("failed", "missed") else ""))
+    if result == "not-safe":
+        moment = "not_safe_ack"
+    if moment:
+        print(f"voice: vk_voice.py {moment}")
+
+
+def cmd_result(a, s):
+    close(s, a.id, a.result, DEBT_MIN["photo"])
+
+
+def cmd_ack(a, s):
+    if a.action == "add":
+        s["seq"] = s.get("seq", 0) + 1
+        oid = f"a{s['seq']}"
+        s.setdefault("open", {})[oid] = {"type": "ack", "kind": a.kind, "sent": now().isoformat(),
+                                         "deadline": a.deadline}
+        print(oid)
+    else:
+        close(s, a.action, {"done": "passed"}.get(a.result, a.result), DEBT_MIN["ack"])
+
+
+def cmd_due(a, s):
+    t = now()
+    late = [(k, o) for k, o in s.get("open", {}).items() if dt.datetime.fromisoformat(o["deadline"]) < t]
+    for k, o in late:
+        print(k, o["type"], o["kind"], "deadline", o["deadline"][11:16])
+    if not late:
+        print("nothing overdue")
+
+
+def cmd_debt(a, s):
+    new = [d for d in s.get("debt", []) if not d["applied"]]
+    print(f"{sum(d['min'] for d in new)} min of order debt not yet in the plan ({len(new)} items)")
+    if a.apply:
+        for d in new:
+            d["applied"] = True
+
+
+def serial_chapter(s, grade):
+    chs = STORIES["serial"]["chapters"]
+    i = s.get("serial", 0) % len(chs)
+    s["serial"] = i + 1
+    return chs[i]["good" if grade == "good" else "bad"]
+
+
+def cmd_week(a, s):
+    """Messages for the trainee's private calendar (no physical orders)."""
+    r = random.Random(secrets.randbits(32))
+    nights = {dt.date.fromisoformat(x) for x in a.nights.split(",") if x}
+    start = dt.date.fromisoformat(a.start)
+    out = []
+    names = lambda d: "Tonight" if d == day else d.strftime("%A")
+    for i in range(a.days):
+        day = start + dt.timedelta(days=i)
+        upcoming = sorted(n for n in nights if n >= day)
+        nxt = upcoming[0] if upcoming else None
+        after = (day - dt.timedelta(days=1)) in nights
+        first = dt.time(8, 0) if i else max(dt.time(8, 0), (now() + dt.timedelta(minutes=20)).time())
+        last = dt.time(19, 30) if day in nights else dt.time(22, 0)
+        if first >= last:
+            continue
+        span = (dt.datetime.combine(day, last) - dt.datetime.combine(day, first)).seconds // 60
+        times = sorted(r.sample(range(span), k=min(span, r.randint(2, 4))))
+        times = [dt.datetime.combine(day, first, TZ) + dt.timedelta(minutes=m) for m in times]
+        kinds = []
+        if after:
+            kinds.append({"good": "week_praise", "bad": "week_scorn"}.get(a.last, r.choice(["week_praise", "week_scorn"])))
+        if nxt:
+            kinds.append(r.choice(["week_hint", "week_entice"]))
+        if nxt == day:
+            kinds.append("week_order_attendance")
+        if a.last != "good":
+            kinds.append("week_ridicule")
+        kinds.append("serial")
+        if r.random() < 0.6:
+            kinds.append("week_order_ack")
+        r.shuffle(kinds)
+        kinds.sort(key=lambda k: k != "week_order_attendance")   # never dropped
+        kinds = kinds[:len(times)]
+        for t, k in zip(times, kinds):
+            if k == "week_order_attendance":
+                t = min(t, dt.datetime.combine(day, dt.time(17, 0), TZ))
+            v = {"night": names(nxt) if nxt else "Your next night", "deadline": ""}
+            if k in ("week_order_attendance", "week_order_ack"):
+                dl = dt.datetime.combine(day, dt.time(18, 30), TZ) if k == "week_order_attendance" \
+                    else t + dt.timedelta(minutes=30)
+                v["deadline"] = dl.strftime("%H:%M")
+                v["deadline_iso"] = dl.isoformat()
+            text = serial_chapter(s, a.last) if k == "serial" else line(r, k, **v)
+            label = {"serial": "a chapter", "week_order_attendance": "an order",
+                     "week_order_ack": "an order"}.get(k, "a note")
+            out.append({"at": t.isoformat(), "kind": k, "title": f"Keyholder: {label}", "text": text,
+                        **({"deadline": v["deadline_iso"]} if "deadline_iso" in v else {})})
+    out.sort(key=lambda x: x["at"])
+    print(json.dumps(out, indent=1, ensure_ascii=False))
+
+
+def cmd_story(a, s):
+    t = now()
+    if a.speak and quiet(t):
+        sys.exit("after 22:30: no story")
+    st = s.setdefault("stories", {})
+    pool = STORIES["bedtime"][a.grade]
+    used = [u for u in st.get(a.grade, []) if any(x["title"] == u for x in pool)]
+    left = [x for x in pool if x["title"] not in used]
+    if not left:                                   # every story told: start again
+        used, left = [], pool
+    story = random.choice(left)
+    st[a.grade] = used + [story["title"]]
+    save(s)
+    print(f"story: {story['title']}")
+    if not a.speak:
+        return
+    speak(random.choice(BANK["story_intro"]["any"]))
+    time.sleep(4)
+    for p in story["paragraphs"]:
+        speak(p)
+        time.sleep(len(p.split()) / 2.6 + 2)      # Chrome OS voice: about 2.6 words a second
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    pn = sub.add_parser("plan-night")
+    pn.add_argument("--date")
+    rq = sub.add_parser("request")
+    rq.add_argument("kind", choices=list(DEADLINE_MIN))
+    rq.add_argument("--speak", action="store_true")
+    hd = sub.add_parser("hold")
+    hd.add_argument("id")
+    hd.add_argument("--wait", type=int, default=300)
+    hd.add_argument("--speak", action="store_true")
+    rs = sub.add_parser("result")
+    rs.add_argument("id")
+    rs.add_argument("result", choices=["passed", "failed", "missed", "not-safe"])
+    ak = sub.add_parser("ack")
+    ak.add_argument("action", help="add, or an order id")
+    ak.add_argument("result", nargs="?", choices=["done", "missed", "not-safe"])
+    ak.add_argument("--kind", default="ack")
+    ak.add_argument("--deadline")
+    sub.add_parser("due")
+    db = sub.add_parser("debt")
+    db.add_argument("--apply", action="store_true")
+    wk = sub.add_parser("week")
+    wk.add_argument("--start", required=True)
+    wk.add_argument("--days", type=int, default=7)
+    wk.add_argument("--nights", default="")
+    wk.add_argument("--last", choices=["good", "mixed", "bad"], default="mixed")
+    sy = sub.add_parser("story")
+    sy.add_argument("grade", choices=["good", "mixed", "bad"])
+    sy.add_argument("--speak", action="store_true")
+    a = p.parse_args()
+    s = load()
+    {"plan-night": cmd_plan_night, "request": cmd_request, "hold": cmd_hold, "result": cmd_result,
+     "ack": cmd_ack, "due": cmd_due, "debt": cmd_debt, "week": cmd_week, "story": cmd_story}[a.cmd](a, s)
+    save(s)
+
+
+if __name__ == "__main__":
+    main()

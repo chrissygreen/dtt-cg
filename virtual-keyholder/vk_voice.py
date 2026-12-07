@@ -6,11 +6,12 @@ Repetition is kept to a minimum with shuffle bags that persist across nights
 used again, and a refilled bag never starts with one of the lines used last.
 Openers and closers (framed moments only) have bags of their own, so the
 same line rarely sounds the same twice. The night's mood comes from
-vk_rules.py's state. Nothing is spoken after 22:30.
+vk_rules.py's state. Nothing is spoken 22:30-06:30.
 
 Wardrobe lines are used only for the items listed in night.json (private,
 not committed): {"outfit": ["chastity", "corset", "stockings", "suspenders",
-"panties", "gloves", "heels", "boots"]}. They sometimes replace a tease between
+"panties", "gloves", "heels", "boots"]}; the skirt is on or off as
+vk_orders.py last ordered. They sometimes replace a tease between
 sessions, a punishment taunt or a pacing order, and sometimes follow the
 lock-in line. {"voice": {"enabled": false}} in night.json silences the voice.
 
@@ -38,7 +39,8 @@ BANK = json.load(open(os.path.join(HERE, "phrases.json")))
 STATE = os.environ.get("VK_VOICE_STATE", os.path.expanduser("~/.vk_voice_state.json"))
 RULES_STATE = os.environ.get("VK_STATE", os.path.expanduser("~/.vk_state.json"))
 NIGHT = os.environ.get("VK_NIGHT_CONFIG", os.path.join(HERE, "night.json"))
-QUIET_FROM = dt.time(22, 30)
+QUIET_FROM, QUIET_UNTIL = dt.time(22, 30), dt.time(6, 30)
+ORDERS = os.environ.get("VK_ORDERS", os.path.expanduser("~/.vk_orders.json"))
 P_OPENER, P_CLOSER = 0.35, 0.25
 # Chance that a wardrobe line replaces (or, for lock_in, follows) the line.
 P_WARDROBE = {"between_tease": 0.4, "punish_mid": 0.25, "paced_order": 0.2, "lock_in": 0.5,
@@ -65,8 +67,19 @@ def night():
         return {}
 
 
+def skirt_item():
+    """'skirt' or 'no_skirt' while vk_orders.py has a night planned, else None."""
+    try:
+        n = json.load(open(ORDERS)).get("night", {})
+    except (OSError, ValueError):
+        return None
+    if n.get("date") in (dt.date.today().isoformat(), (dt.date.today() - dt.timedelta(days=1)).isoformat()):
+        return "skirt" if n.get("skirt") else "no_skirt"
+    return None
+
+
 def wardrobe_pool():
-    items = night().get("outfit", [])
+    items = night().get("outfit", []) + [x for x in [skirt_item()] if x]
     w = BANK["moments"]["wardrobe"]
     lines = [x for i in items for x in w["_by_item"].get(i, [])]
     return lines + (w["_outfit"] if lines else [])
@@ -139,8 +152,9 @@ def say(moment, live=False, **values):
     if not night().get("voice", {}).get("enabled", True):
         print(f"voice: off tonight ({moment})")
         return False
-    if live and dt.datetime.now(ZoneInfo("Europe/London")).time() >= QUIET_FROM:
-        print(f"voice: quiet after 22:30 ({moment})")
+    t = dt.datetime.now(ZoneInfo("Europe/London")).time()
+    if live and (t >= QUIET_FROM or t < QUIET_UNTIL):
+        print(f"voice: quiet 22:30-06:30 ({moment})")
         return False
     try:
         state = json.load(open(STATE))

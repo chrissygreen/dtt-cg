@@ -157,7 +157,9 @@ VOICE_ONLY = {"kit_check_correct", "kit_check_wrong", "kit_check_failed", "kit_o
               "exchange_accepted", "exchange_declined", "redemption_start", "done_for_tonight",
               "segment_good", "segment_weak", "paced_order", "distraction_tease", "streak_up",
               "streak_broken", "emergency_unlock", "mood_reveal", "wardrobe", "between_tease",
-              "throat_hold", "throat_tease", "throat_good", "throat_weak", "throat_pace"}
+              "throat_hold", "throat_tease", "throat_good", "throat_weak", "throat_pace",
+              "inspection_passed", "inspection_failed", "inspection_missed", "not_safe_ack",
+              "skirt_on_order", "skirt_off_order"}
 
 
 def glow_seconds(grade):
