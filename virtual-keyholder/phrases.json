@@ -1377,12 +1377,12 @@
       "any": [
         "Clamps on. Both. Now.",
         "Get the clamps. On. Feel them bite.",
-        "Clamps on, and let the string hang where I can see it.",
+        "Clamps on, and let the strings hang where I can see them.",
         "Put the clamps on. You'll wear them until I say otherwise.",
-        "Clamps. Now. Don't be gentle with yourself.",
+        "Clamps. Now. One, then the other.",
         "On with the clamps. Something to think about while you work.",
         "Clamps on. Every stroke, you'll feel them.",
-        "I want the clamps on. Tug the string once, so you know they're there."
+        "I want the clamps on. Tug each string once, so you know they're there."
       ],
       "strict": [
         "Clamps on. No fuss."
@@ -1428,10 +1428,44 @@
     },
     "clamps_tug": {
       "any": [
-        "Tug the string. Twice.",
-        "Pull the string gently. Feel that?",
-        "Give the string a sharp tug. Now.",
-        "Lift the string and hold it. Ten seconds."
+        "Tug the strings. Twice.",
+        "Pull one string gently. Now the other.",
+        "Give each string a sharp tug. Now.",
+        "Lift both strings and hold them. Ten seconds.",
+        "Left string. Tug. Right string. Tug."
+      ]
+    },
+    "heels_off_session": {
+      "any": [
+        "Your {shoes} come off for this one. Leave them where you can see them.",
+        "Take your {shoes} off. You'll train in your stockings.",
+        "No {shoes} this time. Let's see how you manage without them.",
+        "Off with the {shoes}. This session, you're barefoot."
+      ]
+    },
+    "tiptoe_order": {
+      "any": [
+        "Don't touch the trainer. It stays where it is. Up on your toes.",
+        "Leave the height alone. Tiptoes.",
+        "No adjusting. You'll reach it on your toes, or not at all.",
+        "The trainer stays at heel height. Rise up and reach it.",
+        "On your toes. If you can't reach, stretch."
+      ]
+    },
+    "trainer_lower_allowed": {
+      "any": [
+        "You may lower the trainer. Once. Get it right.",
+        "Lower the trainer to fit. Don't fiddle with it after.",
+        "Adjust the height now. Then leave it alone.",
+        "I'll be kind. Lower it to suit."
+      ]
+    },
+    "tiptoe_release": {
+      "any": [
+        "Flat feet. You may come down.",
+        "Heels down. Breathe.",
+        "That's enough tiptoe. Stand flat.",
+        "Down off your toes. For now."
       ]
     }
   }

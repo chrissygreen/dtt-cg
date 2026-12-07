@@ -203,7 +203,7 @@ def handle(event, a, r):
         r.say("attempt_failed")
         if r.live and random.random() < 0.35:          # clamps for the punishment (caps in vk_orders)
             subprocess.run([sys.executable, os.path.join(HERE, "vk_orders.py"), "clamps", "on",
-                            "--proof", "--speak", "--minutes", "10"], capture_output=True, timeout=60)
+                            "--proof", "--speak", "--minutes", "6"], capture_output=True, timeout=60)
         r.play("verdict", passed=False, wait=RUNTIME["verdict_fail"])
         every = 2 if harsh else 3
         if a.evening_fails >= every and a.evening_fails % every == 0:

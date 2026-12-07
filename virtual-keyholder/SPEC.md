@@ -1139,21 +1139,30 @@ ordered with a photo.
 Photos are never explicit: outfit, pose and proof only. Deadlines: 5 minutes
 at lock-in, 10 otherwise. A failed or missed photo adds 30 minutes of debt.
 
-**Nipple clamps** (string clamps; night.json `"kit": ["clamps"]`), ordered
+**Nipple clamps** (two strong clamps with strings, not joined; night.json
+`"kit": ["clamps"]`), ordered
 by `vk_orders.py clamps on`:
 - When: with the 3-minute heads-up before about a third of sessions (off
   when the run ends), and for about a third of failed-attempt punishments.
-- Proof: a photo within 5 minutes, code word on paper, the string pulled
+- Proof: a photo within 5 minutes, code word on paper, both strings pulled
   taut in a gloved hand, neck to waist, face out of shot. A missed or wrong
   photo costs 30 minutes like any other.
-- Caps: at most 15 minutes on (10 for a punishment), at least 10 minutes
-  off between, 3 times a night, never on after 22:25. Every "on" starts
+- Caps (strong clamps): at most 10 minutes on (6 for a punishment), at
+  least 15 minutes off between, 3 times a night, never on after 22:25. Every "on" starts
   its own timer that orders them off. Taking them off early (numbness,
   white tips, "not safe") is never penalised.
 - While they are on, some pacing, hold and punishment lines become a tug
-  on the string. Nipple play ("pinch and twist while you hold that depth")
+  on the strings. Nipple play ("pinch and twist while you hold that depth")
   stands in for some lines in sessions and punishments at three levels; it
   cannot be evidenced, so it is never penalised.
+
+**Heels off for a session** (`vk_orders.py feet off`, with the heads-up
+before about a quarter of sessions): the trainer is mounted at heel
+height. At random the trainee may lower it once, or must leave it and
+train on tiptoe until told to stand flat (6–12 minutes in). Proof: a photo
+within 3 minutes of the heels beside stockinged feet and the trainer's
+mount, code word on the floor, face out. Heels go back on when the run
+ends. Coming down off the toes to keep balance is never penalised.
 
 **Other evidence:** "ten strokes now" on the trainer (STANDBY run
 timestamps), the pulse count (§11c), Lockbox status from the API.

@@ -138,6 +138,17 @@ def clamps(action, *args):
 
 
 P_CLAMPS_SESSION = 0.35   # clamps ordered on with the heads-up, off when the run ends
+P_FEET_SESSION = 0.25     # heels off with the heads-up (tiptoes or a lowered trainer)
+
+
+def feet(action, *args):
+    if DRY:
+        say(f"FEET {action} (dry run)")
+        return
+    r = subprocess.run([sys.executable, os.path.join(HERE, "vk_orders.py"), "feet", action, *args],
+                       capture_output=True, text=True, timeout=60)
+    say(f"FEET {action}: " + ((r.stdout or r.stderr).strip().splitlines() or ["?"])[0])
+    return r.stdout
 
 
 def sleep_until(when):
@@ -152,13 +163,25 @@ def cmd_arm(a):
         sleep_until(due - dt.timedelta(minutes=a.warn_min))
         alert("session_warning")                      # A1, 2 rings: get ready
         if __import__("random").random() < P_CLAMPS_SESSION:
-            clamps("on", "--proof", "--speak", "--minutes", "15")
+            clamps("on", "--proof", "--speak", "--minutes", "10")
+        if __import__("random").random() < P_FEET_SESSION:
+            feet("off", "--speak")
     sleep_until(due)
     if write_slot(a.session, "SESSION"):
         alert("session_due")                          # A1, 5 rings: start now
         say(f"ARMED at {now().isoformat()}")
     else:
         sys.exit(1)
+
+
+def feet_back(a):
+    """Heels back on after a heels-off session."""
+    try:
+        n = json.load(open(os.environ.get("VK_ORDERS", os.path.expanduser("~/.vk_orders.json")))).get("night", {})
+    except (OSError, ValueError):
+        return
+    if n.get("footwear_on") is False:
+        feet("on", "--speak")
 
 
 def cmd_watch(a):
@@ -223,6 +246,7 @@ def cmd_watch(a):
             if cur and len(cur.get("TrainerSegment") or []) >= expected:
                 say(f"COMPLETE run {run_id}")
                 clamps("off", "--speak")
+                feet_back(a)
                 return
         t = now()
         window = dt.timedelta(minutes=a.window)
@@ -236,6 +260,7 @@ def cmd_watch(a):
         if run_id is not None and t > started + planned + GRACE:
             say(f"ABANDONED run {run_id}")
             clamps("off", "--speak")
+            feet_back(a)
             return
         time.sleep(a.poll)
 

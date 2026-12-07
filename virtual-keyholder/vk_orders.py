@@ -26,12 +26,17 @@ State is kept in ~/.vk_orders.json (VK_ORDERS to override, 0600).
         chapter a day.
     python3 vk_orders.py story good|mixed|bad [--speak]   # a bedtime story (before 22:30)
     python3 vk_orders.py clamps on [--minutes N] [--proof] [--speak]
-        Nipple clamps on (night.json "kit": ["clamps"]), within the caps:
-        at most 15 minutes on, 10 off between, 3 times a night, off by
-        22:25. Starts its own timer that orders them off. --proof adds a
-        photo order (the string held taut, neck to waist, face out).
+        Nipple clamps on (night.json "kit": ["clamps"]: two strong clamps,
+        not joined), within the caps: at most 10 minutes on, 15 off
+        between, 3 times a night, off by 22:25. Starts its own timer that
+        orders them off. --proof adds a photo order (both strings held
+        taut, neck to waist, face out).
     python3 vk_orders.py clamps off [--speak]  # order them off now (never penalised)
     python3 vk_orders.py clamps allowed        # exit 0 if they may go on now
+    python3 vk_orders.py feet off [--speak]    # heels off for the next session, photo proof;
+        at random the trainer may be lowered, or stays at heel height
+        (tiptoes, for 6-12 minutes, then flat feet are allowed)
+    python3 vk_orders.py feet on [--speak]     # heels back on after the session
 """
 
 import argparse
@@ -55,7 +60,8 @@ TZ = ZoneInfo("Europe/London")
 
 DEADLINE_MIN = {"lockin": 5, "spot": 10, "late": 10}
 DEBT_MIN = {"photo": 30, "ack": 15}
-CLAMPS = {"max_on_min": 15, "rest_min": 10, "max_per_night": 3, "off_by": dt.time(22, 25)}
+CLAMPS = {"max_on_min": 10, "rest_min": 15, "max_per_night": 3, "off_by": dt.time(22, 25)}
+P_TIPTOE = 0.5      # heels-off session: trainer left high (tiptoes) rather than lowered
 QUIET = (dt.time(22, 30), dt.time(6, 30))     # nothing sent in between
 
 CODE_WORDS = ["velvet", "scarlet", "marble", "harbour", "ribbon", "lantern", "orchid", "cobalt",
@@ -427,8 +433,8 @@ def cmd_clamps(a, s):
             dl = t + dt.timedelta(minutes=5)
             s.setdefault("open", {})[oid] = {"type": "photo", "kind": "clamps", "sent": t.isoformat(),
                                              "deadline": dl.isoformat(), "expect": {
-                                                 "word": word, "view": "neck to waist, the string held taut in a gloved hand, clamps on, face out of the shot"}}
-            text += (f" Photo within 5 minutes: code word {word} on paper, the string pulled taut in your"
+                                                 "word": word, "view": "neck to waist, both strings held taut in a gloved hand, clamps on, face out of the shot"}}
+            text += (f" Photo within 5 minutes: code word {word} on paper, both strings pulled taut in your"
                      " gloved hand, neck to waist, face out of the shot.")
             print(f"{oid} deadline {dl:%H:%M}")
         print(f"clamps on until {end:%H:%M}")
@@ -460,6 +466,55 @@ def cmd_clamps(a, s):
     save(s)
     if a.speak:
         speak(text)
+
+
+def cmd_feet(a, s):
+    """Heels off for a standing session. The trainer is mounted for heel
+    height: at random the trainee may lower it, or must leave it and train
+    on tiptoe until told to stand flat. Losing balance is never penalised."""
+    t, n = now(), s.setdefault("night", {})
+    if not dt.time(20, 0) <= t.time() < dt.time(22, 30):
+        sys.exit("outside the session window")
+    r = random.Random(secrets.randbits(32))
+    shoes = footwear(outfit())
+    if a.action == "on":
+        n["footwear_on"] = True
+        text = line(r, "footwear_on_order")
+        print(text)
+        save(s)
+        if a.speak:
+            speak(text)
+        return
+    if a.action == "flat":
+        time.sleep(a.after)
+        text = line(r, "tiptoe_release")
+        print(text)
+        if a.speak:
+            speak(text)
+        return
+    tiptoe = r.random() < P_TIPTOE
+    n["footwear_on"] = False
+    word = new_word(r, s)
+    s["seq"] = s.get("seq", 0) + 1
+    oid = f"p{s['seq']}"
+    dl = t + dt.timedelta(minutes=3)
+    s.setdefault("open", {})[oid] = {"type": "photo", "kind": "feet", "sent": t.isoformat(),
+                                     "deadline": dl.isoformat(), "expect": {
+                                         "word": word, "tiptoe": tiptoe,
+                                         "view": f"{shoes} off beside you, stockinged feet and the trainer's mount in shot, face out"}}
+    text = (f"{line(r, 'heels_off_session', shoes=shoes)} "
+            f"{line(r, 'tiptoe_order' if tiptoe else 'trainer_lower_allowed')} "
+            f"Photo within 3 minutes: your {shoes} beside your stockinged feet, the trainer's mount in shot, "
+            f"code word {word} on paper on the floor, face out of the shot.")
+    print(f"{oid} deadline {dl:%H:%M}; {'tiptoe' if tiptoe else 'may lower'}")
+    print(text)
+    save(s)
+    if a.speak:
+        speak(text)
+    if tiptoe:
+        subprocess.Popen([sys.executable, os.path.abspath(__file__), "feet", "flat",
+                          "--after", str(r.randint(360, 720))] + (["--speak"] if a.speak else []),
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
 
 def main():
@@ -498,11 +553,15 @@ def main():
     cl.add_argument("--minutes", type=int, default=12)
     cl.add_argument("--proof", action="store_true")
     cl.add_argument("--speak", action="store_true")
+    ft = sub.add_parser("feet")
+    ft.add_argument("action", choices=["off", "on", "flat"])
+    ft.add_argument("--after", type=int, default=480)
+    ft.add_argument("--speak", action="store_true")
     a = p.parse_args()
     s = load()
     {"plan-night": cmd_plan_night, "request": cmd_request, "hold": cmd_hold, "result": cmd_result,
      "ack": cmd_ack, "due": cmd_due, "debt": cmd_debt, "week": cmd_week, "story": cmd_story,
-     "clamps": cmd_clamps}[a.cmd](a, s)
+     "clamps": cmd_clamps, "feet": cmd_feet}[a.cmd](a, s)
     save(s)
 
 
