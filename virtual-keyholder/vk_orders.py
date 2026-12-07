@@ -369,7 +369,9 @@ def cmd_week(a, s):
         upcoming = sorted(n for n in nights if n >= day)
         nxt = upcoming[0] if upcoming else None
         after = (day - dt.timedelta(days=1)) in nights
-        first = dt.time(8, 0) if i else max(dt.time(8, 0), (now() + dt.timedelta(minutes=20)).time().replace(second=0, microsecond=0))
+        first = dt.time(8, 0)
+        if day == now().date():                     # today: from 20 minutes from now
+            first = max(first, (now() + dt.timedelta(minutes=20)).time().replace(second=0, microsecond=0))
         last = dt.time(19, 30) if day in nights else dt.time(22, 0)
         if first >= last:
             continue
