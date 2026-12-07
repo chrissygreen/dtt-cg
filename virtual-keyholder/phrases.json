@@ -1,5 +1,5 @@
 {
-  "_about": "Keyholder phrase bank (SPEC.md §11d). Voice: stern and teasing. Spoken by the laptop's 'VK voice'. Never states session contents, length or the hidden goal. Lines are picked by vk_voice.py from 'any' plus the night's mood, without repetition (shuffle bags kept across nights). Openers and closers are added to framed moments at random. {placeholders} are filled by the caller. Week messages (week_*, debrief_*) are written to the trainee's private calendar and the chat, not spoken; orders and inspections follow SPEC.md §11f.",
+  "_about": "Keyholder phrase bank (SPEC.md §11d). Voice: stern and teasing. Spoken by the laptop's 'VK voice'. Never states session contents, length or the hidden goal. Lines are picked by vk_voice.py from 'any' plus the night's mood, without repetition (shuffle bags kept across nights). Openers and closers are added to framed moments at random. {placeholders} are filled by the caller. Week messages (week_*, debrief_*) are written to the trainee's private calendar and the chat, not spoken; they are read only and ask for no action; orders and inspections (session window only) follow SPEC.md §11f.",
   "framed": [
     "attempt_failed",
     "between_tease",
@@ -1275,15 +1275,6 @@
         "Prove you held it. Code word {word}. Photo."
       ]
     },
-    "morning_inspection": {
-      "any": [
-        "Good morning. Inspection before you're released.",
-        "Morning. Show me you slept in uniform.",
-        "Up. Photo inspection, then the debrief.",
-        "Morning inspection. You know the drill.",
-        "Wake up. The box is still locked. Prove the rest of you is as I left it."
-      ]
-    },
     "week_hint": {
       "any": [
         "{night}. I've already planned it. You haven't.",
@@ -1348,23 +1339,6 @@
         "The cage is the only thing about you that's working perfectly.",
         "I described last night to a friend. She asked if you were new.",
         "You try so hard. It's adorable. It isn't enough."
-      ]
-    },
-    "week_order_attendance": {
-      "any": [
-        "{night}, 20:00, in uniform, phone ready for inspection. Confirm in chat by {deadline}: 'Confirmed, Keyholder.'",
-        "You will be locked at 20:00 on {night}. Reply 'Confirmed, Keyholder' in chat by {deadline}.",
-        "Attendance: {night}, 20:00 sharp, uniform, camera. Confirm by {deadline}. Silence costs fifteen minutes.",
-        "Be ready at 20:00 on {night}. I want 'Confirmed, Keyholder' in chat before {deadline}."
-      ]
-    },
-    "week_order_ack": {
-      "any": [
-        "Reply 'Yes, Keyholder' in chat by {deadline}. Late or silent costs fifteen minutes.",
-        "Acknowledge me. 'Yes, Keyholder', in chat, by {deadline}.",
-        "Are you paying attention? Prove it: 'Yes, Keyholder' in chat by {deadline}.",
-        "Two words in chat by {deadline}: 'Yes, Keyholder.' Or fifteen minutes.",
-        "I want to know you're listening. 'Yes, Keyholder' by {deadline}."
       ]
     },
     "debrief_good": {

@@ -2,14 +2,15 @@
 
 Every order needs evidence: a photo checked by the keyholder, a trainer
 result, a pulse count or a timed reply in chat. Nothing is taken on trust.
-Physical orders (dress, poses, photos) are given only in the lock window,
-20:00-22:30 and 06:30-07:30; week messages may come at any time outside
-22:30-06:30. "Not safe" always cancels an order for free.
+Orders (dress, poses, photos, replies) are given only during the session
+window, 20:00-22:30. Everything outside it, the morning after included, is
+read only: messages that ask for no action. Photos never show the face.
+"Not safe" always cancels an order for free.
 
 State is kept in ~/.vk_orders.json (VK_ORDERS to override, 0600).
 
     python3 vk_orders.py plan-night [--date YYYY-MM-DD]   # inspection times, skirt changes
-    python3 vk_orders.py request lockin|spot|late|morning [--speak]
+    python3 vk_orders.py request lockin|spot|late [--speak]
         A photo order: code word, where it is written, pose, view, and
         sometimes fingers, an object, a screen or a timed hold. Prints the
         order and its id; --speak also says it on "VK voice" (evening only).
@@ -20,9 +21,9 @@ State is kept in ~/.vk_orders.json (VK_ORDERS to override, 0600).
     python3 vk_orders.py due                  # open orders past their deadline
     python3 vk_orders.py debt [--apply]       # debt from orders not yet added to the plan
     python3 vk_orders.py week --start YYYY-MM-DD --days N --nights D1,D2 --last good|mixed|bad
-        Week messages (JSON) for the trainee's private calendar: hints,
-        enticements, praise or scorn, attendance orders, acknowledgements
-        and one serial chapter a day.
+        Week messages (JSON, read only) for the trainee's private calendar:
+        hints, enticements, praise or scorn, ridicule and one serial
+        chapter a day.
     python3 vk_orders.py story good|mixed|bad [--speak]   # a bedtime story (before 22:30)
 """
 
@@ -45,7 +46,7 @@ BANK = json.load(open(os.path.join(HERE, "phrases.json")))["moments"]
 STORIES = json.load(open(os.path.join(HERE, "stories.json")))
 TZ = ZoneInfo("Europe/London")
 
-DEADLINE_MIN = {"lockin": 5, "spot": 10, "late": 10, "morning": 10}
+DEADLINE_MIN = {"lockin": 5, "spot": 10, "late": 10}
 DEBT_MIN = {"photo": 30, "ack": 15}
 QUIET = (dt.time(22, 30), dt.time(6, 30))     # nothing sent in between
 
@@ -55,25 +56,24 @@ CODE_WORDS = ["velvet", "scarlet", "marble", "harbour", "ribbon", "lantern", "or
               "cinder", "lagoon", "sable", "tulip", "pewter", "raven", "silk", "clover", "ivory",
               "plum", "comet", "fennel", "glacier", "mulberry", "shingle"]
 
-# (text, items it needs from night.json "outfit"). Never explicit: outfit,
-# pose and proof only.
+# (text, items it needs from night.json "outfit"). Never explicit and never
+# the face: outfit, pose and proof only, framed from the neck down.
 PLACES = [("written on a sheet of paper in your gloved hand", {"gloves"}),
           ("written on paper in your hand", set()),
           ("written on your thigh just above the stocking top", {"stockings"}),
           ("on paper tucked into your stocking top", {"stockings"}),
           ("on paper tucked into the top of your corset", {"corset"}),
-          ("on paper held between your teeth", set()),
           ("on paper on the floor in front of you", set()),
           ("on paper tucked into your boot", {"boots"})]
-VIEWS_STAND = [("full length in the mirror", set()),
+VIEWS_STAND = [("in the mirror, neck down to your heels", set()),
                ("from behind in the mirror, seams straight", {"stockings"}),
                ("your back in the mirror, corset lacing in shot", {"corset"}),
                ("close up of your feet and heels, word in shot", set()),
-               ("from the side in the mirror, posture straight", set()),
+               ("from the side in the mirror, neck down, posture straight", set()),
                ("waist down, suspender clasps in shot", {"suspenders"})]
-VIEWS_KNEEL = [("full length in the mirror", set()),
-               ("from above, looking down at you", set()),
-               ("from the side in the mirror, back straight", set()),
+VIEWS_KNEEL = [("in the mirror, neck down", set()),
+               ("from above, looking down at your lap and knees", set()),
+               ("from the side in the mirror, neck down, back straight", set()),
                ("close up of your gloved hands and the word", {"gloves"})]
 POSES_STAND = ["standing, hands behind your back", "standing against the wall, heels together",
                "standing, one foot on a chair", "standing, hands on your head",
@@ -84,8 +84,7 @@ POSES_KNEEL = ["kneeling, hands on your thighs", "kneeling, knees apart, hands b
 OBJECTS = ["with something red in the shot", "holding a spoon", "with the TV remote in the shot",
            "with a book in the shot", "with a mug in the shot", "with something blue in the shot",
            "holding a hairbrush", "with a clock showing the time in the shot"]
-SCREENS = {"evening": ["with the trainer's screen in the shot", "with the Lockbox display in the shot"],
-           "morning": ["with the Lockbox display in the shot"]}
+SCREENS = ["with the trainer's screen in the shot", "with the Lockbox display in the shot"]
 
 
 def now():
@@ -155,9 +154,6 @@ def cmd_plan_night(a, s):
         slots.append({"kind": "spot", "at": at(day, 20 + mins // 60, mins % 60)})
     if r.random() < 0.5:
         slots.append({"kind": "late", "at": at(day, 22, r.randint(5, 20))})
-    nxt = day + dt.timedelta(days=1)
-    slots.append({"kind": "morning", "at": at(nxt, 6, r.randint(35, 59)) if r.random() < 0.6
-                  else at(nxt, 7, r.randint(0, 15))})
     slots.sort(key=lambda x: x["at"])
     changes = r.sample(range(1, len(slots)), k=min(len(slots) - 1, r.randint(1, 3)))
     for i in changes:
@@ -170,7 +166,6 @@ def cmd_plan_night(a, s):
 
 def build(r, s, kind, items):
     n = s.setdefault("night", {})
-    window = "morning" if kind == "morning" else "evening"
     parts, outfit_now = [], set(items)
     slot = next((x for x in n.get("slots", []) if x["kind"] == kind and not x.get("used")), None)
     if slot:
@@ -208,8 +203,9 @@ def build(r, s, kind, items):
         parts.append(f"Hold up {extra['fingers']} finger{'s' if extra['fingers'] > 1 else ''} with your free hand.")
     if r.random() < 0.3:
         parts.append(r.choice(OBJECTS).capitalize() + ".")
-    if r.random() < (0.25 if window == "evening" else 0.4):
-        parts.append(r.choice(SCREENS[window]).capitalize() + ".")
+    if r.random() < 0.25:
+        parts.append(r.choice(SCREENS).capitalize() + ".")
+    parts.append("Face out of the shot.")
     if kind == "spot" and r.random() < 0.25:
         extra["hold_word"] = new_word(r, s)
         parts.append("Then hold that pose. In five minutes I'll give you a second word for a second photo.")
@@ -220,14 +216,14 @@ def build(r, s, kind, items):
 
 def cmd_request(a, s):
     t = now()
-    if quiet(t) or not (dt.time(20, 0) <= t.time() < dt.time(22, 30) or dt.time(6, 30) <= t.time() < dt.time(7, 30)):
-        sys.exit("outside the lock window: no physical orders")
+    if not dt.time(20, 0) <= t.time() < dt.time(22, 30):
+        sys.exit("outside the session window: no orders")
     r = random.Random(secrets.randbits(32))
     text, expect = build(r, s, a.kind, outfit())
     s["seq"] = s.get("seq", 0) + 1
     oid = f"p{s['seq']}"
     deadline = t + dt.timedelta(minutes=DEADLINE_MIN[a.kind])
-    call = line(r, "morning_inspection" if a.kind == "morning" else "inspection_call")
+    call = line(r, "inspection_call")
     s.setdefault("open", {})[oid] = {"type": "photo", "kind": a.kind, "sent": t.isoformat(),
                                      "deadline": deadline.isoformat(), "expect": expect}
     full = f"{call} {text}"
@@ -307,7 +303,7 @@ def serial_chapter(s, grade):
 
 
 def cmd_week(a, s):
-    """Messages for the trainee's private calendar (no physical orders)."""
+    """Read-only messages for the trainee's private calendar: no orders."""
     r = random.Random(secrets.randbits(32))
     nights = {dt.date.fromisoformat(x) for x in a.nights.split(",") if x}
     start = dt.date.fromisoformat(a.start)
@@ -330,32 +326,18 @@ def cmd_week(a, s):
             kinds.append({"good": "week_praise", "bad": "week_scorn"}.get(a.last, r.choice(["week_praise", "week_scorn"])))
         if nxt:
             kinds.append(r.choice(["week_hint", "week_entice"]))
-        if nxt == day:
-            kinds.append("week_order_attendance")
         if a.last != "good":
             kinds.append("week_ridicule")
         kinds.append("serial")
-        if r.random() < 0.6:
-            kinds.append("week_order_ack")
         r.shuffle(kinds)
-        kinds.sort(key=lambda k: k != "week_order_attendance")   # never dropped
         kinds = kinds[:len(times)]
         for t, k in zip(times, kinds):
-            if k == "week_order_attendance":
-                t = min(t, dt.datetime.combine(day, dt.time(17, 0), TZ))
-            v = {"night": names(nxt) if nxt else "Your next night", "deadline": ""}
-            if k in ("week_order_attendance", "week_order_ack"):
-                dl = dt.datetime.combine(day, dt.time(18, 30), TZ) if k == "week_order_attendance" \
-                    else t + dt.timedelta(minutes=30)
-                v["deadline"] = dl.strftime("%H:%M")
-                v["deadline_iso"] = dl.isoformat()
+            v = {"night": names(nxt) if nxt else "Your next night"}
             text = serial_chapter(s, a.last) if k == "serial" else line(r, k, **v)
             if v["night"] == "Tonight":
                 text = re.sub(r"(?<=[a-z0-9,] )(?:on )?Tonight", "tonight", text)
-            label = {"serial": "a chapter", "week_order_attendance": "an order",
-                     "week_order_ack": "an order"}.get(k, "a note")
-            out.append({"at": t.isoformat(), "kind": k, "title": f"Keyholder: {label}", "text": text,
-                        **({"deadline": v["deadline_iso"]} if "deadline_iso" in v else {})})
+            label = "a chapter" if k == "serial" else "a note"
+            out.append({"at": t.isoformat(), "kind": k, "title": f"Keyholder: {label}", "text": text})
     out.sort(key=lambda x: x["at"])
     print(json.dumps(out, indent=1, ensure_ascii=False))
 

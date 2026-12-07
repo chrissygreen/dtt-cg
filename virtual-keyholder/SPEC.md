@@ -1106,31 +1106,32 @@ the trainee's real availability.
 ## 11f. Orders, evidence, week messages and stories
 
 **Evidence only.** Every order is checked against evidence: a photo the
-keyholder inspects, a trainer result, a pulse count or a reply in chat by a
-deadline. Nothing is taken on trust. The uniform is fixed; boots or heels
+keyholder inspects, a trainer result or a pulse count. Nothing is taken on trust. The uniform is fixed; boots or heels
 are worn whenever standing.
 
-**Limits.** Physical orders (dress, poses, photos) only in the lock window,
-20:00–22:30 and 06:30–07:30. Messages may come at any time outside
-22:30–06:30. "Not safe" cancels any order for free, as do the emergency
+**Limits.** Orders of any kind (dress, poses, photos, replies) only in the
+session window, 20:00–22:30. Outside it, the morning after included,
+everything is read only: messages that ask for no action, at any time
+outside 22:30–06:30. Photos never show the face. "Not safe" cancels any order for free, as do the emergency
 exceptions in §0. Week messages go only to the trainee's private
 calendar (§11e) and the chat; no other calendar is touched. Debt is never
 shown to the trainee and is never asked about.
 
 **Night plan** (`vk_orders.py plan-night`, secret): lock-in inspection at
 20:00; 1–2 spot checks 20:35–21:55 (moved 10 minutes if a session is
-running); a late inspection 22:05–22:20 on half the nights; a morning
-inspection 06:35–07:15. The skirt starts on or off at random and changes
-1–3 times during the night, each change ordered with a photo.
+running); and a late inspection 22:05–22:20 on half the nights. The skirt starts on
+or off at random and changes 1–3 times during the evening, each change
+ordered with a photo.
 
 **Photo orders** (`vk_orders.py request KIND`) draw at random:
 - a fresh code word, on paper in the (gloved) hand, on the thigh above the
-  stocking top, tucked into a stocking top, corset or boot, held in the
-  teeth, or on the floor;
+  stocking top, tucked into a stocking top, corset or boot, or on the
+  floor;
 - kneeling (footwear on or off, at random) or standing (footwear always on;
   an order to stand after a barefoot kneel puts it back on first);
-- a view: full length, seams from behind, corset lacing, heels close up,
-  suspender clasps, gloves, from above or the side;
+- a view, always neck down with the face out of shot: mirror, seams from
+  behind, corset lacing, heels close up, suspender clasps, gloves, from
+  above (lap and knees) or the side;
 - sometimes: a number of fingers, an object in shot (something red, a
   spoon, the remote, a clock), the trainer screen or the Lockbox display;
 - sometimes on spot checks, a timed hold: the same pose photographed again
@@ -1144,10 +1145,9 @@ timestamps), the pulse count (§11c), Lockbox status from the API.
 **Week messages** (`vk_orders.py week`), 2–4 a day, written to the private
 calendar as "Keyholder: a note / an order / a chapter" with the text in the
 description: hints and enticements before a night, praise or scorn after
-it, ridicule on mixed or bad weeks, an attendance order on each training
-night ("Confirmed, Keyholder" in chat by 18:30) and acknowledgement orders
-("Yes, Keyholder" within 30 minutes). A missed reply adds 15 minutes.
-Messages after a night are written once its result is known.
+it and ridicule on mixed or bad weeks. They are read only and ask for
+nothing. Messages after a night, and the morning debrief (a calendar note
+at 07:00), are written at bedtime once the night's result is known.
 
 **Stories** (`stories.json`, invented characters, fantasy only, never an
 order or plan):
