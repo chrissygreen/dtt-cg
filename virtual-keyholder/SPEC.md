@@ -1200,6 +1200,27 @@ for the rest of the night, with a photo if it was on. Either way the
 night's planned skirt changes stop. The grade and the next photo are the
 evidence.
 
+**More devious rules** (all evidenced by the trainer's records):
+- **Fake bedtime** (`vk_watch.py fake-bedtime`, not after 22:10): "Done
+  for tonight" on the trainer and in the voice, then 8–12 minutes later a
+  short final session rings with no heads-up.
+- **The ratchet:** each failed attempt (mirror ledger mark) adds +1 to the
+  next sessions' pass adjustment. Never announced.
+- **Mark moved after a pass** (`vk_rules.py passed`): every clean pass
+  raises the mark by 1 for the rest of the night, silently.
+  `vk_rules.py adj` gives the next session's `--pass-adj` (mood + raises +
+  ratchet, at most +6).
+- **Double or nothing** (`vk_watch.py replay --double`, some instant
+  replays): pass clears 30 minutes of debt, fail adds 30.
+- **Short notice:** about 1 heads-up in 4 is 1 minute instead of 3.
+- **The ledger bites:** at the third mark the clamps go on with the next
+  heads-up (photo proof, usual caps).
+- **Ambush after the walk:** once the pings and the home photo show the
+  trainee back, a session is armed at once (`arm --at now`).
+- **Knife edge** (drawn at night-start on about 3 nights in 10): a short
+  `--quiz` session at 20:00, before the lock-in photo is accepted; a fail
+  starts the night with 30 minutes of debt.
+
 **Other evidence:** "ten strokes now" on the trainer (STANDBY run
 timestamps), the pulse count (§11c), Lockbox status from the API.
 

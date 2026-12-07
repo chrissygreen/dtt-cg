@@ -1535,6 +1535,30 @@
         "Bet lost. No skirt until morning.",
         "Lost. The skirt stays off. Everyone can see everything now."
       ]
+    },
+    "replay_double": {
+      "any": [
+        "Double or nothing. Same session, now. Pass it and I'll forgive you something. Fail it and I won't.",
+        "Again. And this time it counts twice. Either way.",
+        "One more go. Win, and a little debt disappears. Lose, and it doubles.",
+        "Double or nothing. Two minutes. Choose wisely. You can't choose."
+      ]
+    },
+    "fake_bedtime": {
+      "any": [
+        "Did you really think I'd finished with you?",
+        "Surprise. One more.",
+        "Bedtime? Not yet. Start it.",
+        "I lied. Get back to the trainer.",
+        "You'd started to relax. Lovely. Now start."
+      ]
+    },
+    "knife_edge": {
+      "any": [
+        "Before I accept your lock-in, a little test. Start it now.",
+        "You're not locked in properly until you pass this. Two minutes.",
+        "First, a short one. Fail it and the night starts in debt."
+      ]
     }
   }
 }

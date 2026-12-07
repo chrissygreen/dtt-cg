@@ -428,6 +428,10 @@ def cmd_clamps(a, s):
         print(why or "allowed")
         save(s)
         sys.exit(1 if why else 0)
+    if a.action == "on" and a.if_flagged:
+        if not s.get("night", {}).get("clamps_next"):
+            sys.exit("not flagged")
+        s["night"]["clamps_next"] = False
     if a.action == "on":
         why = clamps_allowed(s)
         if why:
@@ -535,7 +539,10 @@ def cmd_tally(a, s):
     n["tally"] = n.get("tally", 0) + 1
     r = random.Random()
     text = line(r, "tally_first" if n["tally"] == 1 else "tally_more", count=n["tally"])
-    print(f"tally {n['tally']}")
+    if n["tally"] == 3:
+        n["clamps_next"] = True                     # the ledger bites: clamps for the next session
+        text += " Three marks. The clamps go on for the next session."
+    print(f"tally {n['tally']} (ratchet: next session pass_adj +{n['tally']})")
     print(text)
     if a.speak and not quiet(now()):
         speak(text)
@@ -689,6 +696,7 @@ def main():
     cl.add_argument("action", choices=["on", "off", "allowed", "timer"])
     cl.add_argument("--minutes", type=int, default=12)
     cl.add_argument("--proof", action="store_true")
+    cl.add_argument("--if-flagged", action="store_true", help="only if the ledger flagged them")
     cl.add_argument("--speak", action="store_true")
     ft = sub.add_parser("feet")
     ft.add_argument("action", choices=["off", "on", "flat"])

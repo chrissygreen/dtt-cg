@@ -10,6 +10,8 @@ until bedtime: commands print only what the keyholder needs to act on.
     python3 vk_rules.py quiz-result passed|failed|missed
     python3 vk_rules.py night-end clean|broken       # update the streak; prints reward and mood
     python3 vk_rules.py show                          # streak and credits only
+    python3 vk_rules.py passed                        # a clean pass: the mark moves up, secretly
+    python3 vk_rules.py adj                           # pass_adj for the next session (secret)
 """
 
 import argparse
@@ -59,6 +61,8 @@ STREAK_REWARDS = {2: "surprise treat (R4) at bedtime",
                   3: "bedtime ration doubled (max 15 min); +1 bonus credit if e-stim is off",
                   5: "+1 bonus credit"}
 STREAK_BEYOND = (7, "+1 bonus credit")  # every clean night from 7 on
+P_KNIFE_EDGE = 0.3   # a short graded session at 20:00, before the lock-in photo is accepted
+ORDERS = os.environ.get("VK_ORDERS", os.path.expanduser("~/.vk_orders.json"))
 
 
 def load():
@@ -87,9 +91,12 @@ def night_start(a, s):
     m = MOODS[mood]
     s["tonight"] = {"date": dt.date.today().isoformat(), "seed": seed, "mood": mood,
                     "quizzes_left": r.randint(*m["quizzes"]), "offers_left": r.randint(*m["offers"]),
-                    "exchanged_min": 0, "events": []}
+                    "exchanged_min": 0, "events": [], "raised": 0,
+                    "knife_edge": r.random() < P_KNIFE_EDGE}
     print(f"mood drawn (secret); quizzes planned: {s['tonight']['quizzes_left']}; "
           f"exchange offers planned: {s['tonight']['offers_left']}")
+    if s["tonight"]["knife_edge"]:
+        print("KNIFE EDGE: a --quiz session at 20:00 before the lock-in photo is accepted; fail +30 min")
     print("planner: pass_adj", m["pass_adj"], "gap_scale", m["gap_scale"],
           "treat_scale", m["treat_scale"], "reminder_scale", m["reminder_scale"])
 
@@ -171,6 +178,24 @@ def night_end(a, s):
         s.pop("tonight", None)
 
 
+def passed(a, s):
+    t = tonight(s)
+    t["raised"] = t.get("raised", 0) + 1
+    print("mark raised (secret)")
+
+
+def adj(a, s):
+    """The next session's --pass-adj: mood + raised after passes + the
+    ratchet (one per failed attempt, from the mirror ledger)."""
+    t = tonight(s)
+    try:
+        tally = json.load(open(ORDERS)).get("night", {}).get("tally", 0)
+    except (OSError, ValueError):
+        tally = 0
+    mood = MOODS.get(t.get("mood"), {}).get("pass_adj", 0)
+    print(min(mood + t.get("raised", 0) + tally, 6))
+
+
 def show(a, s):
     print(f"streak {s.get('streak', 0)} (best {s.get('best_streak', 0)}), credits {s.get('credits', 0)}")
 
@@ -190,10 +215,13 @@ def main():
     ne = sub.add_parser("night-end")
     ne.add_argument("result", choices=["clean", "broken"])
     sub.add_parser("show")
+    sub.add_parser("passed")
+    sub.add_parser("adj")
     a = p.parse_args()
     s = load()
     {"night-start": night_start, "offer": offer, "offer-result": offer_result,
-     "quiz-result": quiz_result, "night-end": night_end, "show": show}[a.cmd](a, s)
+     "quiz-result": quiz_result, "night-end": night_end, "show": show,
+     "passed": passed, "adj": adj}[a.cmd](a, s)
     save(s)
 
 

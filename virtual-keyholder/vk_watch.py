@@ -20,9 +20,12 @@ the keyholder needs to act (SPEC.md §5, template states):
         segment in three, and with --mode paced|distraction an order or a
         tease every 3-6 minutes.
 
-    python3 vk_watch.py replay --session S.json
+    python3 vk_watch.py replay --session S.json [--double]
         Instant replay after a failed run: writes the same session again,
         rings and says "Again."; then `watch --window 2`.
+
+    python3 vk_watch.py fake-bedtime --session S.json --done DONE.json
+        "Done for tonight", then a short session 8-12 minutes later.
 
     python3 vk_watch.py drill [--seconds 120]
         False alarm: rings as if a session were due (STANDBY still loaded);
@@ -147,6 +150,7 @@ def clamps(action, *args):
 
 P_CLAMPS_SESSION = 0.35   # clamps ordered on with the heads-up, off when the run ends
 P_FEET_SESSION = 0.25     # heels off with the heads-up (tiptoes or a lowered trainer)
+P_SHORT_NOTICE = 0.25     # a 1-minute heads-up instead of 3
 P_SKIRT_BET = 0.2         # the skirt staked on this session (once a night; vk_orders refuses repeats)
 
 
@@ -171,21 +175,53 @@ def cmd_replay(a):
     window (default 2 minutes) or it is MISSED (+30 min). Prints ARMED with
     the time for `watch --armed-at`."""
     if write_slot(a.session, "SESSION"):
+        key = "replay_double" if a.double else "replay"
         background("speak", "--text", __import__("random").choice(
-            json.load(open(os.path.join(HERE, "phrases.json")))["moments"]["replay"]["any"]))
+            json.load(open(os.path.join(HERE, "phrases.json")))["moments"][key]["any"]))
         alert("session_due", "--rings", "3")
         say(f"ARMED at {now().isoformat()}")
     else:
         sys.exit(1)
 
 
+def cmd_fake_bedtime(a):
+    """Fake bedtime: "Done for tonight" on the trainer and in the voice,
+    then after 8-12 minutes a short final session rings with no heads-up.
+    Must end by 22:30, so it refuses after 22:10."""
+    rnd = __import__("random").Random()
+    if dt.datetime.now(TZ).time() >= dt.time(22, 10):
+        sys.exit("too late for a fake bedtime")
+    write_slot(a.done, "DONE")
+    background("done_for_tonight")
+    wait = min(rnd.randint(480, 720), max(60, (dt.datetime.now(TZ).replace(hour=22, minute=15)
+                                               - dt.datetime.now(TZ)).total_seconds()))
+    time.sleep(wait)
+    if write_slot(a.session, "SESSION"):
+        background("speak", "--text", rnd.choice(
+            json.load(open(os.path.join(HERE, "phrases.json")))["moments"]["fake_bedtime"]["any"]))
+        alert("session_due")
+        say(f"ARMED at {now().isoformat()}")
+    else:
+        sys.exit(1)
+
+
 def cmd_arm(a):
-    hh, mm = map(int, a.at.split(":"))
-    due = dt.datetime.now(TZ).replace(hour=hh, minute=mm, second=0, microsecond=0)
+    if a.at == "now":
+        due, a.warn_min = dt.datetime.now(TZ), 0
+    else:
+        hh, mm = map(int, a.at.split(":"))
+        due = dt.datetime.now(TZ).replace(hour=hh, minute=mm, second=0, microsecond=0)
+    if a.warn_min >= 3 and __import__("random").random() < P_SHORT_NOTICE:
+        a.warn_min = 1                                # short notice
     if a.warn_min > 0:
         sleep_until(due - dt.timedelta(minutes=a.warn_min))
         alert("session_warning")                      # A1, 2 rings: get ready
-        if __import__("random").random() < P_CLAMPS_SESSION:
+        flagged = (not DRY) and subprocess.run(
+            [sys.executable, os.path.join(HERE, "vk_orders.py"), "clamps", "on", "--if-flagged",
+             "--proof", "--speak", "--minutes", "10"], capture_output=True, timeout=60).returncode == 0
+        if flagged:
+            say("CLAMPS on: the ledger bites")
+        elif __import__("random").random() < P_CLAMPS_SESSION:
             clamps("on", "--proof", "--speak", "--minutes", "10")
         if __import__("random").random() < P_FEET_SESSION:
             feet("off", "--speak")
@@ -339,7 +375,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     pa = sub.add_parser("arm")
-    pa.add_argument("--at", required=True, help="HH:MM Europe/London")
+    pa.add_argument("--at", required=True, help="HH:MM Europe/London, or now (no heads-up)")
     pa.add_argument("--warn-min", type=float, default=3, help="heads-up ring this many minutes before (0 = none)")
     pw = sub.add_parser("watch")
     pw.add_argument("--armed-at", required=True, help="ISO time the session was written")
@@ -351,19 +387,23 @@ def main():
     po.add_argument("--seconds", type=int, default=60)
     po.add_argument("--poll", type=int, default=5)
     pr = sub.add_parser("replay", help="the same session again at once (then watch --window 2)")
+    pr.add_argument("--double", action="store_true", help="double or nothing: pass -30 min, fail +30")
+    pf = sub.add_parser("fake-bedtime", help="DONE shown, then a short session 8-12 min later")
+    pf.add_argument("--session", required=True)
+    pf.add_argument("--done", required=True)
     pd = sub.add_parser("drill", help="false alarm: one stroke within --seconds proves readiness")
     pd.add_argument("--seconds", type=int, default=120)
     pd.add_argument("--poll", type=int, default=5)
     for s in (pa, pw, pr):
         s.add_argument("--session", required=True)
         s.add_argument("--standby", required=(s is not pr))
-    for s in (pa, pw, po, pd, pr):
+    for s in (pa, pw, po, pd, pr, pf):
         s.add_argument("--dry-run", action="store_true", help="never write VK slot")
     a = p.parse_args()
     global DRY
     DRY = a.dry_run
     {"arm": cmd_arm, "watch": cmd_watch, "offer": cmd_offer, "drill": cmd_drill,
-     "replay": cmd_replay}[a.cmd](a)
+     "replay": cmd_replay, "fake-bedtime": cmd_fake_bedtime}[a.cmd](a)
 
 
 if __name__ == "__main__":
