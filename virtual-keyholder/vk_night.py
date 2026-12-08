@@ -143,7 +143,14 @@ class Voice:
                 log(f"VOICE {cat}")
                 self.last = time.time()
                 return True
-        return False
+        # companion.json used up tonight: the phrase bank's own shuffle bags
+        # (every line before any repeats) keep her talking.
+        moment = {"during": "throat_tease", "seg_good": "segment_good", "seg_bad": "segment_weak"}.get(
+            cats[0], "between_tease")
+        ok, _ = tool("vk_voice.py", moment, "--live")
+        log(f"VOICE {moment} (phrase bank)")
+        self.last = time.time()
+        return ok
 
     def text(self, text, label):
         post({"action": "speak", "text": text})
