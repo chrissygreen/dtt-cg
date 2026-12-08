@@ -20,7 +20,7 @@ Palettes:
 
 Every level stays at or above 44% where it is meant to be felt (the trainee
 feels nothing below about 40%) and at or below 85% (50% in training).
-Punishment output is limited to PUNISH_MAX_S per evening (STIM_PROFILES.md).
+Punishment output has no evening allowance (8 Dec); its time is still logged.
 """
 import argparse
 import datetime as dt
@@ -29,7 +29,7 @@ import time
 
 import xtoys
 
-PUNISH_MAX_S = 8 * 60
+PUNISH_MAX_S = None      # no evening allowance (trainee's decision, 8 Dec); 85% and the 50% training cap stay
 TORMENT_KINDS = {"thrust", "irritant", "correction", "jolt", "fast_beat"}
 
 # kind: (weight, min s, max s) per palette
@@ -102,6 +102,8 @@ def punish_used(state):
 
 
 def torment_left():
+    if PUNISH_MAX_S is None:
+        return float("inf")
     return PUNISH_MAX_S - punish_used(xtoys.load_state())
 
 
@@ -119,7 +121,7 @@ def run(palette, seconds, live, r=None, end_on=None, say=None, halt=None, post=N
     kinds. Returns the seconds played."""
     r = r or random.Random()
     post = post or xtoys.post
-    left = torment_left() if live else PUNISH_MAX_S
+    left = torment_left() if live else float("inf")
     segs, t = [], 0
     for k, d in plan(palette, seconds, r, end_on):
         if k in TORMENT_KINDS:

@@ -1307,8 +1307,8 @@ any length and nothing is stopped in between.
 | torment | breaks after a failure, punishments | thrust, stutter, corrections, fast beats, jolts |
 | mixed | other breaks | thrust, stutter, edges, waves, insistent beats |
 
-Torment counts towards the evening's punishment allowance (8 min); when it
-is spent, breaks fall back to teasing kinds. `vk_stim.py punish --minutes 5`
+Torment has no evening allowance (the trainee removed it on 8 Dec); the 85%
+ceiling and the 50% training cap stay. `vk_stim.py punish --minutes 5`
 is the stand-alone punishment (torment, ending on thrust). A punishment that
 can't be served is carried (`vk_orders.py carry 5 why`) and served first the
 next night.

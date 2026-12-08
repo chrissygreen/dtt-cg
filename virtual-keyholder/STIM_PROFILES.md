@@ -24,7 +24,7 @@ profiles were too mild.
 | Absolute maximum | 85% |
 | During a training session | 50% maximum (gag reflex, balance in heels) |
 | Allowed hours | 18:00–22:30 |
-| Punishment stimulation per evening | ≤ 8 min of active output |
+| Punishment stimulation per evening | no limit (removed 8 Dec at the trainee's request) |
 | Pleasure stimulation per evening | ≤ 25 min |
 | MagBound period active | nothing at all |
 | `stop` | ends any profile immediately, always allowed |
