@@ -21,9 +21,8 @@ State is kept in ~/.vk_orders.json (VK_ORDERS to override, 0600).
     python3 vk_orders.py due                  # open orders past their deadline
     python3 vk_orders.py debt [--apply]       # debt from orders not yet added to the plan
     python3 vk_orders.py week --start YYYY-MM-DD --days N --nights D1,D2 --last good|mixed|bad
-        Week messages (JSON, read only) for the trainee's private calendar:
-        hints, enticements, praise or scorn, ridicule and one serial
-        chapter a day.
+        Academy narrative (JSON, read only) for the trainee's private
+        calendar: one serial chapter a day plus 1-2 interludes.
     python3 vk_orders.py story good|mixed|bad [--speak]   # a bedtime story (before 22:30)
     python3 vk_orders.py clamps on [--minutes N] [--proof] [--speak]
         Nipple clamps on (night.json "kit": ["clamps"]: two strong clamps,
@@ -357,43 +356,49 @@ def serial_chapter(s, grade):
     return chs[i][b]
 
 
+def interlude(s, r, context, b):
+    """A scene from the Academy, without repeats until the set is used up."""
+    pool = STORIES["interludes"][context][b]
+    key = f"{context}/{b}"
+    used = s.setdefault("interludes_used", {}).get(key, [])
+    left = [k for k in range(len(pool)) if k not in used]
+    if not left:                                   # all told: start again
+        used, left = [], list(range(len(pool)))
+    k = r.choice(left)
+    s["interludes_used"][key] = used + [k]
+    return pool[k]
+
+
 def cmd_week(a, s):
-    """Read-only messages for the trainee's private calendar: no orders."""
+    """Read-only Academy narrative for the trainee's private calendar: one
+    serial chapter a day plus 1-2 interludes (before a night, the morning
+    after, or a quiet day), in the branch set by the latest night."""
     r = random.Random(secrets.randbits(32))
     nights = {dt.date.fromisoformat(x) for x in a.nights.split(",") if x}
     start = dt.date.fromisoformat(a.start)
+    b = {"good": "good", "bad": "bad"}.get(a.last) or r.choice(["good", "bad"])
     out = []
-    names = lambda d: "Tonight" if d == day else d.strftime("%A")
     for i in range(a.days):
         day = start + dt.timedelta(days=i)
-        upcoming = sorted(n for n in nights if n >= day)
-        nxt = upcoming[0] if upcoming else None
-        after = (day - dt.timedelta(days=1)) in nights
         first = dt.time(8, 0)
         if day == now().date():                     # today: from 20 minutes from now
             first = max(first, (now() + dt.timedelta(minutes=20)).time().replace(second=0, microsecond=0))
         last = dt.time(19, 30) if day in nights else dt.time(22, 0)
         if first >= last:
             continue
+        after = (day - dt.timedelta(days=1)) in nights
+        context = "after" if after else "before" if day in nights or (day + dt.timedelta(days=1)) in nights else "quiet"
+        kinds = ["serial"] + [context] * r.randint(1, 2)
+        if after and day in nights:
+            kinds[-1] = "before"                     # the morning after and the night ahead
         span = (dt.datetime.combine(day, last) - dt.datetime.combine(day, first)).seconds // 60
-        times = sorted(r.sample(range(span), k=min(span, r.randint(2, 4))))
+        times = sorted(r.sample(range(span), k=min(span, len(kinds))))
         times = [dt.datetime.combine(day, first, TZ) + dt.timedelta(minutes=m) for m in times]
-        kinds = []
-        if after:
-            kinds.append({"good": "week_praise", "bad": "week_scorn"}.get(a.last, r.choice(["week_praise", "week_scorn"])))
-        if nxt:
-            kinds.append(r.choice(["week_hint", "week_entice"]))
-        if a.last != "good":
-            kinds.append("week_ridicule")
-        kinds.append("serial")
-        r.shuffle(kinds)
-        kinds = kinds[:len(times)]
-        for t, k in zip(times, kinds):
-            v = {"night": names(nxt) if nxt else "Your next night"}
-            text = serial_chapter(s, a.last) if k == "serial" else line(r, k, **v)
-            if v["night"] == "Tonight":
-                text = re.sub(r"(?<=[a-z0-9,] )(?:on )?Tonight", "tonight", text)
-            label = "a chapter" if k == "serial" else "a note"
+        order = [k for k in kinds if k == "after"] + [k for k in kinds if k not in ("after", "before")] \
+            + [k for k in kinds if k == "before"]    # after-scenes first, before-scenes last
+        for t, k in zip(times, order):
+            text = serial_chapter(s, a.last) if k == "serial" else interlude(s, r, k, b)
+            label = "a chapter" if k == "serial" else "from the Academy"
             out.append({"at": t.isoformat(), "kind": k, "title": f"Keyholder: {label}", "text": text})
     out.sort(key=lambda x: x["at"])
     print(json.dumps(out, indent=1, ensure_ascii=False))

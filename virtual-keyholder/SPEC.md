@@ -1257,12 +1257,14 @@ secret `mods`, read by the watcher, events and orders):
 **Other evidence:** "ten strokes now" on the trainer (STANDBY run
 timestamps), the pulse count (§11c), Lockbox status from the API.
 
-**Week messages** (`vk_orders.py week`), 2–4 a day, written to the private
-calendar as "Keyholder: a note / an order / a chapter" with the text in the
-description: hints and enticements before a night, praise or scorn after
-it and ridicule on mixed or bad weeks. They are read only and ask for
-nothing. Messages after a night, and the morning debrief (a calendar note
-at 07:00), are written at bedtime once the night's result is known.
+**Week narrative** (`vk_orders.py week`), read only, on the private
+calendar as "Keyholder: a chapter" and "Keyholder: from the Academy" with
+the text in the description: one serial chapter a day plus 1–2
+interludes, short scenes at the Academy set before a training night, the
+morning after, or on a quiet day, in the version for the latest night's
+branch (good or bad). Each set is used up before any scene repeats. They
+ask for nothing. Messages after a night, and the morning debrief (a
+calendar note at 07:00), are written at bedtime once the result is known.
 
 **Stories** (`stories.json`, invented characters, fantasy only, never an
 order or plan):
