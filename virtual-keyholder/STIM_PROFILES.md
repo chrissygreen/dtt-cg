@@ -20,6 +20,7 @@ profiles were too mild.
 
 | Limit | Value |
 |---|---|
+| Felt floor (8 Dec) | 44% or more for anything meant to be felt; levels below in this file are the earlier design, raised in `build_jobs.py` |
 | Absolute maximum | 85% |
 | During a training session | 50% maximum (gag reflex, balance in heels) |
 | Allowed hours | 18:00–22:30 |

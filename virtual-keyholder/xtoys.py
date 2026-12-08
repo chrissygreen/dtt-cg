@@ -141,6 +141,8 @@ def send(profile, live=False, magbound_active=False, p1=None, p2=None, p3=None, 
         action = "verdict_pass" if passed else "verdict_fail"
     if profile == "metronome" and insistent:
         action = "metronome_insistent"
+    if profile == "stop":
+        action = "silence"   # the script's action; a webhook action named "stop" left it deaf (8 Dec)
     payload = {"action": action}
     if profile == "speak":
         if not text:

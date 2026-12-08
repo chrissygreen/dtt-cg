@@ -152,6 +152,10 @@ P_CLAMPS_SESSION = 0.35   # clamps ordered on with the heads-up, off when the ru
 P_FEET_SESSION = 0.25     # heels off with the heads-up (tiptoes or a lowered trainer)
 P_SHORT_NOTICE = 0.25     # a 1-minute heads-up instead of 3
 P_SKIRT_BET = 0.2         # the skirt staked on this session (once a night; vk_orders refuses repeats)
+# vk_night.py sets these: the companion reacts to every segment itself, and
+# twists it has scheduled for this session's heads-up are forced on.
+COMPANION = os.environ.get("VK_COMPANION") == "1"
+FORCE = set(filter(None, os.environ.get("VK_FORCE_TWISTS", "").split(",")))
 
 
 def feet(action, *args):
@@ -230,11 +234,11 @@ def cmd_arm(a):
              "--proof", "--speak", "--minutes", "10"], capture_output=True, timeout=60).returncode == 0
         if flagged:
             say("CLAMPS on: the ledger bites")
-        elif __import__("random").random() < P_CLAMPS_SESSION:
+        elif "clamps" in FORCE or __import__("random").random() < P_CLAMPS_SESSION:
             clamps("on", "--proof", "--speak", "--minutes", "10")
-        if __import__("random").random() < P_FEET_SESSION:
+        if "feet" in FORCE or __import__("random").random() < P_FEET_SESSION:
             feet("off", "--speak")
-        if __import__("random").random() < md.get("p_bet", P_SKIRT_BET) and not DRY:
+        if ("bet" in FORCE or __import__("random").random() < md.get("p_bet", P_SKIRT_BET)) and not DRY:
             r = subprocess.run([sys.executable, os.path.join(HERE, "vk_orders.py"), "bet", "open", "--speak"],
                                capture_output=True, text=True, timeout=60)
             say("SKIRT BET " + ("open" if r.returncode == 0 else "not open"))
@@ -302,11 +306,11 @@ def cmd_watch(a):
                 o = seg.get("order")
                 if o is not None and o not in held and o + 1 < len(kinds) and kinds[o + 1] == "endurance":
                     held.add(o)
-                    if rnd.random() < 0.5:
+                    if rnd.random() < 0.5 and not COMPANION:
                         background("throat_hold")      # the next segment is a hold
                 if o in marks and o not in judged:
                     judged.add(o)
-                    if rnd.random() < 1 / 3 and not sealed:
+                    if rnd.random() < 1 / 3 and not sealed and not COMPANION:
                         good = (seg.get("percentGrade") or 0) >= marks[o]
                         background("segment_good" if good else "segment_weak")
             if cur and a.mode:

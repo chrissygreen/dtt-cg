@@ -1,0 +1,212 @@
+{
+  "_note": "Madame Orla companion lines (vk_companion.py). Categories by moment, then branch: any, good (upstairs, hotel, patrons) or bad (basement, the wall). No line repeats within a night.",
+  "lines": {
+    "seg_good": {
+      "any": [
+        "Better. The prefect stops tapping her pen.",
+        "That one I'll allow.",
+        "Good. Don't let it go to your head. Let it go to your throat.",
+        "Clean. Madame Orla nods once. That's all you get.",
+        "Yes. That's the girl the patrons were promised.",
+        "Acceptable. Again, and deeper.",
+        "There. Was that so hard? Don't answer. Your mouth is busy.",
+        "Good. The chalk goes in the right column for once.",
+        "Mm. I felt that from here.",
+        "Nicely done. You may keep breathing."
+      ],
+      "good": [
+        "Mr Vane would have written a nine for that.",
+        "That's how the corner-suite girls do it.",
+        "The hotel will hear about that one."
+      ],
+      "bad": [
+        "Even the wall seemed impressed.",
+        "Keep that up and the basement door might open.",
+        "That's the first thing you've done tonight that belongs upstairs."
+      ]
+    },
+    "seg_great": {
+      "any": [
+        "Oh. Oh, that was lovely. Don't you dare stop now.",
+        "Madame Orla actually smiled. Remember this. It won't happen often.",
+        "Perfect. The prefect underlines it twice.",
+        "That's a patron's grade. Do it again so I know it wasn't luck."
+      ]
+    },
+    "seg_bad": {
+      "any": [
+        "Weak. The prefect writes something long.",
+        "Was that an attempt? It sounded like an apology.",
+        "Sloppy. The patrons would ask for their money back.",
+        "No. Do it properly or don't pretend.",
+        "Pathetic. Madame Orla is tapping the cane against her boot.",
+        "That was a gag, not a stroke. Learn the difference.",
+        "You're wasting my evening. Deeper.",
+        "Another one like that and the clamps come out.",
+        "The chalk squeaks. Wrong column.",
+        "Again. And this time mean it."
+      ],
+      "good": [
+        "Mr Vane is cancelling his booking as we speak.",
+        "The corner suite is for girls who can do better than that."
+      ],
+      "bad": [
+        "The wall doesn't care about excuses. Neither do I.",
+        "That's why you're in the basement.",
+        "Even the girls on the bottom row are laughing."
+      ]
+    },
+    "seg_better": {
+      "any": [
+        "Better than the last one. Not hard, given the last one.",
+        "Improving. Slowly. Like a sulky child.",
+        "There's the throat I paid for. Where was it a minute ago?"
+      ]
+    },
+    "seg_worse": {
+      "any": [
+        "Worse than the last one. I didn't think that was possible.",
+        "Going backwards. The prefect noticed.",
+        "You had it. Then you let it go. Why?"
+      ]
+    },
+    "during": {
+      "any": [
+        "Madame Orla stands behind you, cane resting on your shoulder. Every time you slow, it taps.",
+        "The prefect counts out loud. You are behind. Catch up.",
+        "Boots planted. A Larkspur girl does not wobble.",
+        "Breathe through your nose. Swallow. Again.",
+        "Madame Orla leans close. The ones who cry, she says, still finish. So will you.",
+        "The trainer doesn't get tired. You don't get to either.",
+        "No resting at the top. Down. Hold.",
+        "Hands still. Nobody told you to touch anything.",
+        "Your gloves are for show. Your throat is for work.",
+        "Every stroke goes in the ledger. Every single one.",
+        "I can hear you thinking. Stop thinking. Swallow.",
+        "Spit is fine. Stopping isn't.",
+        "Slow down and I'll speed you up.",
+        "The cage stays locked whether you're good or not. Being good just makes it easier to bear.",
+        "Look straight ahead. Picture who is on the other end.",
+        "Madame Orla has a stopwatch. You don't get to know what it says.",
+        "Somewhere in the Academy a bell rings. It means nothing. Keep going.",
+        "This is the easy part. Enjoy it.",
+        "Tongue flat. Throat open. You know this.",
+        "If you're going to gag, gag quietly."
+      ],
+      "good": [
+        "Mr Vane books by the grade. Earn your price.",
+        "The corner suite has a mirror over the bed. You'll be watching yourself do this.",
+        "The patrons upstairs are listening on the house phone. Make it worth the call.",
+        "The tailor is pinning a new uniform for the girl with the best grades tonight. Is it you?"
+      ],
+      "bad": [
+        "The hole in the wall is the only thing in the world. Look at nothing else.",
+        "Somewhere upstairs a patron is listening to the pipes. He can hear you gag.",
+        "The basement is cold. Your throat should be warm. Work.",
+        "This is how the hotel girls started. On the wall. Taking it without being asked twice.",
+        "The prefect has pulled up a chair to watch. She's brought tea."
+      ]
+    },
+    "hint": {
+      "any": [
+        "The next one is longer. Or is it? You'll find out with your throat.",
+        "I've asked for something deeper next. Don't ask how deep.",
+        "Something in the next session is going to surprise you. I'm not saying which part.",
+        "The prefect has marked one segment in red. You won't know which until it's over.",
+        "Next time you train, the pace changes without warning. Be ready.",
+        "I wonder if you'll still be standing by the last session.",
+        "There's a reason the last session of the night is called the closer.",
+        "Your heels may not be on for long tonight. Or they may. I haven't decided.",
+        "The clamps are on the table. Whether they're on you depends on the next ten minutes.",
+        "Madame Orla wrote tonight's last order before you arrived. It isn't kind.",
+        "There's a photograph coming. You won't get much warning.",
+        "One of tonight's sessions is shorter than you'll expect. Don't relax."
+      ],
+      "good": [
+        "If tonight goes well, the corner suite is booked. If not, someone else wears your gloves.",
+        "Mr Vane asked for a recording. I haven't decided whether to send it."
+      ],
+      "bad": [
+        "The wall gets a new fitting tomorrow. Longer. You'll be the first to try it.",
+        "Pass the next one and the basement door is unlocked. Fail it and it's bolted."
+      ]
+    },
+    "tease": {
+      "any": [
+        "Stand still. I like looking at you when you don't know what's next.",
+        "You're trembling. Is that the boots or is it me?",
+        "Smooth your skirt. Or don't. The prefect checks hems either way.",
+        "Hands behind your back. One of them, anyway. The other holds your phone like a good girl.",
+        "Think about the cage. Now think about how long until morning.",
+        "I could let you rest. I could. Watch me not.",
+        "Breathe. Enjoy it. It's the last easy minute of the hour.",
+        "You're a long way from the girl who first walked in here.",
+        "Madame Orla trails her cane down your back and stops at the corset lacing. Not yet, she says.",
+        "Pinch your left nipple. Harder. Now the right. Hold both until I say.",
+        "Let go. Feel it come back. That's what the patrons will do to you.",
+        "Kneel. Stay there until the next line. Then stand, heels together.",
+        "On your toes for thirty seconds. Count them out loud.",
+        "Run a gloved finger along your stocking top. Slowly. That's mine, not yours."
+      ],
+      "good": [
+        "The corner suite has silk sheets. You won't be sleeping on them.",
+        "Mr Vane sent flowers. And a list.",
+        "A patron asked what you look like on your knees. I said I'd send a photograph."
+      ],
+      "bad": [
+        "Madame Orla taps the wall twice with her cane. Soon, she says.",
+        "The girls upstairs are fitted for the hotel. You are fitted for the wall.",
+        "A bell rings above. A patron is choosing. Not you. Not yet."
+      ]
+    },
+    "ridicule": {
+      "any": [
+        "Look at you. Heels, stockings, a cage, and still not good enough.",
+        "Even your gloves look disappointed.",
+        "The prefect has started a second page. Just for you.",
+        "You call that a throat? I've seen better from a drinking straw.",
+        "Madame Orla says she's seen faster learners. She says she's seen them in the zoo.",
+        "Your ledger reads like a confession.",
+        "The cleaning staff are better trained than you. They get paid less, too."
+      ]
+    },
+    "promise": {
+      "any": [
+        "Pass the next one and you'll feel something you'll thank me for.",
+        "Fail the next one and you'll feel something you'll thank me for later. Much later.",
+        "If tonight finishes clean, the morning letter will be kind. Mostly.",
+        "Do well and I'll tell you a bedtime story you'll want to hear twice.",
+        "The prefect has a reward in her pocket. She's not allowed to show you until you earn it.",
+        "One more good session and the clamps stay in the drawer."
+      ],
+      "good": [
+        "Keep this up and Mr Vane gets your Friday.",
+        "The tailor is waiting with the hotel uniform. Earn it."
+      ],
+      "bad": [
+        "Pass the next one and you climb a step. Fail it and you scrub them.",
+        "The redemption is coming. Win it and the wall forgets your name."
+      ]
+    },
+    "scene": {
+      "any": [
+        "The Academy is quiet between lessons. Footsteps above. The smell of polish.",
+        "Madame Orla's office door is open. On the desk, a file with your name on it, thicker than yesterday.",
+        "The prefect adjusts your corset strings without a word, then tightens them by one more notch.",
+        "A girl in the corridor glances at your boots and looks away quickly. She knows what they mean.",
+        "In the registrar's book, tonight's page has your name at the top and nothing else yet.",
+        "The trainer stands in the corner of the lesson room like a patient guest."
+      ],
+      "good": [
+        "A hotel car idles outside. Its driver has your name on a card.",
+        "The corner suite's key card is still in your glove. You can feel its edge.",
+        "Mr Vane's last note is pinned to the noticeboard: 'Steady throat. Ask for her again.'"
+      ],
+      "bad": [
+        "The basement is quiet tonight. Just you, the wall, and the hole at mouth height.",
+        "Madame Orla runs one gloved finger along the edge of the hole. Someone will be on the other side soon.",
+        "The prefect's chalk squeaks. Another note beside your name. You won't be told what it says."
+      ]
+    }
+  }
+}

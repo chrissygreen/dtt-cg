@@ -1277,6 +1277,57 @@ order or plan):
   so the trainee's results steer it towards the patrons' hotel or the
   basement wall and the estate.
 
+## 11g. The night's director: companion voice, e-stim sequences, twists
+
+`vk_night.py PLAN.json` runs the whole evening as one process (background
+jobs started one by one died between turns on 8 Dec). It arms and watches
+each session through `vk_watch.py`, judges the result privately, records
+passes, and fills every minute around them.
+
+**Companion voice.** Madame Orla speaks from lock-in to bedtime, about one
+line a minute in breaks and every 60–100 s during a session, plus a reaction
+to every graded segment as its result arrives (good, great, weak, or better
+or worse than the last one). Break lines tease, ridicule, promise, hint and
+predict (the hints may mislead), and set scenes. Lines come from
+`companion.json` (135 lines in 11 categories), filtered by the story's
+branch: upstairs, the hotel and the patrons after good nights; the basement
+and the wall after bad ones. No line repeats within a night; across nights
+the least recently used go first. Sealed nights get no reactions to results.
+
+**E-stim sequences** (`vk_stim.py`). Output runs as sequences of profile
+segments, not single pulses: random kind, order, length and level, never the
+same kind twice running, with an occasional tap-and-silence so the next part
+can't be timed. A new action replaces the one playing, so profiles are cut to
+any length and nothing is stopped in between.
+
+| Palette | When | Kinds |
+|---|---|---|
+| training | while a session runs (50% maximum) | metronome, insistent metronome, distraction bursts, taps |
+| tease | breaks after a pass, bedtime after a good night | edge fragments, glow, waves, treat |
+| torment | breaks after a failure, punishments | thrust, stutter, corrections, fast beats, jolts |
+| mixed | other breaks | thrust, stutter, edges, waves, insistent beats |
+
+Torment counts towards the evening's punishment allowance (8 min); when it
+is spent, breaks fall back to teasing kinds. `vk_stim.py punish --minutes 5`
+is the stand-alone punishment (torment, ending on thrust). A punishment that
+can't be served is carried (`vk_orders.py carry 5 why`) and served first the
+next night.
+
+**Twists** are scheduled, 4–6 a night, at times the trainee can't predict:
+forced at a session's heads-up (clamps, heels off, skirt bet) or in a break
+(spot photograph, one-stroke drill, clamps on with proof).
+
+**XToys script fixes (8 Dec).** Four profiles (correction, verdict fail,
+jolt, denial) ended by stopping a timer job that did not exist, which halts
+the whole XToys script; the webhook action `stop` also left the script deaf.
+The script now stops only jobs that exist, and the stop-everything action is
+`silence` (`xtoys.py stop` sends it). Every profile that is meant to be felt
+now sits at 44% or more (the trainee feels nothing below about 40%), the
+ring ends by itself after 10 rings at most, and the training cap stays 50%.
+Re-import `xtoys-script/virtual_keyholder_script.json` on the phone after a
+rebuild, and keep the XToys tab in front with the screen awake: if it drops,
+toggle the webhook block off and on (restarting the script is not enough).
+
 ## 12. Travel and connectivity
 
 Away from home, the phone's hotspot runs all night and serves the trainer

@@ -620,6 +620,20 @@ def cmd_add_debt(a, s):
     print(f"+{a.minutes} min debt ({a.why})")
 
 
+def cmd_carry(a, s):
+    """A punishment carried to the next night (vk_night.py serves it first)."""
+    if a.minutes:
+        s["carry_punish"] = {"minutes": a.minutes, "from": now().date().isoformat(), "why": a.why or ""}
+        print(f"carried: {a.minutes} min punishment")
+    else:
+        print("no carried punishment" if s.pop("carry_punish", None) is None else "carried punishment cleared")
+
+
+def cmd_clear_carry(a, s):
+    a.minutes = 0
+    cmd_carry(a, s)
+
+
 def cmd_walk(a, s):
     """A walk outside, the uniform (heels and boots excepted) fully covered
     by ordinary clothes and flat shoes. Only on nights with night.json
@@ -782,12 +796,17 @@ def main():
     ad = sub.add_parser("add-debt")
     ad.add_argument("minutes", type=int)
     ad.add_argument("why")
+    cp = sub.add_parser("carry", help="carry a punishment to the next night")
+    cp.add_argument("minutes", type=float)
+    cp.add_argument("why", nargs="?")
+    sub.add_parser("clear-carry")
     a = p.parse_args()
     s = load()
     {"plan-night": cmd_plan_night, "request": cmd_request, "hold": cmd_hold, "result": cmd_result,
      "ack": cmd_ack, "due": cmd_due, "debt": cmd_debt, "week": cmd_week, "story": cmd_story,
      "clamps": cmd_clamps, "feet": cmd_feet,
-     "tally": cmd_tally, "walk": cmd_walk, "walk-check": cmd_walk_check, "bet": cmd_bet, "add-debt": cmd_add_debt}[a.cmd](a, s)
+     "tally": cmd_tally, "walk": cmd_walk, "walk-check": cmd_walk_check, "bet": cmd_bet, "add-debt": cmd_add_debt,
+     "carry": cmd_carry, "clear-carry": cmd_clear_carry}[a.cmd](a, s)
     save(s)
 
 
