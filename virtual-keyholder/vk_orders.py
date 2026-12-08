@@ -86,31 +86,43 @@ CODE_WORDS = ["velvet", "scarlet", "marble", "harbour", "ribbon", "lantern", "or
               "cinder", "lagoon", "sable", "tulip", "pewter", "raven", "silk", "clover", "ivory",
               "plum", "comet", "fennel", "glacier", "mulberry", "shingle"]
 
-# (text, items it needs from night.json "outfit"). Never explicit and never
-# the face: outfit, pose and proof only, framed from the neck down.
-PLACES = [("written on a sheet of paper in your gloved hand", {"gloves"}),
-          ("written on paper in your hand", set()),
-          ("written on your thigh just above the stocking top", {"stockings"}),
+# (text, items it needs from night.json "outfit"). Never the face and never
+# framed on the cage: outfit, pose and proof only. "covered" means a skirt or
+# panties is on; without one, front views stop at the waist or start at the
+# stocking tops. The phone takes one hand, so an order uses at most one more.
+PLACES = [("written on a sheet of paper in your gloved hand", {"gloves", "hand"}),
+          ("written on paper in your hand", {"hand"}),
+          ("written on your thigh just above the stocking top", {"stockings", "covered"}),
           ("on paper tucked into your stocking top", {"stockings"}),
           ("on paper tucked into the top of your corset", {"corset"}),
           ("on paper on the floor in front of you", set()),
           ("on paper tucked into your boot", {"boots"})]
-VIEWS_STAND = [("in the mirror, neck down to your heels", set()),
+VIEWS_STAND = [("in the mirror, neck down to your heels", {"covered"}),
                ("from behind in the mirror, seams straight", {"stockings"}),
                ("your back in the mirror, corset lacing in shot", {"corset"}),
                ("close up of your feet and heels, word in shot", set()),
-               ("from the side in the mirror, neck down, posture straight", set()),
-               ("waist down, suspender clasps in shot", {"suspenders"})]
-VIEWS_KNEEL = [("in the mirror, neck down", set()),
-               ("from above, looking down at your lap and knees", set()),
-               ("from the side in the mirror, neck down, back straight", set()),
-               ("close up of your gloved hands and the word", {"gloves"})]
-POSES_STAND = ["standing, hands behind your back", "standing against the wall, heels together",
-               "standing, one foot on a chair", "standing, hands on your head",
-               "standing, knees together, hands at your sides"]
-POSES_KNEEL = ["kneeling, hands on your thighs", "kneeling, knees apart, hands behind your back",
-               "kneeling, sitting back on your heels, hands in your lap",
-               "kneeling upright, hands clasped behind your neck"]
+               ("from the side in the mirror, neck down, posture straight", {"covered"}),
+               ("waist down, suspender clasps in shot", {"suspenders", "covered"}),
+               ("from your stocking tops down to your heels", {"stockings"}),
+               ("neck to waist, corset in shot", {"corset"}),
+               ("from behind in the mirror, neck down to your heels", set())]
+VIEWS_KNEEL = [("in the mirror, neck down", {"covered"}),
+               ("from above, looking down at your lap and knees", {"covered"}),
+               ("from the side in the mirror, neck down, back straight", {"covered"}),
+               ("neck to waist", set()),
+               ("from behind in the mirror, heels tucked under you", set()),
+               ("from above, looking down at your knees and stocking tops", {"stockings"})]
+# (pose, uses the free hand)
+POSES_STAND = [("standing, free hand behind your back", True),
+               ("standing against the wall, heels together", False),
+               ("standing, one foot on a chair", False),
+               ("standing, free hand on your head", True),
+               ("standing, knees together, free hand at your side", True)]
+POSES_KNEEL = [("kneeling, free hand on your thigh", True),
+               ("kneeling, knees apart, free hand behind your back", True),
+               ("kneeling, sitting back on your heels", False),
+               ("kneeling upright, free hand behind your neck", True),
+               ("kneeling upright, knees together", False)]
 OBJECTS = ["with something red in the shot", "holding a spoon", "with the TV remote in the shot",
            "with a book in the shot", "with a mug in the shot", "with something blue in the shot",
            "holding a hairbrush", "with a clock showing the time in the shot"]
@@ -234,10 +246,12 @@ def build(r, s, kind, items):
         parts.append(line(r, "skirt_on_order" if n["skirt"] else "skirt_off_order"))
     if n.get("skirt"):
         outfit_now.add("skirt")
+    if n.get("skirt") or "panties" in items:
+        outfit_now.add("covered")
     shoes = footwear(items)
+    have = set(outfit_now) | {"hand"}
     if r.random() < 0.5:
-        pose = r.choice(POSES_KNEEL)
-        view = pick(r, VIEWS_KNEEL, outfit_now)
+        poses, views = POSES_KNEEL, VIEWS_KNEEL
         if r.random() < 0.5:
             parts.append(f"Take your {shoes} off and kneel in your stockings.")
             n["footwear_on"] = False
@@ -245,21 +259,28 @@ def build(r, s, kind, items):
             parts.append(f"{shoes.capitalize()} back on first.")
             n["footwear_on"] = True
     else:
-        pose = r.choice(POSES_STAND)
-        view = pick(r, VIEWS_STAND, outfit_now)
+        poses, views = POSES_STAND, VIEWS_STAND
         if not n.get("footwear_on", True):
             parts.append(f"{shoes.capitalize()} back on. You never stand without them.")
             n["footwear_on"] = True
+    if not n.get("footwear_on", True):
+        have.discard("boots")
+    view = pick(r, views, outfit_now)
     word = new_word(r, s)
-    place = pick(r, PLACES, items if n.get("footwear_on", True) else items - {"boots"})
+    place = pick(r, PLACES, have)
+    hand_free = "in your" not in place or "hand" not in place
+    pose = r.choice([p for p, uses in poses if hand_free or not uses])
+    hand_free = hand_free and not any(p == pose and uses for p, uses in poses)
     parts.append(f"Photo within {DEADLINE_MIN[kind]} minutes. Code word: {word}, {place}.")
     parts.append(f"Pose: {pose}. View: {view}.")
     extra = {}
-    if r.random() < 0.5:
+    if hand_free and r.random() < 0.5:
+        hand_free = False
         extra["fingers"] = r.randint(1, 5)
         parts.append(f"Hold up {extra['fingers']} finger{'s' if extra['fingers'] > 1 else ''} with your free hand.")
     if r.random() < 0.3:
-        parts.append(r.choice(OBJECTS).capitalize() + ".")
+        parts.append(r.choice([o for o in OBJECTS if hand_free or not o.startswith("holding")])
+                     .capitalize() + ".")
     if r.random() < 0.25:
         parts.append(r.choice(SCREENS).capitalize() + ".")
     if n.get("tally"):
