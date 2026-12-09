@@ -123,9 +123,18 @@ def alert(event, *args):
     try:
         r = subprocess.run([sys.executable, os.path.join(HERE, "vk_events.py"), event, *args, "--live"],
                            capture_output=True, text=True, timeout=60)
-        say(f"ALERT {event}: " + (r.stdout.strip().splitlines() or ["?"])[-1])
+        out = (r.stdout.strip().splitlines() or ["?"])[-1]
+        say(f"ALERT {event}: " + out)
+        if "disabled" in out and event in SPOKEN_CUES:     # no rings tonight: the cue is spoken instead
+            subprocess.run([sys.executable, "-c", "import xtoys, sys; xtoys.send('speak', True, text=sys.argv[1])",
+                            SPOKEN_CUES[event]], cwd=HERE, capture_output=True, timeout=60)
+            say(f"CUE spoken: {event}")
     except (OSError, subprocess.TimeoutExpired):
         say(f"ALERT {event}: failed")
+
+
+SPOKEN_CUES = {"session_warning": "Heads up, girl. The trainer is about to load. Get into position.",
+               "session_due": "Now. The trainer is loaded. Start. Start now."}
 
 
 def background(event, *args):
