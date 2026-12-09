@@ -238,11 +238,17 @@ def cmd_arm(a):
             clamps("on", "--proof", "--speak", "--minutes", "10")
         if "feet" in FORCE:                           # trainee prefers heels on (9 Dec): forced only
             feet("off", "--speak")
-        if "hands" in FORCE and not DRY:              # hands clasped behind, NOT tied, during training
-            say("HANDS behind back")
+        if "hands" in FORCE and not DRY:              # trainee's informed choice (9 Dec): tied behind, own quick-release
+            say("WRISTS tied behind back")
             subprocess.run([sys.executable, "-c", "import xtoys; xtoys.send('speak', True, text="
-                            "'This session, both hands clasped behind your back. Not tied. Clasped. "
-                            "If you need them, use them. Otherwise they stay there and you take the trainer with your throat alone.')"],
+                            "'This session you train with your wrists tied behind your back. Your own quick-release knot, "
+                            "one that you can slip alone. Scissors within reach. Then the trainer, and nothing but your throat.')"],
+                           cwd=HERE, capture_output=True, timeout=60)
+        if "window" in FORCE and not DRY:             # lights already off for training; nets stay closed
+            say("WINDOW open")
+            subprocess.run([sys.executable, "-c", "import xtoys; xtoys.send('speak', True, text="
+                            "'Lights off, as always. Tonight the curtains open too. Nets closed. "
+                            "You train with the street on the other side of the glass.')"],
                            cwd=HERE, capture_output=True, timeout=60)
         if ("bet" in FORCE or __import__("random").random() < md.get("p_bet", P_SKIRT_BET)) and not DRY:
             r = subprocess.run([sys.executable, os.path.join(HERE, "vk_orders.py"), "bet", "open", "--speak"],

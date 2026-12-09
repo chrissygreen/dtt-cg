@@ -316,7 +316,7 @@ def after(result, s, voice, stim):
 # ---------------------------------------------------------------- breaks and twists
 BREAK_TWISTS = ["spot", "spot", "drill", "clamps_now"]
 r_wrist = random.Random()
-HEADSUP_TWISTS = ["clamps", "hands", "bet"]
+HEADSUP_TWISTS = ["clamps", "hands", "bet", "window"]
 
 
 def schedule_twists(plan, r):
@@ -351,8 +351,8 @@ def twist(name, plan, voice):
         ok, line = tool("vk_watch.py", "drill", "--seconds", "120", "--session", plan["standby"],
                         "--standby", plan["standby"], timeout=200)
     elif name == "wrist":
-        # Never during training. Behind the back is the trainee's choice
-        # (9 Dec): quick-release knot, scissors in reach, no photo while tied.
+        # Break version. Tied training is the 'hands' heads-up twist (trainee's
+        # informed choice, 9 Dec). Quick-release knot, scissors in reach.
         voice.text("Madame Orla hands you the tie. Wrists behind your back, quick-release knot, "
                    "scissors where your fingers can find them. Kneel and face the wall. No phone, no photos, "
                    "just you and the count.", "wrist tie on")
