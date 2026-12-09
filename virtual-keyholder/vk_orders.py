@@ -492,7 +492,7 @@ def clamps_allowed(s):
     t, c = now(), clamp_state(s)
     if "clamps" not in kit():
         return "no clamps in tonight's kit"
-    if not in_window(t.time(), CLAMPS["off_by"]):
+    if not in_window(t.time(), late_until() or CLAMPS["off_by"]):
         return "outside 20:00-22:25"
     if c["on_since"]:
         return "already on"
@@ -519,8 +519,9 @@ def cmd_clamps(a, s):
         if why:
             sys.exit(f"clamps not ordered: {why}")
         r = random.Random(secrets.randbits(32))
+        off_by = late_until() or CLAMPS["off_by"]       # a late night moves the clamps' cut-off too
         end = min(t + dt.timedelta(minutes=min(a.minutes, CLAMPS["max_on_min"])),
-                  dt.datetime.combine(t.date(), CLAMPS["off_by"], TZ))
+                  dt.datetime.combine(t.date(), off_by, TZ))
         c.update(on_since=t.isoformat(), off_at=end.isoformat(), count=c["count"] + 1)
         text = line(r, "clamps_on_order")
         if a.proof:
