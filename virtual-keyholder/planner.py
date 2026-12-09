@@ -26,6 +26,7 @@ LEVELS = {
     "endurance": {"hold": (60, 120), "rare_hold": (150, 200)},
     "freeform": {"rpm": (100, 120), "rare_rpm": (125, 135)},
 }
+SPEED_MAX = {"bounce": 115, "repetition": 135, "freeform": 138}  # trainer refuses faster (9 Dec)
 SEC_PER_REP = {"repetition": 1.8, "bounce": 2.3}
 OVERHEAD_S = 12
 FAIL_TEXTS = ["Not good enough. Again.", "Again. Properly this time.", "Sloppy. Again.",
@@ -54,6 +55,8 @@ def segment(r, kind, hard=0, graded=True, pass_mark=None, allow_rare=True):
     else:
         rare = allow_rare and r.random() < 1 / 6
         seg = {"type": kind, "duration": 1, "speed": r.randint(*(lv["rare_rpm"] if rare else lv["rpm"]))}
+    if kind in SPEED_MAX:
+        seg["speed"] = min(seg["speed"], SPEED_MAX[kind])
     seg.update({"repeat": 1, "passFailEnabled": False})  # pass/fail judged by the service
     if graded:
         seg["_pass"] = pass_mark or r.choice([80, 82, 85])
@@ -119,7 +122,7 @@ def styled(r, kind, hard, mark, style, i, n):
     if t == "endurance":
         seg["speed"] = 10
     else:   # bounce above ~115 is refused by the trainer ("couldn't refresh", 9 Dec)
-        seg["speed"] = max(60, min(seg["speed"], {"bounce": 115, "repetition": 135}.get(t, 135)))
+        seg["speed"] = max(60, min(seg["speed"], SPEED_MAX.get(t, 135)))
     seg["duration"] = max(1, seg["duration"])
     return seg
 
