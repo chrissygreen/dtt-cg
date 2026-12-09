@@ -5,6 +5,7 @@ file. Usage:
 
     python3 planner.py OUT.json [--redemption] [--punishment] [--seed N] [--style S]
     (S: mixed ladder sprint grind holds chaos pyramid; random if omitted)
+    [--minutes LO-HI]  session length range, e.g. 6-10 (short) or 28-35 (long)
     python3 planner.py OUT.json --state standby|done
     python3 planner.py OUT.json --quiz [--pass-adj N]      # pop quiz
     (--pass-adj N: the keyholder mood's pass-mark adjustment, not on redemptions)
@@ -120,11 +121,11 @@ def styled(r, kind, hard, mark, style, i, n):
     return seg
 
 
-def plan(redemption=False, punishment=False, seed=None, pass_adj=0, style=None):
+def plan(redemption=False, punishment=False, seed=None, pass_adj=0, style=None, span=None):
     seed = seed if seed is not None else secrets.randbits(32)
     r = random.Random(seed)
     style = style or ("mixed" if redemption else r.choice(STYLES))
-    minutes = r.randint(25, 30) if redemption else r.randint(12, 26)
+    minutes = r.randint(*span) if span else r.randint(25, 30) if redemption else r.randint(12, 26)
     warm = [segment(r, "repetition", -2, False), segment(r, "endurance", 0, False)]
     warm[0]["duration"] = r.randint(25, 45)
     warm[0]["speed"] += r.randint(-6, 6)
@@ -198,7 +199,8 @@ if __name__ == "__main__":
         tpl, meta = quiz(seed, adj)
     else:
         st = sys.argv[sys.argv.index("--style") + 1] if "--style" in sys.argv else None
-        tpl, meta = plan("--redemption" in sys.argv, "--punishment" in sys.argv, seed, adj, st)
+        sp = tuple(map(int, sys.argv[sys.argv.index("--minutes") + 1].split("-"))) if "--minutes" in sys.argv else None
+        tpl, meta = plan("--redemption" in sys.argv, "--punishment" in sys.argv, seed, adj, st, sp)
     with open(out, "w") as f:
         json.dump(tpl, f)
     with open(out + ".meta.json", "w") as f:
