@@ -335,6 +335,8 @@ def schedule_twists(plan, r):
         if kind == "headsup" and (kind, i) in chosen:
             continue
         opts = HEADSUP_TWISTS if kind == "headsup" else opts_b
+        if kind == "headsup" and i == 0:
+            opts = [o for o in opts if o != "hands"]     # never tied right after the lock-in photo
         taken = [v for vs in chosen.values() for v in vs]
         free = [o for o in opts if taken.count(o) < (2 if o == "spot" else 1)] or opts
         chosen.setdefault((kind, i), []).append(r.choice(free))
