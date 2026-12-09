@@ -3,7 +3,8 @@
 Writes one DTT template (JSON body for PATCH /api/v1/dtt/templates/{id}) to a
 file. Usage:
 
-    python3 planner.py OUT.json [--redemption] [--punishment] [--seed N]
+    python3 planner.py OUT.json [--redemption] [--punishment] [--seed N] [--style S]
+    (S: mixed ladder sprint grind holds chaos pyramid; random if omitted)
     python3 planner.py OUT.json --state standby|done
     python3 planner.py OUT.json --quiz [--pass-adj N]      # pop quiz
     (--pass-adj N: the keyholder mood's pass-mark adjustment, not on redemptions)
@@ -75,38 +76,98 @@ def quiz(seed=None, pass_adj=0):
                       "planned_seconds": int(sum(seconds(s) for s in segs))}
 
 
-def plan(redemption=False, punishment=False, seed=None, pass_adj=0):
+STYLES = ["mixed", "ladder", "sprint", "grind", "holds", "chaos", "pyramid"]
+
+
+def styled(r, kind, hard, mark, style, i, n):
+    """One body segment shaped by the session's style. i/n: position in the run."""
+    seg = segment(r, kind, hard, True, mark)
+    t = seg["type"]
+    if t in ("repetition", "bounce"):
+        base = LEVELS[t]["speed"] + hard * 6
+        if style == "ladder":            # climbs: each step faster and longer
+            seg["speed"] = base - 12 + round(24 * i / max(n - 1, 1))
+            seg["duration"] = 30 + 10 * i
+        elif style == "pyramid":         # up to the middle, then back down
+            k = 1 - abs(2 * i / max(n - 1, 1) - 1)
+            seg["speed"] = base - 10 + round(22 * k)
+            seg["duration"] = 30 + round(60 * k)
+        elif style == "sprint":          # short, fast, many
+            seg["speed"] = base + r.randint(6, 18)
+            seg["duration"] = r.randint(18, 40)
+        elif style == "grind":           # long and relentless, a little slower
+            seg["speed"] = base - r.randint(4, 12)
+            seg["duration"] = r.randint(100, 150)
+        elif style == "chaos":           # anything goes, every segment different
+            seg["speed"] = base + r.randint(-18, 18)
+            seg["duration"] = r.choice([r.randint(15, 30), r.randint(50, 90), r.randint(110, 150)])
+        else:
+            seg["speed"] = base + r.randint(-8, 8)
+            seg["duration"] = r.randint(35, 110) + hard * 10
+    elif t == "endurance":
+        if style == "holds":
+            seg["duration"] = r.choice([r.randint(30, 60), r.randint(90, 150), r.randint(160, 200)])
+        elif style in ("sprint", "chaos"):
+            seg["duration"] = r.randint(20, 75)
+    elif t == "freeform":
+        if style in ("sprint", "chaos"):
+            seg["speed"] = r.randint(110, 138)
+        elif style == "grind":
+            seg["speed"] = r.randint(95, 112)
+            seg["duration"] = 2
+    seg["speed"] = max(60, min(seg["speed"], 140 if t != "endurance" else 10))
+    seg["duration"] = max(1, seg["duration"])
+    return seg
+
+
+def plan(redemption=False, punishment=False, seed=None, pass_adj=0, style=None):
     seed = seed if seed is not None else secrets.randbits(32)
     r = random.Random(seed)
-    minutes = r.randint(25, 30) if redemption else r.randint(15, 25)
+    style = style or ("mixed" if redemption else r.choice(STYLES))
+    minutes = r.randint(25, 30) if redemption else r.randint(12, 26)
     warm = [segment(r, "repetition", -2, False), segment(r, "endurance", 0, False)]
-    warm[0]["duration"] = 35
-    warm[1]["duration"] = 45
-    cool = segment(r, "bounce", -2, False)
-    cool["duration"] = 35
+    warm[0]["duration"] = r.randint(25, 45)
+    warm[0]["speed"] += r.randint(-6, 6)
+    warm[1]["duration"] = r.randint(30, 60)
+    if r.random() < 0.3:
+        r.shuffle(warm)
+    cool = segment(r, r.choice(["bounce", "repetition"]), -2, False)
+    cool["duration"] = r.randint(25, 45)
     used = sum(seconds(s) for s in warm) + seconds(cool)
-    weights = {"repetition": 3, "bounce": 3, "endurance": 1.2, "freeform": 1.2}
+    weights = {"mixed": {"repetition": 3, "bounce": 3, "endurance": 1.2, "freeform": 1.2},
+               "ladder": {"repetition": 3, "bounce": 2, "endurance": 0.5, "freeform": 0.3},
+               "pyramid": {"repetition": 3, "bounce": 3, "endurance": 0.6, "freeform": 0.3},
+               "sprint": {"repetition": 3, "bounce": 2, "endurance": 0.8, "freeform": 1.5},
+               "grind": {"repetition": 2, "bounce": 2, "endurance": 1, "freeform": 1},
+               "holds": {"repetition": 1.5, "bounce": 1.5, "endurance": 3, "freeform": 0.5},
+               "chaos": {"repetition": 2, "bounce": 2, "endurance": 1.5, "freeform": 1.5}}[style]
     hard = 1 if punishment else 0
     body = []
     if not redemption and r.random() < 0.3:  # one surprise segment sometimes
         surprise = segment(r, r.choice(["repetition", "bounce"]), 2, True, 78)
         body.append(surprise)
         used += seconds(surprise)
+    est_n = {"sprint": 14, "chaos": 10, "ladder": 7, "pyramid": 7, "grind": 4, "holds": 8}.get(style, 8)
+    i = 0
     while used < minutes * 60 - 45:
+        if style in ("ladder", "pyramid") and i >= est_n:
+            break
         kind = r.choices(list(weights), list(weights.values()))[0]
         mark = r.choice([86, 88, 90]) if redemption else None
-        seg = segment(r, kind, -1 if redemption else hard, True, mark, allow_rare=not redemption)
+        seg = styled(r, kind, -1 if redemption else hard, mark, style, i, est_n)
         if used + seconds(seg) > minutes * 60 + 60:
             break
         body.append(seg)
         used += seconds(seg)
-    r.shuffle(body)
+        i += 1
+    if style not in ("ladder", "pyramid"):
+        r.shuffle(body)
     segs = warm + body + [cool]
     thresholds = [{"order": i, "type": s["type"], "threshold": s.pop("_pass") + (0 if redemption else pass_adj)}
                   for i, s in enumerate(segs) if "_pass" in s]
     template = {"name": "Session", "message": r.choice(DONE_TEXTS), "handsFreeMode": True,
                 "targetDepth": DEPTH, "targetWindow": round(r.uniform(2.2, 2.5), 1), "Segment": segs}
-    return template, {"seed": seed, "thresholds": thresholds, "planned_seconds": int(used)}
+    return template, {"seed": seed, "style": style, "thresholds": thresholds, "planned_seconds": int(used)}
 
 
 STATE_NAMES = {"standby": "Not yet", "done": "Done for tonight"}
@@ -136,7 +197,8 @@ if __name__ == "__main__":
     elif "--quiz" in sys.argv:
         tpl, meta = quiz(seed, adj)
     else:
-        tpl, meta = plan("--redemption" in sys.argv, "--punishment" in sys.argv, seed, adj)
+        st = sys.argv[sys.argv.index("--style") + 1] if "--style" in sys.argv else None
+        tpl, meta = plan("--redemption" in sys.argv, "--punishment" in sys.argv, seed, adj, st)
     with open(out, "w") as f:
         json.dump(tpl, f)
     with open(out + ".meta.json", "w") as f:
