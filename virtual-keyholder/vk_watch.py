@@ -126,8 +126,13 @@ def alert(event, *args):
         out = (r.stdout.strip().splitlines() or ["?"])[-1]
         say(f"ALERT {event}: " + out)
         if "disabled" in out and event in SPOKEN_CUES:     # no rings tonight: the cue is spoken instead
-            subprocess.run([sys.executable, "-c", "import xtoys, sys; xtoys.send('speak', True, text=sys.argv[1])",
-                            SPOKEN_CUES[event]], cwd=HERE, capture_output=True, timeout=60)
+            import time as _t
+            import xtoys as _x
+            # Twice, 8 s apart, blocking: a new XToys speak cuts off the one
+            # playing, so nothing else may talk over the cue (9 Dec: unheard).
+            for _ in range(2):
+                _x.send("speak", True, text=SPOKEN_CUES[event])
+                _t.sleep(8)
             say(f"CUE spoken: {event}")
     except (OSError, subprocess.TimeoutExpired):
         say(f"ALERT {event}: failed")
