@@ -1358,6 +1358,24 @@ hotspot or the phone therefore costs debt.
 | A full evening: 5 training sessions, ~4,800 XP; grades 80–95% after margin-based steps; redemption at 88–90% pass marks failed on 2 of 12 graded segments | Redemption pass marks are hard but fair; keep |
 | The trainee may start the redemption early | Allowed (§4a) |
 
+### Stuck lock, 8–9 Dec
+
+Lock 14882 (template 9605, 1 hour) started 19:35 with `duration` and
+`endDate` both null and never ended: the box went "disconnected" at 20:35:54
+and stayed locked, the 06:30 extension never registered (no added time in the
+app), a 1-second extension changed nothing, and `POST {"action":"unlock"}`
+was refused ("Only keyholders, test locks, linked Chaster locks, or sessions
+ready to unlock can be completed"). Neither the app nor the website showed
+emergency unlock; the **box itself** offers it, and the trainee used it at
+about 07:20 on 9 Dec. It was waived: no penalty, debt or cooldown night.
+After an emergency unlock the box can't self-lock for 24 hours unless a
+keyholder locks it.
+
+Before relying on a lock again: right after lock-in, check that `endDate`
+is set and that an extension moves it (empty box, time displayed); if
+`endDate` stays null, unlock at once and don't train locked. Test whether a
+keyholder account can lock the box during the 24-hour block.
+
 ## 13. API test results (2026-11-29)
 
 | Check | Result |
