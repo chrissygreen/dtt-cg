@@ -1257,14 +1257,11 @@ secret `mods`, read by the watcher, events and orders):
 **Other evidence:** "ten strokes now" on the trainer (STANDBY run
 timestamps), the pulse count (§11c), Lockbox status from the API.
 
-**Week narrative** (`vk_orders.py week`), read only, on the private
-calendar as "Keyholder: a chapter" and "Keyholder: from the Academy" with
-the text in the description: one serial chapter a day plus 1–2
-interludes, short scenes at the Academy set before a training night, the
-morning after, or on a quiet day, in the version for the latest night's
-branch (good or bad). Each set is used up before any scene repeats. They
-ask for nothing. Messages after a night, and the morning debrief (a
-calendar note at 07:00), are written at bedtime once the result is known.
+**Calendar notes: stopped (9 Dec).** The trainee ended the chapter,
+interlude, debrief and contract notes on the private calendar; all were
+deleted. Only the "Busy" training-night markers are still written. The
+story carries on in Madame Orla's voice during sessions. `vk_orders.py
+week` remains but nothing schedules it.
 
 **Stories** (`stories.json`, invented characters, fantasy only, never an
 order or plan):
