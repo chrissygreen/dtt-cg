@@ -116,7 +116,10 @@ def styled(r, kind, hard, mark, style, i, n):
         elif style == "grind":
             seg["speed"] = r.randint(95, 112)
             seg["duration"] = 2
-    seg["speed"] = max(60, min(seg["speed"], 140 if t != "endurance" else 10))
+    if t == "endurance":
+        seg["speed"] = 10
+    else:   # bounce above ~115 is refused by the trainer ("couldn't refresh", 9 Dec)
+        seg["speed"] = max(60, min(seg["speed"], {"bounce": 115, "repetition": 135}.get(t, 135)))
     seg["duration"] = max(1, seg["duration"])
     return seg
 
