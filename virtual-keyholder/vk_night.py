@@ -455,9 +455,20 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("plan")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--resume", action="store_true",
+                    help="restart after a crash: no seal, lock-in or carried punishment again; "
+                         "sessions whose start window has passed are dropped")
     a = ap.parse_args()
     LIVE = not a.dry_run
     plan = json.load(open(a.plan))
+    if a.resume:
+        plan.update(seal=False, lockin=False, _resume=True)
+        keep = [x for x in plan["sessions"]
+                if at_today(x["at"]) + dt.timedelta(minutes=x.get("window", 10)) > now()]
+        shift = len(plan["sessions"]) - len(keep)
+        plan["twists"] = {f"{k.split()[0]} {int(k.split()[1]) - shift}": v
+                          for k, v in plan.get("twists", {}).items() if int(k.split()[1]) - shift >= 0}
+        plan["sessions"] = keep
     CRUEL = bool(plan.get("cruel"))
     r = random.Random()
     sys.path.insert(0, HERE)
@@ -483,7 +494,7 @@ def main():
         carried = json.load(open(os.environ.get("VK_ORDERS", os.path.expanduser("~/.vk_orders.json")))).get("carry_punish")
     except (OSError, ValueError):
         carried = None
-    if carried and not quiet():
+    if carried and not quiet() and not plan.get("_resume"):
         time.sleep(30 if LIVE else 0)
         voice.text("Before anything else: the prefect has last night's punishment still in her book. Stand still.",
                    "carried punishment")

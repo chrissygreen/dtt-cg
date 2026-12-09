@@ -138,6 +138,10 @@ def alert(event, *args):
         say(f"ALERT {event}: failed")
 
 
+START_GRACE_MIN = 4        # after the window, before a no-show is called missed
+STROKE_GRACE_MIN = 6       # more once the standby stroke shows the trainee has started
+REPEAT_CUE_MIN = (2, 5, 9) # start cue repeated while nothing has started
+
 SPOKEN_CUES = {"session_warning": "Heads up, girl. The trainer is about to load. Get into position.",
                "session_due": "Now. The trainer is loaded. Start. Start now."}
 
@@ -302,7 +306,7 @@ def cmd_watch(a):
     armed = ts(a.armed_at)
     run_id, started, standby_done = None, None, False
     seen_early = set()
-    rang_again = False
+    repeats = 0
     while True:
         runs = new_runs(armed)
         if runs is not None:
@@ -352,10 +356,16 @@ def cmd_watch(a):
                 feet_back(a)
                 return
         t = now()
-        window = dt.timedelta(minutes=a.window)
-        if run_id is None and not rang_again and a.window > 10 and t > armed + dt.timedelta(minutes=10):
-            rang_again = True
-            alert("session_due", "--rings", "3")      # not started yet: ring again
+        # A run only shows in the API once its first segment has uploaded, a
+        # minute or two after the start (9 Dec: a 23:00:07 start was called
+        # missed at 23:00:23). So: 3 min of grace after the window, and 6 more
+        # once the standby stroke shows the trainee has started.
+        window = dt.timedelta(minutes=a.window + START_GRACE_MIN + (STROKE_GRACE_MIN if seen_early else 0))
+        if run_id is None:
+            for k, mins in enumerate(REPEAT_CUE_MIN):     # not started yet: repeat the start cue
+                if k >= repeats and t > armed + dt.timedelta(minutes=mins) and t < armed + dt.timedelta(minutes=a.window):
+                    repeats = k + 1
+                    alert("session_due", "--rings", "3")
         if run_id is None and t > armed + window:
             write_slot(a.standby, "STANDBY")
             say("MISSED")
