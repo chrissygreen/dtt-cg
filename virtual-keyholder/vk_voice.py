@@ -186,7 +186,9 @@ def say(moment, live=False, **values):
         print(f"voice: off tonight ({moment})")
         return False
     t = dt.datetime.now(ZoneInfo("Europe/London")).time()
-    if live and (t >= QUIET_FROM or t < QUIET_UNTIL):
+    lu = night().get("late_until")              # a late session the trainee agreed to
+    late = bool(lu) and t < dt.time(*map(int, lu.split(":")))
+    if live and (t >= QUIET_FROM or t < QUIET_UNTIL) and not late:
         print(f"voice: quiet 22:30-06:30 ({moment})")
         return False
     try:

@@ -51,6 +51,16 @@ TWISTS_MIN, TWISTS_MAX = 4, 6
 LINE_GAP_BREAK = (55, 90)      # seconds between lines in a break
 LINE_GAP_DURING = (60, 100)    # between chatter lines in a session (reactions come on top)
 LIVE = True
+try:
+    ESTIM = json.load(open(os.environ.get("VK_NIGHT_CONFIG", os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                                              "night.json")))).get("estim", {}).get("enabled", False)
+except (OSError, ValueError):
+    ESTIM = False
+try:
+    KIT = set(json.load(open(os.environ.get("VK_NIGHT_CONFIG", os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                                              "night.json")))).get("kit", []))
+except (OSError, ValueError):
+    KIT = set()
 
 
 def now():
@@ -69,6 +79,12 @@ def at_today(hhmm):
 def quiet():
     if not LIVE:
         return False                                   # dry runs can be tested at any hour
+    try:
+        lu = json.load(open(os.environ.get("VK_NIGHT_CONFIG", os.path.join(HERE, "night.json")))).get("late_until")
+    except (OSError, ValueError):
+        lu = None
+    if lu and now().time() < dt.time(*map(int, lu.split(":"))):
+        return False                                   # a late session the trainee agreed to
     return now().time() >= QUIET_FROM or now().time() < dt.time(6, 30)
 
 
@@ -169,6 +185,8 @@ class Stim(threading.Thread):
         self.r = random.Random()
 
     def set(self, palette, rest=(0, 0)):
+        if not ESTIM:
+            palette = None
         with self.lock:
             if palette != self.palette or rest != self.rest:
                 self.palette, self.rest = palette, rest
@@ -294,6 +312,7 @@ def after(result, s, voice, stim):
 
 # ---------------------------------------------------------------- breaks and twists
 BREAK_TWISTS = ["spot", "spot", "drill", "clamps_now"]
+r_wrist = random.Random()
 HEADSUP_TWISTS = ["clamps", "feet", "bet"]
 
 
@@ -307,7 +326,7 @@ def schedule_twists(plan, r):
     for kind, i in slots:
         if len(chosen) >= n:
             break
-        opts = HEADSUP_TWISTS if kind == "headsup" else BREAK_TWISTS
+        opts = HEADSUP_TWISTS if kind == "headsup" else BREAK_TWISTS + (["wrist"] if "wrist_tie" in KIT else [])
         taken = {v for (k, _), v in chosen.items() if k == kind}
         free = [o for o in opts if o not in taken] or opts
         chosen[(kind, i)] = r.choice(free)
@@ -322,6 +341,15 @@ def twist(name, plan, voice):
         voice.text("Madame Orla holds up a finger. One stroke on the trainer. Now. Two minutes.", "drill")
         ok, line = tool("vk_watch.py", "drill", "--seconds", "120", "--session", plan["standby"],
                         "--standby", plan["standby"], timeout=200)
+    elif name == "wrist":
+        # Never during training, never behind the back: in front, a quick-release
+        # knot, safety scissors within reach, ten minutes at most.
+        voice.text("Madame Orla hands you the tie. Wrists together in front of you, quick-release knot, "
+                   "scissors where you can reach them. Kneel. Photograph your tied wrists resting in your lap, "
+                   "from above, face out of the shot.", "wrist tie on")
+        time.sleep(r_wrist.randint(360, 600) if LIVE else 0)
+        voice.text("Untie your wrists. Rub them. Stand, heels together.", "wrist tie off")
+        ok, line = True, ""
     elif name == "clamps_now":
         ok, line = tool("vk_orders.py", "clamps", "on", "--minutes", "8", "--proof", "--speak")
     else:
@@ -379,6 +407,9 @@ def main():
     stim = Stim()
     stim.start()
     twists = schedule_twists(plan, r)
+    for k, v in plan.get("twists", {}).items():      # e.g. {"headsup 0": "clamps", "break 1": "wrist"}
+        kind, i = k.split()
+        twists[(kind, int(i))] = v
     log(f"night: {len(plan['sessions'])} sessions, {len(twists)} twists, branch {voice.branch}")
     if plan.get("lockin"):
         tool("vk_orders.py", "request", "lockin", "--speak")

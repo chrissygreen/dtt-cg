@@ -76,6 +76,21 @@ def window_start():
         return dt.time(20, 0)
 
 
+def late_until():
+    """A late session agreed by the trainee (night.json "late_until": "07:00"):
+    orders and voice run past midnight until then."""
+    try:
+        v = json.load(open(NIGHT)).get("late_until")
+        return dt.time(*map(int, v.split(":"))) if v else None
+    except (OSError, ValueError):
+        return None
+
+
+def in_window(t, end=dt.time(22, 30)):
+    lu = late_until()
+    return window_start() <= t < end or (lu is not None and t < lu)
+
+
 CLAMPS = {"max_on_min": 10, "rest_min": 15, "max_per_night": 3, "off_by": dt.time(22, 25)}
 P_TIPTOE = 0.5      # heels-off session: trainer left high (tiptoes) rather than lowered
 QUIET = (dt.time(22, 30), dt.time(6, 30))     # nothing sent in between
@@ -297,7 +312,7 @@ def build(r, s, kind, items):
 
 def cmd_request(a, s):
     t = now()
-    if not window_start() <= t.time() < dt.time(22, 30):
+    if not in_window(t.time()):
         sys.exit("outside the session window: no orders")
     r = random.Random(secrets.randbits(32))
     text, expect = build(r, s, a.kind, outfit())
@@ -477,7 +492,7 @@ def clamps_allowed(s):
     t, c = now(), clamp_state(s)
     if "clamps" not in kit():
         return "no clamps in tonight's kit"
-    if not window_start() <= t.time() < CLAMPS["off_by"]:
+    if not in_window(t.time(), CLAMPS["off_by"]):
         return "outside 20:00-22:25"
     if c["on_since"]:
         return "already on"
@@ -555,7 +570,7 @@ def cmd_feet(a, s):
     height: at random the trainee may lower it, or must leave it and train
     on tiptoe until told to stand flat. Losing balance is never penalised."""
     t, n = now(), s.setdefault("night", {})
-    if not window_start() <= t.time() < dt.time(22, 30):
+    if not in_window(t.time()):
         sys.exit("outside the session window")
     r = random.Random(secrets.randbits(32))
     shoes = footwear(outfit())
