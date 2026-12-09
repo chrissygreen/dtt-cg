@@ -1317,6 +1317,16 @@ next night.
 forced at a session's heads-up (clamps, heels off, skirt bet) or in a break
 (spot photograph, one-stroke drill, clamps on with proof).
 
+**Plan options:** `"seal": true` (no Lockbox: every key into an envelope
+sealed and signed across the flap with a code word, photographed at the start,
+spot-checked in breaks and again at bedtime, unbroken); `"walk": {"before": N,
+"minutes": 30, "shop": true}` (before session N: covered uniform, flat shoes,
+to the supermarket for one named item; photos dressed, at the entrance, of the
+receipt with its time and the word on it, and back inside; no e-stim or voice
+while out); `"cruel": true` (a sadistic tier of lines joins breaks, chatter
+and weak results); `"twists_n": [6, 8]` (up to two twists per break, at least
+8 minutes apart, one order at a time).
+
 **XToys script fixes (8 Dec).** Four profiles (correction, verdict fail,
 jolt, denial) ended by stopping a timer job that did not exist, which halts
 the whole XToys script; the webhook action `stop` also left the script deaf.

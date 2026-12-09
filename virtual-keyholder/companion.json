@@ -207,6 +207,46 @@
         "Madame Orla runs one gloved finger along the edge of the hole. Someone will be on the other side soon.",
         "The prefect's chalk squeaks. Another note beside your name. You won't be told what it says."
       ]
+    },
+    "cruel": {
+      "any": [
+        "Do you know what the prefect calls you in the staff room? I won't repeat it. It isn't a name.",
+        "I've stopped expecting anything from you. It's restful.",
+        "You asked for harder. I want you to remember that you asked.",
+        "Every girl who sat where you're sitting was better at this. Every one.",
+        "Your grades are going in a letter to the patrons. Under the heading 'not recommended'.",
+        "I could stop now. I won't. That's the difference between us.",
+        "Cry if you like. The prefect is writing that down too.",
+        "Madame Orla yawns. You are boring her. Fix that.",
+        "There is no reward at the end of tonight. There is only the end of tonight.",
+        "Your throat belongs to the Academy. Your evening belongs to me. Your dignity left an hour ago.",
+        "The patrons pay for girls who don't need telling twice. You've been told four times.",
+        "That's the face of a girl who thought it was nearly over. It isn't.",
+        "I'm going to enjoy writing your report.",
+        "You're not tired. You're lazy. I can tell the difference from here.",
+        "Smile. Nobody can see it, but I'll know.",
+        "Madame Orla has decided you'll train until she's satisfied. She is rarely satisfied.",
+        "Thank me. Out loud. For the privilege of failing in front of me.",
+        "You thought the cage was the hard part.",
+        "Whatever you're hoping for next, it's the other thing.",
+        "I've seen your file. I know exactly how far you can be pushed. We're nowhere near it."
+      ],
+      "bad": [
+        "The wall has had better. Much better.",
+        "Even the basement is too good for you tonight.",
+        "The other basement girls have started a sweepstake on when you'll give up."
+      ],
+      "good": [
+        "Mr Vane asked whether you could be made to beg. I said I'd find out.",
+        "One good night and you thought you'd earned the corner suite. Sweet."
+      ]
+    },
+    "seal": {
+      "any": [
+        "Show me the envelope. Unopened. You don't get to touch those keys tonight.",
+        "The keys are mine tonight. The envelope proves it. Show me.",
+        "Madame Orla wants to see the seal. Now."
+      ]
     }
   }
 }

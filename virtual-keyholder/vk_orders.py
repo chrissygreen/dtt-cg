@@ -649,6 +649,31 @@ def cmd_clear_carry(a, s):
     cmd_carry(a, s)
 
 
+SHOP_ITEMS = ["one lemon", "a single red apple", "a packet of chewing gum", "a bar of dark chocolate",
+              "a small carton of cream", "a box of matches", "a single banana", "a pint of milk"]
+
+
+def cmd_order(a, s):
+    """A one-off evidence order in the night's story (the sealed keys, say):
+    a photo with a fresh code word, by a deadline."""
+    t = now()
+    if not in_window(t.time()):
+        sys.exit("outside the session window: no orders")
+    r = random.Random(secrets.randbits(32))
+    word = new_word(r, s)
+    s["seq"] = s.get("seq", 0) + 1
+    oid = f"p{s['seq']}"
+    dl = t + dt.timedelta(minutes=a.minutes)
+    what = a.text.replace("{word}", word)
+    s.setdefault("open", {})[oid] = {"type": "photo", "kind": a.kind, "sent": t.isoformat(),
+                                     "deadline": dl.isoformat(), "expect": {"word": word, "view": what}}
+    text = f"{what} Photo by {dl:%H:%M}. Face out of the shot."
+    print(f"{oid} {a.kind} deadline {dl:%H:%M}")
+    print(text)
+    if a.speak:
+        speak(text)
+
+
 def cmd_walk(a, s):
     """A walk outside, the uniform (heels and boots excepted) fully covered
     by ordinary clothes and flat shoes. Only on nights with night.json
@@ -666,30 +691,42 @@ def cmd_walk(a, s):
         sys.exit("no walk tonight (night.json \"walk\": true to allow)")
     mins = max(10, min(a.minutes, 40))
     back = t + dt.timedelta(minutes=mins + 10)
-    if not window_start() <= t.time() < dt.time(22, 0) or back.time() > dt.time(22, 0):
-        sys.exit("a walk must start after 20:00 and be back by 22:00")
+    if not in_window(t.time(), dt.time(22, 0)) or (late_until() is None and back.time() > dt.time(22, 0)):
+        sys.exit("a walk must start in the session window and be back by 22:00")
     if clamp_state(s).get("on_since"):
         sys.exit("clamps are on: take them off first")
     r = random.Random(secrets.randbits(32))
     words = [new_word(r, s) for _ in range(3)]
     plan = [("dressed", 8, f"before you go: coat open over the uniform, corset and stockings in shot, "
-                           f"flat shoes on, code word {words[0]} on paper, face out"),
-            ("far point", mins // 2 + 15, f"at the far point: code word {words[1]} on paper against a street sign "
-                                          f"or a landmark, nobody else in shot"),
-            ("home", mins + 20, f"back inside: coat off, uniform in the mirror neck down, code word {words[2]}")]
+                           f"flat shoes on, code word {words[0]} on paper, face out")]
+    if a.shop:
+        item = r.choice(SHOP_ITEMS)
+        plan += [("shop", mins // 2 + 15, f"outside the supermarket entrance: code word {words[1]} on paper, "
+                                          f"the shop's sign behind it, nobody else in shot"),
+                 ("receipt", mins // 2 + 20, f"the receipt for {item}, its time showing, code word {words[1]} "
+                                             f"written on it")]
+    else:
+        plan += [("far point", mins // 2 + 15, f"at the far point: code word {words[1]} on paper against a street "
+                                               f"sign or a landmark, nobody else in shot")]
+    plan += [("home", mins + 20, f"back inside: coat off, uniform in the mirror neck down, code word {words[2]}")]
     text = [line(r, "walk_order", minutes=mins),
-            f"Turn the walk switch on in MacroDroid as you step out and off when you're back. "
+            (f"To the supermarket. Buy {item}, nothing else, and keep the receipt. " if a.shop else "") +
             f"Out for about {mins} minutes, back by {back:%H:%M}."]
+    if not a.shop:
+        text.append("Turn the walk switch on in MacroDroid as you step out and off when you're back.")
     for k, (kind, due, what) in enumerate(plan):
         s["seq"] = s.get("seq", 0) + 1
         oid = f"p{s['seq']}"
         dl = t + dt.timedelta(minutes=due)
         s.setdefault("open", {})[oid] = {"type": "photo", "kind": f"walk {kind}", "sent": t.isoformat(),
-                                         "deadline": dl.isoformat(), "expect": {"word": words[k], "view": what}}
+                                         "deadline": dl.isoformat(),
+                                         "expect": {"word": words[min(k, 1) if k < len(plan) - 1 else 2], "view": what}}
         text.append(f"Photo by {dl:%H:%M}, {what}.")
         print(f"{oid} walk {kind} deadline {dl:%H:%M}")
     s.setdefault("night", {})["walk"] = {"start": t.isoformat(), "minutes": mins}
     print(" ".join(text))
+    if a.speak:
+        speak(" ".join(text))
 
 
 def cmd_walk_check(a, s):
@@ -802,6 +839,8 @@ def main():
     tl.add_argument("--speak", action="store_true")
     wl = sub.add_parser("walk")
     wl.add_argument("--minutes", type=int, default=20)
+    wl.add_argument("--shop", action="store_true", help="to the supermarket: buy one named item, receipt as proof")
+    wl.add_argument("--speak", action="store_true")
     wc = sub.add_parser("walk-check")
     wc.add_argument("file")
     bt = sub.add_parser("bet")
@@ -811,6 +850,11 @@ def main():
     ad = sub.add_parser("add-debt")
     ad.add_argument("minutes", type=int)
     ad.add_argument("why")
+    od = sub.add_parser("order", help="a one-off photo order; {word} in the text becomes a fresh code word")
+    od.add_argument("kind")
+    od.add_argument("--text", required=True)
+    od.add_argument("--minutes", type=int, default=5)
+    od.add_argument("--speak", action="store_true")
     cp = sub.add_parser("carry", help="carry a punishment to the next night")
     cp.add_argument("minutes", type=float)
     cp.add_argument("why", nargs="?")
@@ -821,7 +865,7 @@ def main():
      "ack": cmd_ack, "due": cmd_due, "debt": cmd_debt, "week": cmd_week, "story": cmd_story,
      "clamps": cmd_clamps, "feet": cmd_feet,
      "tally": cmd_tally, "walk": cmd_walk, "walk-check": cmd_walk_check, "bet": cmd_bet, "add-debt": cmd_add_debt,
-     "carry": cmd_carry, "clear-carry": cmd_clear_carry}[a.cmd](a, s)
+     "carry": cmd_carry, "order": cmd_order, "clear-carry": cmd_clear_carry}[a.cmd](a, s)
     save(s)
 
 

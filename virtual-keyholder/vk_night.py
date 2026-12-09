@@ -51,6 +51,7 @@ TWISTS_MIN, TWISTS_MAX = 4, 6
 LINE_GAP_BREAK = (55, 90)      # seconds between lines in a break
 LINE_GAP_DURING = (60, 100)    # between chatter lines in a session (reactions come on top)
 LIVE = True
+CRUEL = False        # plan "cruel": true: the sadistic tier of lines joins in
 try:
     ESTIM = json.load(open(os.environ.get("VK_NIGHT_CONFIG", os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                                                               "night.json")))).get("estim", {}).get("enabled", False)
@@ -268,10 +269,12 @@ def run_session(s, plan, voice, stim, force, events):
                     elif g >= m + 8:
                         voice.say("seg_great", "seg_good")
                     else:
-                        voice.say("seg_good" if g >= m else "seg_bad")
+                        voice.say("seg_good" if g >= m else ("cruel" if CRUEL and random.random() < 0.4 else "seg_bad"),
+                                  "seg_bad" if g < m else "seg_good")
                     next_chat = time.time() + random.uniform(*LINE_GAP_DURING)
         if time.time() >= next_chat:
-            voice.say("during", "hint") if run_id else voice.say("hint", "tease")
+            voice.say(random.choice(["during", "during", "cruel"]) if CRUEL else "during", "during", "hint") \
+                if run_id else voice.say("hint", "tease")
             next_chat = time.time() + random.uniform(*LINE_GAP_DURING)
         time.sleep(5)
     vk_watch.say = orig_say
@@ -317,19 +320,25 @@ HEADSUP_TWISTS = ["clamps", "feet", "bet"]
 
 
 def schedule_twists(plan, r):
-    """Choose this night's twists: some forced at session heads-ups, some in breaks."""
-    n = r.randint(TWISTS_MIN, TWISTS_MAX)
+    """Choose this night's twists: one forced at some session heads-ups, one or
+    two in each break. Returns {(kind, i): [twist, ...]}."""
+    lo, hi = plan.get("twists_n", [TWISTS_MIN, TWISTS_MAX])
+    n = r.randint(lo, hi)
     slots = [("headsup", i) for i in range(len(plan["sessions"])) if plan["sessions"][i].get("warn_min", 3) > 0]
-    slots += [("break", i) for i in range(1, len(plan["sessions"]) + 1)]
+    slots += [("break", i) for i in range(1, len(plan["sessions"]) + 1)] * 2
     r.shuffle(slots)
-    chosen = {}
+    opts_b = BREAK_TWISTS + (["wrist"] if "wrist_tie" in KIT else []) + (["seal_check"] if plan.get("seal") else [])
+    chosen, count = {}, 0
     for kind, i in slots:
-        if len(chosen) >= n:
+        if count >= n:
             break
-        opts = HEADSUP_TWISTS if kind == "headsup" else BREAK_TWISTS + (["wrist"] if "wrist_tie" in KIT else [])
-        taken = {v for (k, _), v in chosen.items() if k == kind}
-        free = [o for o in opts if o not in taken] or opts
-        chosen[(kind, i)] = r.choice(free)
+        if kind == "headsup" and (kind, i) in chosen:
+            continue
+        opts = HEADSUP_TWISTS if kind == "headsup" else opts_b
+        taken = [v for vs in chosen.values() for v in vs]
+        free = [o for o in opts if taken.count(o) < (2 if o == "spot" else 1)] or opts
+        chosen.setdefault((kind, i), []).append(r.choice(free))
+        count += 1
     return chosen
 
 
@@ -350,6 +359,10 @@ def twist(name, plan, voice):
         time.sleep(r_wrist.randint(360, 600) if LIVE else 0)
         voice.text("Untie your wrists. Rub them. Stand, heels together.", "wrist tie off")
         ok, line = True, ""
+    elif name == "seal_check":
+        voice.say("seal")
+        ok, line = tool("vk_orders.py", "order", "seal check", "--minutes", "4", "--text",
+                        "The sealed envelope, unopened, flap and signature in shot, beside {word} on paper.")
     elif name == "clamps_now":
         ok, line = tool("vk_orders.py", "clamps", "on", "--minutes", "8", "--proof", "--speak")
     else:
@@ -357,8 +370,9 @@ def twist(name, plan, voice):
     log(f"TWIST {name}: {'ok' if ok else 'not done'} {line[:60]}")
 
 
-def break_until(until, voice, stim, last, twist_at=None, twist_fn=None):
-    """Lines every minute or so, and stim sequences, until `until`."""
+def break_until(until, voice, stim, last, events=()):
+    """Lines every minute or so, and stim sequences, until `until`. events is
+    a list of (time, fn): twists, run one at a time."""
     stim.set("tease" if last == "passed" else "torment" if last in ("failed", "missed", "abandoned")
              else "mixed", rest=(10, 30))
     if last == "passed":
@@ -367,12 +381,13 @@ def break_until(until, voice, stim, last, twist_at=None, twist_fn=None):
         cats = ["ridicule", "tease", "hint", "ridicule", "scene", "promise"]
     else:
         cats = ["scene", "tease", "hint", "promise", "ridicule"]
+    if CRUEL:
+        cats += ["cruel", "cruel", "cruel"]
     nxt = time.time()
-    done_twist = False
+    pending = sorted(events, key=lambda e: e[0])
     while now() < until and not quiet():
-        if twist_at and not done_twist and now() >= twist_at:
-            done_twist = True
-            twist_fn()
+        if pending and now() >= pending[0][0]:
+            pending.pop(0)[1]()
             nxt = time.time() + random.uniform(*LINE_GAP_BREAK)
         if time.time() >= nxt:
             c = random.choice(cats)
@@ -384,6 +399,39 @@ def break_until(until, voice, stim, last, twist_at=None, twist_fn=None):
     stim.set(None)
 
 
+def spread(names, until, plan, voice, r):
+    """Times for a break's twists: random, at least 8 minutes apart, the last
+    finished well before `until`."""
+    gap = (until - now()).total_seconds()
+    if not names or gap < 300:
+        return []
+    k = len(names)
+    slot = gap / (k + 1)
+    out = []
+    for j, name in enumerate(names):
+        at = now() + dt.timedelta(seconds=slot * (j + 0.6) + r.uniform(0, slot * 0.6))
+        out.append((at, lambda t=name: twist(t, plan, voice)))
+    return out
+
+
+def take_walk(walk, voice, stim):
+    """The walk: covered, flat shoes, no e-stim, nothing said while out."""
+    stim.set(None)
+    args = ["vk_orders.py", "walk", "--minutes", str(walk.get("minutes", 30)), "--speak"]
+    if walk.get("shop"):
+        args.append("--shop")
+    ok, line = tool(*args)
+    log(f"WALK {'ordered' if ok else 'refused: ' + line}")
+    if not ok:
+        return
+    back = now() + dt.timedelta(minutes=walk.get("minutes", 30) + 12)
+    while now() < back:
+        time.sleep(10 if LIVE else 0)
+        if not LIVE:
+            break
+    voice.text("Back inside. Coat off. Boots on. Madame Orla is waiting, and she has counted the minutes.", "walk back")
+
+
 # ---------------------------------------------------------------- the night
 def grade(results):
     if not results:
@@ -393,13 +441,14 @@ def grade(results):
 
 
 def main():
-    global LIVE
+    global LIVE, CRUEL
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("plan")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     LIVE = not a.dry_run
     plan = json.load(open(a.plan))
+    CRUEL = bool(plan.get("cruel"))
     r = random.Random()
     sys.path.insert(0, HERE)
     import vk_orders
@@ -409,8 +458,15 @@ def main():
     twists = schedule_twists(plan, r)
     for k, v in plan.get("twists", {}).items():      # e.g. {"headsup 0": "clamps", "break 1": "wrist"}
         kind, i = k.split()
-        twists[(kind, int(i))] = v
+        twists[(kind, int(i))] = v if isinstance(v, list) else [v]
     log(f"night: {len(plan['sessions'])} sessions, {len(twists)} twists, branch {voice.branch}")
+    if plan.get("seal"):
+        ok, line = tool("vk_orders.py", "order", "seal", "--minutes", "6", "--speak", "--text",
+                        "No Lockbox tonight, so Madame Orla keeps the keys another way. Every key to the cage and the "
+                        "corset goes into an envelope. Seal it. Write {word} across the flap, over the seal. "
+                        "Photograph the sealed envelope, word and flap in shot.")
+        log(f"SEAL ordered: {line[:40]}")
+        time.sleep(400 if LIVE else 0)
     if plan.get("lockin"):
         tool("vk_orders.py", "request", "lockin", "--speak")
     try:
@@ -428,25 +484,28 @@ def main():
     for i, s in enumerate(plan["sessions"]):
         warn = s.get("warn_min", 3)
         start = at_today(s["at"]) - dt.timedelta(minutes=warn + 0.5)
+        walk = plan.get("walk")
+        if walk and walk.get("before") == i:
+            take_walk(walk, voice, stim)
         if now() < start:
-            gap = (start - now()).total_seconds()
-            tw = twists.get(("break", i)) if i else None
-            tw_at = now() + dt.timedelta(seconds=r.uniform(0.2, 0.6) * gap) if tw else None
-            break_until(start, voice, stim, last, tw_at, (lambda t=tw: twist(t, plan, voice)) if tw else None)
-        force = [twists[("headsup", i)]] if ("headsup", i) in twists else []
+            break_until(start, voice, stim, last, spread(twists.get(("break", i), []) if i else [], start, plan, voice, r))
+        force = twists.get(("headsup", i), [])
         last, _ = run_session(s, plan, voice, stim, force, [])
         log(f"RESULT session {i + 1}: {last}")
         results.append(last)
         after(last, s, voice, stim)
     bedtime = at_today(plan.get("bedtime", "22:10"))
-    tw = twists.get(("break", len(plan["sessions"])))
     if now() < bedtime:
-        gap = (bedtime - now()).total_seconds()
-        tw_at = now() + dt.timedelta(seconds=r.uniform(0.2, 0.5) * gap) if tw else None
-        break_until(bedtime, voice, stim, last, tw_at, (lambda: twist(tw, plan, voice)) if tw else None)
+        break_until(bedtime, voice, stim, last,
+                    spread(twists.get(("break", len(plan["sessions"])), []), bedtime, plan, voice, r))
     g = grade(results)
     log(f"NIGHT {g}")
     stim.set("tease" if g == "good" else None)
+    if plan.get("seal"):
+        voice.say("seal")
+        tool("vk_orders.py", "order", "seal at bedtime", "--minutes", "5", "--speak", "--text",
+             "Last inspection. The envelope, still sealed, the flap and tonight's first word unbroken, beside {word} on paper.")
+        time.sleep(300 if LIVE else 0)
     tool("vk_orders.py", "story", g, "--speak")
     time.sleep(120 if LIVE and g == "good" else 0)
     stim.set(None)
