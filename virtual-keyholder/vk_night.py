@@ -316,7 +316,7 @@ def after(result, s, voice, stim):
 # ---------------------------------------------------------------- breaks and twists
 BREAK_TWISTS = ["spot", "spot", "drill", "clamps_now"]
 r_wrist = random.Random()
-HEADSUP_TWISTS = ["clamps", "feet", "bet"]
+HEADSUP_TWISTS = ["clamps", "hands", "bet"]
 
 
 def schedule_twists(plan, r):
@@ -327,7 +327,7 @@ def schedule_twists(plan, r):
     slots = [("headsup", i) for i in range(len(plan["sessions"])) if plan["sessions"][i].get("warn_min", 3) > 0]
     slots += [("break", i) for i in range(1, len(plan["sessions"]) + 1)] * 2
     r.shuffle(slots)
-    opts_b = BREAK_TWISTS + (["wrist"] if "wrist_tie" in KIT else []) + (["seal_check"] if plan.get("seal") else [])
+    opts_b = BREAK_TWISTS + ["window"] + (["wrist"] if "wrist_tie" in KIT else []) + (["seal_check"] if plan.get("seal") else [])
     chosen, count = {}, 0
     for kind, i in slots:
         if count >= n:
@@ -351,13 +351,21 @@ def twist(name, plan, voice):
         ok, line = tool("vk_watch.py", "drill", "--seconds", "120", "--session", plan["standby"],
                         "--standby", plan["standby"], timeout=200)
     elif name == "wrist":
-        # Never during training, never behind the back: in front, a quick-release
-        # knot, safety scissors within reach, ten minutes at most.
-        voice.text("Madame Orla hands you the tie. Wrists together in front of you, quick-release knot, "
-                   "scissors where you can reach them. Kneel. Photograph your tied wrists resting in your lap, "
-                   "from above, face out of the shot.", "wrist tie on")
+        # Never during training. Behind the back is the trainee's choice
+        # (9 Dec): quick-release knot, scissors in reach, no photo while tied.
+        voice.text("Madame Orla hands you the tie. Wrists behind your back, quick-release knot, "
+                   "scissors where your fingers can find them. Kneel and face the wall. No phone, no photos, "
+                   "just you and the count.", "wrist tie on")
         time.sleep(r_wrist.randint(360, 600) if LIVE else 0)
         voice.text("Untie your wrists. Rub them. Stand, heels together.", "wrist tie off")
+        ok, line = True, ""
+    elif name == "window":
+        # Exposure in feeling only: lights off first, so the nets hide the room.
+        voice.text("Every light in the room off. Then open the curtains. The nets stay closed. "
+                   "Kneel two steps back from the window, hands behind you, and think about the street "
+                   "that cannot see you. Yet.", "window on")
+        time.sleep(r_wrist.randint(240, 420) if LIVE else 0)
+        voice.text("Close the curtains. Then the lights. In that order, girl.", "window off")
         ok, line = True, ""
     elif name == "seal_check":
         voice.say("seal")

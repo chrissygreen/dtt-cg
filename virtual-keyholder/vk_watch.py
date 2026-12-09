@@ -236,8 +236,14 @@ def cmd_arm(a):
             say("CLAMPS on: the ledger bites")
         elif "clamps" in FORCE or __import__("random").random() < P_CLAMPS_SESSION:
             clamps("on", "--proof", "--speak", "--minutes", "10")
-        if "feet" in FORCE or __import__("random").random() < P_FEET_SESSION:
+        if "feet" in FORCE:                           # trainee prefers heels on (9 Dec): forced only
             feet("off", "--speak")
+        if "hands" in FORCE and not DRY:              # hands clasped behind, NOT tied, during training
+            say("HANDS behind back")
+            subprocess.run([sys.executable, "-c", "import xtoys; xtoys.send('speak', True, text="
+                            "'This session, both hands clasped behind your back. Not tied. Clasped. "
+                            "If you need them, use them. Otherwise they stay there and you take the trainer with your throat alone.')"],
+                           cwd=HERE, capture_output=True, timeout=60)
         if ("bet" in FORCE or __import__("random").random() < md.get("p_bet", P_SKIRT_BET)) and not DRY:
             r = subprocess.run([sys.executable, os.path.join(HERE, "vk_orders.py"), "bet", "open", "--speak"],
                                capture_output=True, text=True, timeout=60)
