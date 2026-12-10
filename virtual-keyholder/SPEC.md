@@ -1335,6 +1335,33 @@ Re-import `xtoys-script/virtual_keyholder_script.json` on the phone after a
 rebuild, and keep the XToys tab in front with the screen awake: if it drops,
 toggle the webhook block off and on (restarting the script is not enough).
 
+## 11h. Hooded nights (full-enclosure hood with open-mouth gag)
+
+The trainee may wear a full-enclosure latex hood with an open-mouth gag (an
+internal mouth sheath about 8 cm long; nostril holes are the only other
+airway; eye covers may leave them blind). Rules for any night it is worn:
+
+- **Not locked on while training.** It may be locked for breaks, poses and
+  photos, with the key (or scissors that cut it) within reach of free hands.
+  During a DTT run the hood must come off in seconds: with the mouth held open
+  and filled, gagging, drool or vomit cannot be cleared, and the nose is the
+  only airway.
+- **Never hooded, tied and training at once.** On hooded sessions the wrists
+  stay free. Tied wrists remain available on unhooded sessions.
+- **Shorter runs, longer breaks.** Hooded sessions are capped at about 12
+  minutes, with at least 5 minutes between them; no endurance hold longer
+  than 60 s while hooded; heat and breath are checked in every break.
+- **Recalibrate.** The sheath adds about 8 cm in front of the throat, so the
+  trainer is re-calibrated hooded before the first hooded run, and hooded
+  runs are graded against their own baseline (first night: practice marks).
+- **Cues are spoken only.** Blind under the hood, the trainee cannot see the
+  trainer screen; every start, heads-up and order is spoken, and repeated.
+- **A non-verbal stop.** With the mouth gagged, "not safe" cannot be said:
+  dropping a held object (keys or a ball) or three taps on the trainer means
+  stop, and the hood comes off. Never penalised.
+- **Photos.** The hood's moulded face may be in shot (the trainee's own face
+  is not); framing rules otherwise unchanged.
+
 ## 12. Travel and connectivity
 
 Away from home, the phone's hotspot runs all night and serves the trainer
