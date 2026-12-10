@@ -1364,9 +1364,10 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
 - **Penetrating gag insert** (5-7 cm in the mouth): never during DTT runs;
   worn only awake, upright, after the throat has settled from training, and
   never while the hood is locked with its key out of reach of free hands.
-- **Not for sleep.** No overnight hood, gag or locked hood: nose-only
-  breathing while asleep, with nobody to notice congestion or vomiting, is
-  out of scope for this system.
+- **Sleep is the trainee's own choice.** They have slept hooded (and with
+  the insert, which has an air hole) many times. The system never orders it,
+  never locks the hood on overnight, and never boxes the hood key across a
+  night.
 - **The Lockbox and the hood.** Only after a lock passes the endDate test
   (end time set at lock, extensions move it). The box may hold the hood's
   padlock key for timed hood-on breaks of up to 30 minutes, awake, with
@@ -1374,9 +1375,10 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   escape; never penalised). While the key is boxed the penetrating insert
   stays out. Other uses: the insert itself boxed (earned only by a pass),
   the eye panels boxed (blind until it opens), and the chastity key as now.
-- **Seeing.** The hood is hard to see out of: hooded orders are spoken and
-  repeated; photo orders while hooded allow lifting the eye covers to frame
-  the shot.
+- **Seeing.** Hooded, the trainee sees only through a narrow slit: hooded
+  orders are spoken and repeated; hooded photo orders are set up before the
+  hood goes on (phone propped at a fixed spot, voice or timer shutter) and
+  judged on pose and kit, with loose framing.
 
 ## 12. Travel and connectivity
 
