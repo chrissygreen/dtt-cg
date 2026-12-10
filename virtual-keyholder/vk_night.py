@@ -315,6 +315,17 @@ def after(result, s, voice, stim):
 
 # ---------------------------------------------------------------- breaks and twists
 BREAK_TWISTS = ["spot", "spot", "drill", "clamps_now"]
+# Specific shots, no code word needed: what they show can't be faked in advance.
+SHOTS = [
+    "From the side in the mirror: kneeling upright at the trainer, back straight, knees apart, hands clasped behind you.",
+    "From behind and below: your boot heels and soles, kneeling, stocking seams running up out of the frame.",
+    "The trainer's mount from close up, still wet, your gloved hand gripping its base.",
+    "From above: your stocking tops and all four front suspender clips, every one fastened.",
+    "Your corset lacing from behind in the mirror, the dark window behind you.",
+    "Kneeling, from above: both gloved hands palms up on your thighs, fingers spread.",
+    "The prefect's tally sheet pressed flat against your corset, marks readable.",
+    "From above: both nipples, close up. If the clamps are on, the clamps and their chain fill the frame.",
+]
 r_wrist = random.Random()
 HEADSUP_TWISTS = ["clamps", "hands", "bet", "window"]
 
@@ -335,10 +346,12 @@ def schedule_twists(plan, r):
         if kind == "headsup" and (kind, i) in chosen:
             continue
         opts = HEADSUP_TWISTS if kind == "headsup" else opts_b
+        if kind == "break" and plan.get("shots"):
+            opts = opts + ["spot"] * 4                     # a photo-heavy night
         if kind == "headsup" and i == 0:
             opts = [o for o in opts if o != "hands"]     # never tied right after the lock-in photo
         taken = [v for vs in chosen.values() for v in vs]
-        free = [o for o in opts if taken.count(o) < (2 if o == "spot" else 1)] or opts
+        free = [o for o in opts if taken.count(o) < ((6 if plan.get("shots") else 2) if o == "spot" else 1)] or opts
         chosen.setdefault((kind, i), []).append(r.choice(free))
         count += 1
     return chosen
@@ -346,7 +359,11 @@ def schedule_twists(plan, r):
 
 def twist(name, plan, voice):
     log(f"TWIST {name}")
-    if name == "spot":
+    if name == "spot" and plan.get("shots"):
+        voice.say("hint", "tease")
+        ok, line = tool("vk_orders.py", "order", "shot", "--minutes", "3", "--speak", "--text",
+                        random.choice(SHOTS) + " No flash, room lights off.")
+    elif name == "spot":
         ok, line = tool("vk_orders.py", "request", "spot", "--speak")
     elif name == "drill":
         voice.text("Madame Orla holds up a finger. One stroke on the trainer. Now. Two minutes.", "drill")
