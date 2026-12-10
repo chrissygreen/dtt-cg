@@ -1341,19 +1341,31 @@ The trainee may wear a full-enclosure latex hood with an open-mouth gag (an
 internal mouth sheath about 8 cm long; nostril holes are the only other
 airway; eye covers may leave them blind). Rules for any night it is worn:
 
-- **Not locked on while training.** It may be locked for breaks, poses and
-  photos, with the key (or scissors that cut it) within reach of free hands.
-  During a DTT run the hood must come off in seconds: with the mouth held open
-  and filled, gagging, drool or vomit cannot be cleared, and the nose is the
-  only airway.
+- **Locked hood, earned release (trainee's request, 10 Dec).** The hood's
+  padlock key goes in the Lockbox and the keyholder controls it. The lock
+  starts with a short base time that ends with the hooded block; every failed
+  hooded session adds time (the API only extends), and while the hood is
+  still locked the trainee trains on in it. Pass well and it opens as the
+  block ends; fail and the hood stays on and the training goes on.
+  Conditions, all required: the Lockbox has passed the endDate test that
+  night; open-mouth shell only (the penetrating insert never during a run);
+  hands always free while locked and hooded; trauma shears that cut the hood
+  within reach and the box's own emergency unlock known; the non-verbal stop
+  agreed; awake only, released before bed; total hooded-and-locked time
+  capped at 60 minutes a night. Cutting the hood or the emergency unlock is
+  never penalised.
 - **Never hooded, tied and training at once.** On hooded sessions the wrists
   stay free. Tied wrists remain available on unhooded sessions.
 - **Shorter runs, longer breaks.** Hooded sessions are capped at about 12
   minutes, with at least 5 minutes between them; no endurance hold longer
   than 60 s while hooded; heat and breath are checked in every break.
-- **Recalibrate.** The sheath adds about 8 cm in front of the throat, so the
-  trainer is re-calibrated hooded before the first hooded run, and hooded
-  runs are graded against their own baseline (first night: practice marks).
+- **Calibration first.** The shell puts the mouth about 8 cm further from
+  the throat. Before any hooded grading: re-run the trainer's calibration
+  hooded and unlocked, then a short hooded practice run (warm-up, a few
+  repetition sets, one freeform, one short hold), graded as practice. Its
+  grades set the hooded baseline: hooded pass marks start a few points below
+  that baseline and rise as it improves. Unhooded marks are never used for
+  hooded runs.
 - **Cues are spoken only.** Blind under the hood, the trainee cannot see the
   trainer screen; every start, heads-up and order is spoken, and repeated.
 - **A non-verbal stop.** With the mouth gagged, "not safe" cannot be said:
