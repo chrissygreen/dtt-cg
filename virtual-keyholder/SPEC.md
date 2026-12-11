@@ -1361,6 +1361,14 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   hooded (sight only through the slit), wrists tied behind, the trainee slips
   the knot and has the shears in hand within 15 seconds, twice. If it fails,
   a hooded session is bound or locked, never both.
+- **The sheath and lubrication.** The hood's open-mouth shell is a built-in
+  textured sheath that holds the mouth open; the DTT enters the sheath, not
+  the bare mouth. It has no natural lubrication, so every hooded heads-up
+  (and every hooded calibration or practice run) includes, by voice and in
+  chat: "Lubricate the sheath and the trainer." Water-based lube only (oil
+  harms latex; silicone lube can harm silicone parts). Re-lube in breaks
+  between hooded sessions; a dry sheath is a reason to pause, never a fail.
+  Clean the sheath after the night.
 - **Shorter runs, longer breaks.** Hooded sessions are capped at about 12
   minutes, with at least 5 minutes between them; no endurance hold longer
   than 60 s while hooded; heat and breath are checked in every break.
