@@ -1414,10 +1414,14 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   an outer layer over the eyes only: a stretch-fabric hood or blindfold strap,
   with the mouth and nostril openings left fully clear (never fabric over the
   sheath or the gag's air hole). A lockable head harness can do the same later.
+- **Freeform pace by length** (all sessions, trainee 11 Dec): about 60
+  strokes a minute can be kept up for long stretches, 120 for no more than
+  2 minutes. Planner ranges: 1 min 100-125, 2 min 95-120, 3 min 80-95,
+  4 min 70-85, 5 min 65-75, 6+ min 55-65 (`FREEFORM_RPM`).
 - **Blind sessions (eye covers on).** The trainee can't see the trainer's
   depth or prompts, so a blind session holds only freeform and endurance
   segments: `planner.py OUT --blind` (about 6-11 min, holds 20-60 s,
-  freeform 90-125 strokes a minute). `vk_blind.py OUT --live`, started when
+  freeform of 1-4 min at a pace set by its length). `vk_blind.py OUT --live`, started when
   the session is loaded, calls each segment by voice as it comes (freeform:
   time and strokes per minute; holds: time), with thirty- and ten-second
   warnings and "stop". It speaks one segment at a time, never the plan ahead.

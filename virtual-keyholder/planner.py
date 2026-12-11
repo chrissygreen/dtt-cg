@@ -30,6 +30,15 @@ LEVELS = {
 }
 SPEED_MAX = {"bounce": 115, "repetition": 135, "freeform": 138}  # trainer refuses faster (9 Dec)
 SEC_PER_REP = {"repetition": 1.8, "bounce": 2.3}
+# Freeform: the longer it runs, the slower it must be. The trainee (11 Dec):
+# 60 strokes a minute for long stretches, 120 for no more than 2 minutes.
+FREEFORM_RPM = {1: (100, 125), 2: (95, 120), 3: (80, 95), 4: (70, 85), 5: (65, 75)}
+FREEFORM_RPM_LONG = (55, 65)          # 6 minutes and over
+
+
+def freeform_rpm(r, minutes, hard=0):
+    lo, hi = FREEFORM_RPM.get(minutes, FREEFORM_RPM_LONG)
+    return min(r.randint(lo, hi) + hard * 3, hi)
 OVERHEAD_S = 12
 FAIL_TEXTS = ["Not good enough. Again.", "Again. Properly this time.", "Sloppy. Again.",
               "You can do better.", "Focus.", "Disappointing."]
@@ -119,8 +128,11 @@ def styled(r, kind, hard, mark, style, i, n):
         if style in ("sprint", "chaos"):
             seg["speed"] = r.randint(110, 138)
         elif style == "grind":
-            seg["speed"] = r.randint(95, 112)
-            seg["duration"] = 2
+            seg["duration"] = r.choice([2, 3, 4])
+            seg["speed"] = freeform_rpm(r, seg["duration"], hard)
+        elif r.random() < 0.25:          # now and then a long, slow one
+            seg["duration"] = r.choice([3, 4, 5, 6])
+            seg["speed"] = freeform_rpm(r, seg["duration"], hard)
     if t == "endurance":
         seg["speed"] = 10
     else:   # bounce above ~115 is refused by the trainer ("couldn't refresh", 9 Dec)
@@ -194,17 +206,18 @@ def blind(seed=None, pass_adj=0, span=None):
         seg["duration"] = r.randint(lo, hi)
         return seg
 
-    def free(lo, hi, graded=True):
+    def free(minutes, graded=True, warm=False):
         seg = segment(r, "freeform", 0, graded, allow_rare=False)
-        seg["speed"] = min(r.randint(lo, hi), SPEED_MAX["freeform"])
+        seg["duration"] = minutes
+        seg["speed"] = freeform_rpm(r, minutes) - (15 if warm else 0)
         return seg
 
-    segs = [hold(20, 35, False), free(90, 100, False)]
+    segs = [hold(20, 35, False), free(1, False, warm=True)]
     used = sum(seconds(s) for s in segs)
     last = "freeform"
     while True:
         kind = "endurance" if last == "freeform" or r.random() < 0.35 else "freeform"
-        seg = hold(25, 60) if kind == "endurance" else free(100, 125)
+        seg = hold(25, 60) if kind == "endurance" else free(r.choice([1, 1, 2, 3, 4]))
         if used + seconds(seg) > minutes * 60:
             break
         segs.append(seg)
