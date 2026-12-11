@@ -1554,7 +1554,12 @@ keyholder account can lock the box during the 24-hour block.
    the service's +1 hour extension (06:43, accepted by the API while the box
    was offline) should have made it 08:00. Test extensions with an empty box
    and a visible-time template before relying on them.
-5. MagBound (later): which timer version (V1/V2), and is there a V2 cloud API?
+5. MagBound (later): the trainee has a V1 Smart Timer. The V2 software update
+   (sold separately; works on all Smart Timer hardware, Gen 1 needs manual
+   install) adds Lock Mode, Random Mode and Remote Connect: a 24-hour link that
+   lets a partner start, stop and add or remove time from a browser. No
+   documented API; open: can the service drive a Remote Connect link
+   (browser automation) and which host serves it?
 6. XToys (later): write the keyholder script (actions, limits), test the webhook
    on the free tier, and set up a dedicated device for audio e-stim (ABox MK2).
 7. The always-on service itself (until then the keyholder is run manually
