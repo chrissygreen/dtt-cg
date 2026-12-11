@@ -1362,8 +1362,9 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   the knot and has the shears in hand within 15 seconds, twice. If it fails,
   a hooded session is bound or locked, never both.
 - **The sheath and lubrication.** The hood's open-mouth shell is a built-in
-  textured sheath that holds the mouth open; the DTT enters the sheath, not
-  the bare mouth. It has no natural lubrication, so every hooded heads-up
+  textured sheath that holds the mouth open. It runs about 10 cm (4") in;
+  the DTT passes through it and beyond that enters the bare throat, so the
+  throat work and its recovery limits are unchanged. It has no natural lubrication, so every hooded heads-up
   (and every hooded calibration or practice run) includes, by voice and in
   chat: "Lubricate the sheath and the trainer." Water-based lube only (oil
   harms latex; silicone lube can harm silicone parts). Re-lube in breaks
@@ -1372,8 +1373,8 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
 - **Shorter runs, longer breaks.** Hooded sessions are capped at about 12
   minutes, with at least 5 minutes between them; no endurance hold longer
   than 60 s while hooded; heat and breath are checked in every break.
-- **Calibration first.** The shell puts the mouth about 8 cm further from
-  the throat. Before any hooded grading: re-run the trainer's calibration
+- **Calibration first.** The sheath lines the first ~10 cm (4") of the
+  path, so depth readings shift. Before any hooded grading: re-run the trainer's calibration
   hooded and unlocked, then a short hooded practice run (warm-up, a few
   repetition sets, one freeform, one short hold), graded as practice. Its
   grades set the hooded baseline: hooded pass marks start a few points below
