@@ -1377,6 +1377,13 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
 - **Shorter runs, longer breaks.** Hooded sessions are capped at about 12
   minutes, with at least 5 minutes between them; no endurance hold longer
   than 60 s while hooded; heat and breath are checked in every break.
+- **Cutter test (14 Dec).** Without trauma shears, the trainee's own
+  scissors must pass a test on the test night: one-handed, eyes shut, they
+  cut cleanly through a latex scrap (a glove or balloon) in a few seconds.
+  A seatbelt cutter (hook blade, sold by car-parts shops) is a good
+  alternative. Cut at the back of the head or the neck seam, never blind
+  near the eyes. If no cutter passes, the collar and hood are not locked
+  this week; the box's emergency unlock alone is not enough.
 - **Calibration first.** The sheath lines the first ~10 cm (4") of the
   path, so depth readings shift. Before any hooded grading: re-run the trainer's calibration
   hooded and unlocked, then a short hooded practice run (warm-up, a few
