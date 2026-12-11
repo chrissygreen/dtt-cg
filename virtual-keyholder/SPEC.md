@@ -1354,8 +1354,11 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   agreed; awake only, released before bed; total hooded-and-locked time
   capped at 60 minutes a night. Cutting the hood or the emergency unlock is
   never penalised.
-- **Never hooded, tied and training at once.** On hooded sessions the wrists
-  stay free. Tied wrists remain available on unhooded sessions.
+- **Hooded and tied, never also locked.** Bound hooded DTT is the trainee's
+  informed choice (11 Dec): wrists behind with a knot they can slip alone,
+  shears in reach, open-mouth shell only. A hooded session may be bound or
+  locked, never both: while the hood key is in the Lockbox the hands stay
+  free, so a slipped knot is never the only way out of a sealed face.
 - **Shorter runs, longer breaks.** Hooded sessions are capped at about 12
   minutes, with at least 5 minutes between them; no endurance hold longer
   than 60 s while hooded; heat and breath are checked in every break.
