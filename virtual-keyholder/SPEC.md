@@ -1537,3 +1537,9 @@ keyholder account can lock the box during the 24-hour block.
 11. Calendar scheduling (§11e): the decisions listed there.
 
 - **Chastity in transit and at work (11 Dec).** The trainee likes the idea but is not comfortable yet (travels straight into work). To explore later, gently and only on their initiative: a resin or polymer travel cage (no metal for detectors, flatter under trousers), trial wear on non-work days, then a light office day with no meetings, with "kit off" never penalised and no orders ever given during work hours.
+  Trainee's wish (11 Dec): locked in with no choice, key in the Lockbox.
+  Progression: (1) the evening walk/task with the cage locked and the key boxed;
+  (2) a weekend day; (3) a work day without meetings, scheduled around work.
+  Preconditions: several clean timed Lockbox locks with no fault; a sealed,
+  signed emergency key carried in the wallet (opening it is never penalised but
+  is asked about at the next inspection); the timer ends after they are home.
