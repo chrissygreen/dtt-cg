@@ -1349,16 +1349,18 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   block ends; fail and the hood stays on and the training goes on.
   Conditions, all required: the Lockbox has passed the endDate test that
   night; open-mouth shell only (the penetrating insert never during a run);
-  hands always free while locked and hooded; trauma shears that cut the hood
+  hands free while locked and hooded unless the release drill passed; trauma shears that cut the hood
   within reach and the box's own emergency unlock known; the non-verbal stop
   agreed; awake only, released before bed; total hooded-and-locked time
   capped at 60 minutes a night. Cutting the hood or the emergency unlock is
   never penalised.
-- **Hooded and tied, never also locked.** Bound hooded DTT is the trainee's
-  informed choice (11 Dec): wrists behind with a knot they can slip alone,
-  shears in reach, open-mouth shell only. A hooded session may be bound or
-  locked, never both: while the hood key is in the Lockbox the hands stay
-  free, so a slipped knot is never the only way out of a sealed face.
+- **Hooded, tied and locked.** Bound hooded DTT is the trainee's informed
+  choice (11 Dec): open-mouth shell only (it breathes well), wrists behind
+  with a knot they can slip alone, shears in reach. Bound and locked together
+  is allowed only after the release drill passes on the first hooded night:
+  hooded (sight only through the slit), wrists tied behind, the trainee slips
+  the knot and has the shears in hand within 15 seconds, twice. If it fails,
+  a hooded session is bound or locked, never both.
 - **Shorter runs, longer breaks.** Hooded sessions are capped at about 12
   minutes, with at least 5 minutes between them; no endurance hold longer
   than 60 s while hooded; heat and breath are checked in every break.
