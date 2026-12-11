@@ -8,6 +8,8 @@ file. Usage:
     [--minutes LO-HI]  session length range, e.g. 6-10 (short) or 28-35 (long)
     python3 planner.py OUT.json --state standby|done
     python3 planner.py OUT.json --quiz [--pass-adj N]      # pop quiz
+    python3 planner.py OUT.json --blind [--minutes LO-HI]  # hooded with eye covers on:
+    (freeform and holds only, each called out by vk_blind.py; hood rules: <= 12 min, holds <= 60 s)
     (--pass-adj N: the keyholder mood's pass-mark adjustment, not on redemptions)
 
 Levels are in template units and are tuned by hand from recent results until
@@ -177,6 +179,45 @@ def plan(redemption=False, punishment=False, seed=None, pass_adj=0, style=None, 
     return template, {"seed": seed, "style": style, "thresholds": thresholds, "planned_seconds": int(used)}
 
 
+def blind(seed=None, pass_adj=0, span=None):
+    """Hooded and blind (eye covers on): the trainee can't see the trainer, so
+    only segments that can be followed by voice: freeform (time and strokes per
+    minute called out) and endurance holds (time called out). Hood rules
+    (SPEC.md 11h): at most about 12 minutes, holds at most 60 s."""
+    seed = seed if seed is not None else secrets.randbits(32)
+    r = random.Random(seed)
+    minutes = r.randint(*span) if span else r.randint(6, 11)
+    minutes = min(minutes, 12)
+
+    def hold(lo, hi, graded=True):
+        seg = segment(r, "endurance", 0, graded, allow_rare=False)
+        seg["duration"] = r.randint(lo, hi)
+        return seg
+
+    def free(lo, hi, graded=True):
+        seg = segment(r, "freeform", 0, graded, allow_rare=False)
+        seg["speed"] = min(r.randint(lo, hi), SPEED_MAX["freeform"])
+        return seg
+
+    segs = [hold(20, 35, False), free(90, 100, False)]
+    used = sum(seconds(s) for s in segs)
+    last = "freeform"
+    while True:
+        kind = "endurance" if last == "freeform" or r.random() < 0.35 else "freeform"
+        seg = hold(25, 60) if kind == "endurance" else free(100, 125)
+        if used + seconds(seg) > minutes * 60:
+            break
+        segs.append(seg)
+        used += seconds(seg)
+        last = kind
+    thresholds = [{"order": i, "type": s["type"], "threshold": s.pop("_pass") + pass_adj}
+                  for i, s in enumerate(segs) if "_pass" in s]
+    template = {"name": "Session", "message": r.choice(DONE_TEXTS), "handsFreeMode": True,
+                "targetDepth": DEPTH, "targetWindow": round(r.uniform(2.3, 2.5), 1), "Segment": segs}
+    return template, {"seed": seed, "style": "blind", "blind": True, "thresholds": thresholds,
+                      "planned_seconds": int(used)}
+
+
 STATE_NAMES = {"standby": "Not yet", "done": "Done for tonight"}
 STATE_TEXTS = {"standby": ["Wait.", "Not yet.", "Patience."],
                "done": ["Done for tonight.", "Enough for tonight.", "Rest now."]}
@@ -201,6 +242,9 @@ if __name__ == "__main__":
     adj = int(sys.argv[sys.argv.index("--pass-adj") + 1]) if "--pass-adj" in sys.argv else 0
     if "--state" in sys.argv:
         tpl, meta = state_template(sys.argv[sys.argv.index("--state") + 1], seed)
+    elif "--blind" in sys.argv:
+        sp = tuple(map(int, sys.argv[sys.argv.index("--minutes") + 1].split("-"))) if "--minutes" in sys.argv else None
+        tpl, meta = blind(seed, adj, sp)
     elif "--quiz" in sys.argv:
         tpl, meta = quiz(seed, adj)
     else:

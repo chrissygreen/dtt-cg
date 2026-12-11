@@ -1414,6 +1414,17 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   an outer layer over the eyes only: a stretch-fabric hood or blindfold strap,
   with the mouth and nostril openings left fully clear (never fabric over the
   sheath or the gag's air hole). A lockable head harness can do the same later.
+- **Blind sessions (eye covers on).** The trainee can't see the trainer's
+  depth or prompts, so a blind session holds only freeform and endurance
+  segments: `planner.py OUT --blind` (about 6-11 min, holds 20-60 s,
+  freeform 90-125 strokes a minute). `vk_blind.py OUT --live`, started when
+  the session is loaded, calls each segment by voice as it comes (freeform:
+  time and strokes per minute; holds: time), with thirty- and ten-second
+  warnings and "stop". It speaks one segment at a time, never the plan ahead.
+  Timing is approximate (it runs from its start, not from the trainer's
+  clock); tested and adjusted on 14 Dec. Hooded with covers off, any segment
+  type is allowed only if the trainee can see the depth through the slit
+  (tested 14 Dec); otherwise hooded sessions are blind sessions.
 - **Standing while hooded.** The trainer height cannot be adjusted with the
   hood on, so it is set before the hood goes on and every hooded session and
   pose is standing; no kneel orders while hooded.
