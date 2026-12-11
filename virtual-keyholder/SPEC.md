@@ -1358,7 +1358,7 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   choice (11 Dec): open-mouth shell only (it breathes well), wrists behind
   with a knot they can slip alone, shears in reach. Bound and locked together
   is allowed only after the release drill passes on the first hooded night:
-  hooded (sight only through the slit), wrists tied behind, the trainee slips
+  hooded with the magnetic eye covers on (fully blind), wrists tied behind, the trainee slips
   the knot and has the shears in hand within 15 seconds, twice. If it fails,
   a hooded session is bound or locked, never both.
 - **The sheath and lubrication.** The hood's open-mouth shell is a built-in
@@ -1370,6 +1370,10 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   harms latex; silicone lube can harm silicone parts). Re-lube in breaks
   between hooded sessions; a dry sheath is a reason to pause, never a fail.
   Clean the sheath after the night.
+- **Eye covers.** Two magnetic covers snap over the eye slits and close the
+  whole face. "Covers on" makes the trainee fully blind; covers may be
+  ordered for any hooded session or pose. The penetrating invader gag fills
+  the sheath and is the insert referred to above.
 - **Shorter runs, longer breaks.** Hooded sessions are capped at about 12
   minutes, with at least 5 minutes between them; no endurance hold longer
   than 60 s while hooded; heat and breath are checked in every break.
