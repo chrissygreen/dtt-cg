@@ -1404,9 +1404,13 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
 - **Locking the outer pieces.** Awake only: a lockable head harness or
   strap over the eye covers and gag may hold them on, key in the Lockbox,
   shears in reach, never with the gag in during a DTT run.
-- **Collar.** A locking collar with two fingers of room, key in the Lockbox
-  if wanted, awake only; no posture collar during DTT runs (the head must
-  tilt and drop freely).
+- **Collar.** A locking collar worn OVER the hood's neck, so the hood cannot
+  come off until the collar does: a locked collar therefore counts as a
+  locked hood, under every locked-hood rule (Lockbox test passed, key in the
+  box, release drill for bound+locked, 60-minute cap, released before bed,
+  never overnight). Two fingers of room; leather or nylon the shears can cut
+  (not steel-cored); no posture collar during DTT runs (the head must tilt
+  and drop freely). Worn unlocked, it is just jewellery.
 - **The Lockbox and the hood.** Only after a lock passes the endDate test
   (end time set at lock, extensions move it). The box may hold the hood's
   padlock key for timed hood-on breaks of up to 30 minutes, awake, with
