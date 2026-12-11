@@ -1408,8 +1408,11 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   come off until the collar does: a locked collar therefore counts as a
   locked hood, under every locked-hood rule (Lockbox test passed, key in the
   box, release drill for bound+locked, 60-minute cap, released before bed,
-  never overnight). Two fingers of room; leather or nylon the shears can cut
-  (not steel-cored); no posture collar during DTT runs (the head must tilt
+  never overnight). Two fingers of room. The trainee's collar is thick leather
+  the shears cannot cut, so the escape routes while it is locked are: the
+  Lockbox's own on-device emergency unlock (confirmed present before each
+  locked block), and the shears cutting the hood's latex at the face to free
+  the mouth and eyes (the collar may stay on); no posture collar during DTT runs (the head must tilt
   and drop freely). Worn unlocked, it is just jewellery.
 - **The Lockbox and the hood.** Only after a lock passes the endDate test
   (end time set at lock, extensions move it). The box may hold the hood's
