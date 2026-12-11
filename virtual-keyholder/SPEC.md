@@ -1187,6 +1187,24 @@ Nothing shows in public, no one else appears in any photo, no clamps or
 e-stim outside, and "not safe" (people, family, weather, footing) cancels
 it at any point for free.
 
+Walk extensions (trainee, 11 Dec):
+- **Full uniform under the clothes:** cage, corset, stockings, suspenders,
+  gloves (if they pass as winter gloves), collar under a scarf; flat shoes
+  only. Optionally the cage locked with its key in the Lockbox (progression
+  step 1 in §14; sealed emergency key in the wallet; the timer ends after
+  they are back).
+- **Evidence tasks** (one or two per walk, drawn at random): buy a named
+  everyday item and photograph the receipt with the time on it and the code
+  word written across it; a photo at a type of waypoint (post box, church
+  door, bus-stop sign) with the code word in the gloved hand; the route
+  checked by MacroDroid's pings (distance and far point) and a deadline to be
+  back.
+- **Madame Orla in the ear:** with earbuds in, the phone's "VK voice" speaks
+  the walk's orders, a mid-walk change of task, and the call home.
+- **Failure:** a missed task or deadline costs debt (15 minutes each), and a
+  failed walk puts an extra session or the ambush straight after it;
+  "not safe" still cancels any walk for free.
+
 **Instant replay** (`vk_watch.py replay`, after about 40% of failed runs,
 instead of the usual gap): the same session is written straight back,
 with rings and "Again.", and must be started within 2 minutes (`watch
