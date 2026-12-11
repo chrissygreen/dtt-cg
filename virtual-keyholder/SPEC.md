@@ -1410,6 +1410,16 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   whole face. "Covers on" makes the trainee fully blind; covers may be
   ordered for any hooded session or pose. The penetrating invader gag fills
   the sheath and is the insert referred to above.
+- **Keeping the covers on.** The magnets can be knocked loose. Hold them with
+  an outer layer over the eyes only: a stretch-fabric hood or blindfold strap,
+  with the mouth and nostril openings left fully clear (never fabric over the
+  sheath or the gag's air hole). A lockable head harness can do the same later.
+- **Standing while hooded.** The trainer height cannot be adjusted with the
+  hood on, so it is set before the hood goes on and every hooded session and
+  pose is standing; no kneel orders while hooded.
+- **Locked means locked.** With the collar or padlock on and the key in the
+  Lockbox, the hood stays on until the box opens; the only other ways out are
+  the box's own emergency unlock and cutting the hood's latex.
 - **Shorter runs, longer breaks.** Hooded sessions are capped at about 12
   minutes, with at least 5 minutes between them; no endurance hold longer
   than 60 s while hooded; heat and breath are checked in every break.
@@ -1422,7 +1432,9 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   this week; the box's emergency unlock alone is not enough.
 - **Calibration first.** The sheath lines the first ~10 cm (4") of the
   path, so depth readings shift. Before any hooded grading: re-run the trainer's calibration
-  hooded and unlocked, then a short hooded practice run (warm-up, a few
+  hooded and unlocked (the trainee sets min and max depth on the R+D
+  dashboard and may iterate a few times), then a short hooded practice run
+  built by the keyholder (warm-up, a few
   repetition sets, one freeform, one short hold), graded as practice. Its
   grades set the hooded baseline: hooded pass marks start a few points below
   that baseline and rise as it improves. Unhooded marks are never used for
