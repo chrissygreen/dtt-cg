@@ -1193,17 +1193,34 @@ Walk extensions (trainee, 11 Dec):
   only. Optionally the cage locked with its key in the Lockbox (progression
   step 1 in §14; sealed emergency key in the wallet; the timer ends after
   they are back).
-- **Evidence tasks** (one or two per walk, drawn at random): buy a named
-  everyday item and photograph the receipt with the time on it and the code
-  word written across it; a photo at a type of waypoint (post box, church
-  door, bus-stop sign) with the code word in the gloved hand; the route
-  checked by MacroDroid's pings (distance and far point) and a deadline to be
+- **Evidence tasks** (one or two per walk, drawn at random; nothing that
+  looks odd in public, so no code-word photos outside, trainee 11 Dec): buy
+  a named everyday item and, back home, photograph the receipt (its printed
+  time) with the item and the code word written on the receipt; an ordinary
+  tourist-style photo of a specific detail at the far point, named by voice
+  only once the walk has started and sometimes changed mid-walk, so an old
+  photo cannot pass (timestamp checked against the pings); a question only
+  answerable there (the words on a plaque, the colour of a door); the route
+  checked by MacroDroid's pings (distance, far point) and a deadline to be
   back.
 - **Madame Orla in the ear:** with earbuds in, the phone's "VK voice" speaks
   the walk's orders, a mid-walk change of task, and the call home.
 - **Failure:** a missed task or deadline costs debt (15 minutes each), and a
   failed walk puts an extra session or the ambush straight after it;
   "not safe" still cancels any walk for free.
+
+**Morning debt, with teeth** (trainee, 11 Dec). The night's unpaid debt
+becomes a freeform session loaded on the trainer at bedtime, minute for
+minute, uncapped. It must be completed (every segment uploaded) by 07:00.
+On those nights the cage key sleeps in the Lockbox with a lock ending at
+07:10; at 07:01 the keyholder checks the trainer's record, and if the
+session is not complete the cage lock is extended to 19:00 and the trainee
+goes to work locked (the trainee's choice), with a sealed, signed spare
+cage key in the wallet; opening it is never penalised but is asked about
+that evening. The unfinished minutes stay owed. Only after the Lockbox has
+passed its end-time test; "not safe" (a sore throat included) pauses the
+session for free, though the 07:00 deadline still stands unless the
+trainee calls "not safe" before 06:30.
 
 **Instant replay** (`vk_watch.py replay`, after about 40% of failed runs,
 instead of the usual gap): the same session is written straight back,
