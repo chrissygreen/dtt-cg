@@ -1218,9 +1218,9 @@ session is not complete the cage lock is extended to 19:00 and the trainee
 goes to work locked (the trainee's choice), with a sealed, signed spare
 cage key in the wallet; opening it is never penalised but is asked about
 that evening. The unfinished minutes stay owed. Only after the Lockbox has
-passed its end-time test; "not safe" (a sore throat included) pauses the
-session for free, though the 07:00 deadline still stands unless the
-trainee calls "not safe" before 06:30.
+passed its end-time test. "Not safe" (a sore or bleeding throat included)
+at any point cancels the session and the extension, never penalised; the
+minutes carry to the next night.
 
 **Instant replay** (`vk_watch.py replay`, after about 40% of failed runs,
 instead of the usual gap): the same session is written straight back,
