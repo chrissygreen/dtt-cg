@@ -795,9 +795,10 @@ remove minutes; lock mode during a period.
   has no authentication.
 - Status shows only that the magnet is powered, not that the trainee is
   restrained: compliance is honour-based or by private photo.
-- Wrists only; hands in front during any training; nothing on the neck or
-  chest; never above head height (sudden release); not bearing body weight;
-  sitting or kneeling rather than standing in heels.
+- Wrists only; hands in front or behind, including behind the back during
+  training (as with the tie), standing in heels allowed (trainee, 11 Dec);
+  nothing on the neck or chest; never above head height (sudden release);
+  not bearing body weight.
 - Power bank only, never mains.
 
 ## 11b. XToys as the device platform (preferred route for later iterations)
