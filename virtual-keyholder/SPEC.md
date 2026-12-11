@@ -1535,3 +1535,5 @@ keyholder account can lock the box during the 24-hour block.
     always-on service (a Cloudflare Durable Object can hold the websocket)
     or a small relay on the laptop.
 11. Calendar scheduling (§11e): the decisions listed there.
+
+- **Chastity in transit and at work (11 Dec).** The trainee likes the idea but is not comfortable yet (travels straight into work). To explore later, gently and only on their initiative: a resin or polymer travel cage (no metal for detectors, flatter under trousers), trial wear on non-work days, then a light office day with no meetings, with "kit off" never penalised and no orders ever given during work hours.
