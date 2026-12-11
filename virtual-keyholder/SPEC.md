@@ -1394,10 +1394,19 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
 - **Penetrating gag insert** (5-7 cm in the mouth): never during DTT runs;
   worn only awake, upright, after the throat has settled from training, and
   never while the hood is locked with its key out of reach of free hands.
-- **Sleep is the trainee's own choice.** They have slept hooded (and with
-  the insert, which has an air hole) many times. The system never orders it,
-  never locks the hood on overnight, and never boxes the hood key across a
-  night.
+- **Night-time hood (trainee's request, 11 Dec).** Madame Orla may order the
+  hood, eye covers and invader gag (it has an air hole) for the night, on
+  performance or whim. Overnight everything stays unlocked and removable by
+  the trainee's own hands: no padlock, no Lockbox key, no wrist tie, no
+  collar lock, no clamps. Taking any of it off in the night is never
+  penalised and needs no explanation. No overnight gag after a night with a
+  sore throat or a failed "not safe" check.
+- **Locking the outer pieces.** Awake only: a lockable head harness or
+  strap over the eye covers and gag may hold them on, key in the Lockbox,
+  shears in reach, never with the gag in during a DTT run.
+- **Collar.** A locking collar with two fingers of room, key in the Lockbox
+  if wanted, awake only; no posture collar during DTT runs (the head must
+  tilt and drop freely).
 - **The Lockbox and the hood.** Only after a lock passes the endDate test
   (end time set at lock, extensions move it). The box may hold the hood's
   padlock key for timed hood-on breaks of up to 30 minutes, awake, with
