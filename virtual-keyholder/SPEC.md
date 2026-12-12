@@ -1454,8 +1454,8 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   - *Time:* debt minutes, the graded dawn redemption, the lock into the
     working day.
   - *The uniform fund:* each failure costs money paid into a savings pot
-    the trainee keeps for the meeting uniform (bodysuit, breast forms,
-    cuffs). Default rates: GBP 5 per failed session, photo or task, GBP 10
+    the trainee keeps for the meeting uniform, named "Trousseau" by
+    Madame Orla; the items saved for are agreed with the trainee. Default rates: GBP 5 per failed session, photo or task, GBP 10
     for a failed or unpaid morning redemption; weekly cap GBP 50 (the
     trainee may change rates and cap). Paid within 24 hours, proof is a
     screenshot of the transfer showing amount, pot name and balance (account
@@ -1468,9 +1468,9 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   - *The ledger:* tally marks, clamps, a punishment session to open the
     next night.
   - *Confession:* after a failure, an apology AND a fantasy described in
-    detail (the one they failed to be worthy of), typed here in chat and
-    handwritten, the handwritten page photographed (no face); Madame Orla
-    reads them back aloud at the next session.
+    detail (the one they failed to be worthy of), typed here in chat
+    (typed only, trainee 12 Dec); Madame Orla reads them back aloud at the
+    next session.
   - *Delaying the real thing:* in the story, every failure pushes back the
     day they are judged ready to be handed over.
   Never: breath or neck restraint alone, unescapable locks, locks while
