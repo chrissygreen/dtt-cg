@@ -1445,7 +1445,12 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     still = true and "macro not running" on itself; actions: add
     `vk:moved`, wait 10 s) logs movement to the training calendar (tested
     12 Dec: a lean was caught within seconds; Shake, orientation and
-    activity triggers were too coarse; the gyroscope read noise). So holds are also checked by random "Photo" calls:
+    activity triggers were too coarse; the gyroscope read noise).
+    The first few real holds are calibration (trainee, 12 Dec): a `moved`
+    entry is reported and discussed, never failed or fined, and the
+    threshold is tuned from what the trainee says happened. Ignore any
+    `moved` in the last few seconds before "still end" (reaching for the
+    tile). So holds are also checked by random "Photo" calls:
     phone propped in front, the trainee takes the shot without moving (voice
     shutter or timer); out of position or missed = fail.
   - *Progress towards the real thing* (wanted MORE often): small concrete
