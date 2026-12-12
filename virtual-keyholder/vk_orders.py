@@ -696,6 +696,10 @@ def cmd_walk(a, s):
         sys.exit("a walk must start in the session window and be back by 22:00")
     if clamp_state(s).get("on_since"):
         sys.exit("clamps are on: take them off first")
+    import vk_weather                      # trainee, 12 Dec: raining means no walk
+    dry, why = vk_weather.check(mins)
+    if not dry:
+        sys.exit(f"no walk: {why}")
     r = random.Random(secrets.randbits(32))
     words = [new_word(r, s) for _ in range(3)]
     plan = [("dressed", 8, f"before you go: coat open over the uniform, corset and stockings in shot, "
