@@ -1188,6 +1188,12 @@ Nothing shows in public, no one else appears in any photo, no clamps or
 e-stim outside, and "not safe" (people, family, weather, footing) cancels
 it at any point for free.
 
+Walk orders before leaving (trainee, 12 Dec): every walk task (route,
+errands, questions, deadline) is given in full before the trainee sets off,
+spoken by Madame Orla and written in chat, and nothing new is added once
+they are out: navigation is in their ears and her voice cannot reach them
+reliably outside. The return deadline replaces any "home now" call.
+
 Hood and walks (trainee, 12 Dec): a walk is never ordered while the hood is
 on or its key (or the collar key) is in the Lockbox. The hood, collar and
 any locked hood kit come off, and the box holds only the cage key, before
