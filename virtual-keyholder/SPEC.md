@@ -1188,6 +1188,12 @@ Nothing shows in public, no one else appears in any photo, no clamps or
 e-stim outside, and "not safe" (people, family, weather, footing) cancels
 it at any point for free.
 
+Weather (trainee, 12 Dec): if it is raining, there is no walk.
+`vk_weather.py` asks Open-Meteo for the walk's location (kept in the private
+`~/.vk_walk.json`) before every walk; rain now, rain forecast in the walk
+window (>= 0.1 mm or >= 40% chance), or no forecast at all means no walk,
+never penalised. `vk_orders.py walk` refuses without a dry forecast.
+
 Walk extensions (trainee, 11 Dec):
 - **Full uniform under the clothes:** cage, corset, stockings, suspenders,
   gloves (if they pass as winter gloves), collar under a scarf; flat shoes
