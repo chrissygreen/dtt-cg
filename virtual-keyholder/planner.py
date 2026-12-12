@@ -10,6 +10,8 @@ file. Usage:
     python3 planner.py OUT.json --quiz [--pass-adj N]      # pop quiz
     python3 planner.py OUT.json --blind [--minutes LO-HI]  # hooded with eye covers on:
     (freeform and holds only, each called out by vk_blind.py; hood rules: <= 12 min, holds <= 60 s)
+    python3 planner.py OUT.json --blind-one [--kind freeform|endurance] [--minutes N]
+    (one blind segment as a session; a blind block is several, described one by one)
     (--pass-adj N: the keyholder mood's pass-mark adjustment, not on redemptions)
 
 Levels are in template units and are tuned by hand from recent results until
@@ -231,6 +233,26 @@ def blind(seed=None, pass_adj=0, span=None):
                       "planned_seconds": int(used)}
 
 
+def blind_one(seed=None, pass_adj=0, kind=None, minutes=None):
+    """One blind segment as its own session (trainee, 12 Dec): segments follow
+    each other too quickly to be described in between, so a blind block is a
+    run of single-segment sessions, each described before it starts."""
+    seed = seed if seed is not None else secrets.randbits(32)
+    r = random.Random(seed)
+    kind = kind or r.choice(["freeform", "freeform", "endurance"])
+    seg = segment(r, kind, 0, True, allow_rare=False)
+    if kind == "freeform":
+        seg["duration"] = minutes or r.choice([1, 1, 2, 3, 4, 5])
+        seg["speed"] = freeform_rpm(r, seg["duration"])
+    else:
+        seg["duration"] = r.randint(25, 60)
+    thresholds = [{"order": 0, "type": kind, "threshold": seg.pop("_pass") + pass_adj}]
+    template = {"name": "Session", "message": r.choice(DONE_TEXTS), "handsFreeMode": True,
+                "targetDepth": DEPTH, "targetWindow": round(r.uniform(2.3, 2.5), 1), "Segment": [seg]}
+    return template, {"seed": seed, "style": "blind-one", "blind": True, "thresholds": thresholds,
+                      "planned_seconds": int(seconds(seg))}
+
+
 STATE_NAMES = {"standby": "Not yet", "done": "Done for tonight"}
 STATE_TEXTS = {"standby": ["Wait.", "Not yet.", "Patience."],
                "done": ["Done for tonight.", "Enough for tonight.", "Rest now."]}
@@ -255,6 +277,10 @@ if __name__ == "__main__":
     adj = int(sys.argv[sys.argv.index("--pass-adj") + 1]) if "--pass-adj" in sys.argv else 0
     if "--state" in sys.argv:
         tpl, meta = state_template(sys.argv[sys.argv.index("--state") + 1], seed)
+    elif "--blind-one" in sys.argv:
+        kd = sys.argv[sys.argv.index("--kind") + 1] if "--kind" in sys.argv else None
+        mn = int(sys.argv[sys.argv.index("--minutes") + 1]) if "--minutes" in sys.argv else None
+        tpl, meta = blind_one(seed, adj, kd, mn)
     elif "--blind" in sys.argv:
         sp = tuple(map(int, sys.argv[sys.argv.index("--minutes") + 1].split("-"))) if "--minutes" in sys.argv else None
         tpl, meta = blind(seed, adj, sp)

@@ -1424,17 +1424,20 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   strokes a minute can be kept up for long stretches, 120 for no more than
   2 minutes. Planner ranges: 1 min 100-125, 2 min 95-120, 3 min 80-95,
   4 min 70-85, 5 min 65-75, 6+ min 55-65 (`FREEFORM_RPM`).
-- **Blind sessions (eye covers on).** The trainee can't see the trainer's
-  depth or prompts, so a blind session holds only freeform and endurance
-  segments: `planner.py OUT --blind` (about 6-11 min, holds 20-60 s,
-  freeform of 1-4 min at a pace set by its length). `vk_blind.py OUT --live`, started when
-  the session is loaded, calls each segment by voice as it comes (freeform:
-  time and strokes per minute; holds: time), with thirty- and ten-second
-  warnings and "stop". It speaks one segment at a time, never the plan ahead.
-  Timing is approximate (it runs from its start, not from the trainer's
-  clock); tested and adjusted on 14 Dec. Hooded with covers off, any segment
-  type is allowed only if the trainee can see the depth through the slit
-  (tested 14 Dec); otherwise hooded sessions are blind sessions.
+- **Blind training (can't see the trainer).** The trainer gives no sound or
+  vibration, and segments follow each other too quickly to be described in
+  between (trainee, 12 Dec). So blind training is a BLOCK of single-segment
+  sessions (`planner.py OUT --blind-one`, freeform or a hold of 25-60 s,
+  freeform pace by length), run back to back by
+  `vk_blind.py block S1 S2 ... --standby STANDBY --live`: each session is
+  written to the slot and described by voice first ("Next: freeform, two
+  minutes, 95 strokes a minute"), then "Take the stroke" loads it from the
+  standby, the standby goes back in, and Madame Orla calls "Go", the
+  countdown and "Stop"; she waits for the run to upload before "Rest" and the
+  next. Each is graded as its own session. Timing is approximate. This
+  applies whenever the trainee can't see the trainer: with the eye covers on,
+  and also with them off if the slit turns out too narrow (tested 14 Dec);
+  hooded sessions with any segment type only if they can see it.
 - **Standing while hooded.** The trainer height cannot be adjusted with the
   hood on, so it is set before the hood goes on and every hooded session and
   pose is standing; no kneel orders while hooded.
