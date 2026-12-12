@@ -1188,6 +1188,12 @@ Nothing shows in public, no one else appears in any photo, no clamps or
 e-stim outside, and "not safe" (people, family, weather, footing) cancels
 it at any point for free.
 
+Hood and walks (trainee, 12 Dec): a walk is never ordered while the hood is
+on or its key (or the collar key) is in the Lockbox. The hood, collar and
+any locked hood kit come off, and the box holds only the cage key, before
+anyone goes out. A walk is ordered before a night's locked-hood block, never
+after one unless the box has opened and the hood is off. If the box fails to
+open, there is no walk.
 Weather (trainee, 12 Dec): if it is raining, there is no walk.
 `vk_weather.py` asks Open-Meteo for the walk's location (kept in the private
 `~/.vk_walk.json`) before every walk; rain now, rain forecast in the walk
@@ -1522,6 +1528,8 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
 - **Standing while hooded.** The trainer height cannot be adjusted with the
   hood on, so it is set before the hood goes on and every hooded session and
   pose is standing; no kneel orders while hooded.
+- **Never outside.** No walk while the hood is on or its key is in the box
+  (see the walk section).
 - **Locked means locked.** With the collar or padlock on and the key in the
   Lockbox, the hood stays on until the box opens; the only other ways out are
   the box's own emergency unlock and cutting the hood's latex.
