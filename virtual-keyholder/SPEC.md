@@ -1425,6 +1425,11 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   2 minutes. Planner ranges: 1 min 100-125, 2 min 95-120, 3 min 80-95,
   4 min 70-85, 5 min 65-75, 6-30 min 55-65, over 30 min 50-60
   (`FREEFORM_RPM`). No upper limit on length.
+- **Sighted hooded training.** If the hood test shows the trainee can see
+  the trainer with the eye covers off (trainee, 12 Dec), hooded sessions are
+  built with the full planner, as varied as any other session: every style
+  and segment type, any length. Blind blocks are only for covers on, or if
+  the trainer can't be seen.
 - **Blind training (can't see the trainer).** The trainer gives no sound or
   vibration, and segments follow each other too quickly to be described in
   between (trainee, 12 Dec). So blind training is a BLOCK of single-segment
