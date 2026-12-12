@@ -1456,9 +1456,9 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     entry is reported and discussed, never failed or fined, and the
     threshold is tuned from what the trainee says happened. Ignore any
     `moved` in the last few seconds before "still end" (reaching for the
-    tile). So holds are also checked by random "Photo" calls:
-    phone propped in front, the trainee takes the shot without moving (voice
-    shutter or timer); out of position or missed = fail.
+    tile). No photo during a hold (trainee, 12 Dec): the one phone is
+    tucked against the body as the sensor, and taking a shot would break the
+    stillness. The movement log is the proof.
   - *Progress towards the real thing* (wanted MORE often): small concrete
     steps on free evenings and training nights: profile updates, adding to
     the shortlist, drafting or sending a first message, measuring for the
@@ -1466,9 +1466,8 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     Never contact anyone on their behalf.
   - *Voice-led holds* (trainee, 12 Dec): `vk_hold.py POSE` runs a hold by
     voice: the pose and sixty seconds to settle, "Start" (Still tile on),
-    narration at random through a length the trainee never learns, perhaps a
-    "Photo" call, then "All done" (tile off). Start, end and photo times go
-    to the orders file; the calendar's `vk:moved` entries between the tile
+    narration at random through a length the trainee never learns, then
+    "All done" (tile off). Start and end times go to the orders file; the calendar's `vk:moved` entries between the tile
     taps are graded against them. MacroDroid only flips the tile and logs
     movement; the clock is Madame Orla's.
   - *Hold variants* (trainee, 12 Dec): watching a chosen clip on the

@@ -2,11 +2,11 @@
 
 Madame Orla gives the pose, allows sixty seconds to settle, says "Start"
 (the trainee taps the MacroDroid Still tile on), talks through a hold of
-a length the trainee never learns, may call a random "Photo", then says
+a length the trainee never learns, then says
 "All done" (tile off). The calendar's vk:moved entries between the two
 tile taps are checked afterwards by the keyholder.
 
-    python3 vk_hold.py "Kneel facing the wall, hands behind you" [--min 3 --max 15] [--photo 0.5] [--live]
+    python3 vk_hold.py "Kneel facing the wall, hands behind you" [--min 3 --max 15] [--live]
 
 The trainee's name comes from night.json "name" (git-ignored); without it
 she says "pet". Times are recorded in ~/.vk_orders.json "holds" for
@@ -51,24 +51,22 @@ def main():
     a.add_argument("pose")
     a.add_argument("--min", type=float, default=3, help="minutes")
     a.add_argument("--max", type=float, default=15, help="minutes")
-    a.add_argument("--photo", type=float, default=0.4, help="chance of a random Photo call")
     a.add_argument("--live", action="store_true")
     o = a.parse_args()
     r = random.Random()
     length = r.uniform(o.min, o.max) * 60
     sleep = time.sleep if o.live else (lambda s: None)
-    # chatter roughly every 45-120 s; a photo call somewhere in the middle third
+    # chatter roughly every 45-120 s; never a photo mid-hold (the phone is the sensor)
     chat, t = [], r.uniform(40, 90)
     while t < length - 30:
         chat.append(t)
         t += r.uniform(45, 120)
-    photo = r.uniform(length / 3, 2 * length / 3) if r.random() < o.photo else None
 
     speak("hold_position", o.live, pose=o.pose.rstrip("."))
     sleep(60)
     speak("hold_start", o.live)
     start = time.time() if o.live else 0
-    events = sorted([(c, "hold_during") for c in chat] + ([(photo, "hold_photo")] if photo else []))
+    events = [(c, "hold_during") for c in chat]
     elapsed = 0
     for at, moment in events:
         sleep(at - elapsed)
@@ -78,8 +76,7 @@ def main():
     speak("hold_end", o.live)
     now = dt.datetime.now().astimezone()
     entry = {"pose": o.pose, "start": (now - dt.timedelta(seconds=length)).isoformat(timespec="seconds"),
-             "end": now.isoformat(timespec="seconds"), "seconds": round(length),
-             "photo_at": round(photo) if photo else None}
+             "end": now.isoformat(timespec="seconds"), "seconds": round(length)}
     if o.live:
         record(entry)
     else:

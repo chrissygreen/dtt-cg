@@ -1845,14 +1845,6 @@
         "Still here? Good. So am I."
       ]
     },
-    "hold_photo": {
-      "any": [
-        "Photo, {name}. Now. Without moving anything but your thumb.",
-        "Photo. Don't adjust a thing, {name}. I want it exactly as it is.",
-        "Photo, {name}. If that shot shows you've drifted, you'll pay for it.",
-        "Photo. Now. Show me the pose you're actually holding, {name}, not the one you meant to."
-      ]
-    },
     "hold_end": {
       "any": [
         "All done, {name}. Tile off. You may move.",
