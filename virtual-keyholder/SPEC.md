@@ -1616,16 +1616,15 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   it is a thrill of possibility, not exposure: the door stays shut and
   nothing is staged at it.
 - **Overnight locks** (trainee, 12 Dec): one box, opened all at once, so
-  keys are handled in stages. Evening locks (hood, collar, cage) end before
-  bed; when the box opens, the hood and collar keys come out and the cage
-  key alone goes back in on a new lock the trainee starts with the time
-  hidden, which the keyholder then sets (to 07:00, or past a failed morning
-  redemption to 19:00). The corset cannot be worn at work, so its key never
-  goes in an overnight box: the trainee sleeps in the corset (as they always
-  do in Bristol) with its key in a sealed, signed envelope; a broken seal
-  is a failure, never a lock-out. The cage key's sealed spare stays in
-  reach. Hood and collar keys are never held overnight or through a work
-  day.
+  keys are handled in stages. Evening locks (hood, collar, cage, corset)
+  end before bed; when the box opens, the hood and collar keys come out and
+  the cage and corset keys go back in on a new lock the trainee starts with
+  the time hidden, which the keyholder sets to 07:00. The corset cannot be
+  worn at work, so the box always opens at 07:00: after a failed morning
+  redemption the corset key comes out and the cage key alone goes straight
+  back in on a new hidden lock set to 19:00 (doing so is part of the order;
+  not doing it is a failure). The cage key's sealed spare stays in reach.
+  Hood and collar keys are never held overnight or through a work day.
 - **Collar.** A locking collar worn OVER the hood's neck, so the hood cannot
   come off until the collar does: a locked collar therefore counts as a
   locked hood, under every locked-hood rule (Lockbox test passed, key in the
