@@ -1458,6 +1458,15 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     the shortlist, drafting or sending a first message, measuring for the
     bodysuit, choosing breast forms, finding a munch date. Proof in chat.
     Never contact anyone on their behalf.
+  - *Hold variants* (trainee, 12 Dec): watching a chosen clip on the
+    Chromebook while caged (phone tucked for the sensor); nose to a blank
+    wall; standing in the dark in the shower with the water OFF and the
+    bathroom door shut (phone tucked, dry); at the window only within the
+    curtain rule (lights off, nets closed, nothing visible from outside).
+    Hold length is hidden: the Still switch macro picks a random number of
+    minutes between still_min and still_max (default 3-15; Madame Orla may
+    order other values), buzzes three long pulses and logs `vk:still end`
+    itself. Tapping the tile off early logs `vk:still quit` = failed hold.
   - *Choose your poison:* two costs, the trainee picks one and lives with it.
   - *Blind waiting:* hooded, covers on, kneeling in the pumps (standing in
     the boots), until her voice releases them; never longer than 20 minutes.
