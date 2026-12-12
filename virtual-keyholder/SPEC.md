@@ -1464,6 +1464,20 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     the shortlist, drafting or sending a first message, measuring for the
     bodysuit, choosing breast forms, finding a munch date. Proof in chat.
     Never contact anyone on their behalf.
+  - *Wardrobe orders* (trainee, 12 Dec): Madame Orla, not the trainee,
+    chooses what the trainee must buy, wear or prepare to become "the
+    perfect object", drawn from a private list (`~/.vk_wardrobe.json`, never
+    shown or committed) inspired by House of Gord and Bondage Café. Only one
+    item is revealed, when it is ordered. Money only from the Lock In pot and
+    never beyond its balance. Proof: the pot at target, the receipt (item
+    and price, address hidden), an unboxing photo, a wearing photo, then the
+    item worn in a session. Never anything permanent, never breath or neck
+    restraint for solo use, and items for the real meet are never used
+    alone.
+  - *Selfie-friendly photos* (trainee, 12 Dec): every photo order must be
+    possible as a hand-held selfie or with the phone propped on its timer.
+    Poses with both hands behind the back use the timer; nothing needs a
+    second person.
   - *Voice-led holds* (trainee, 12 Dec): `vk_hold.py POSE` runs a hold by
     voice: the pose and sixty seconds to settle, "Start" (Still tile on),
     narration at random through a length the trainee never learns, then
