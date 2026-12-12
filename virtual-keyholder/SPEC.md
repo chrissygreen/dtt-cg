@@ -1441,9 +1441,11 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   - *Spot checks* (already in use): "Show me, ten minutes", fresh code word.
   - *Stillness:* kneeling, or standing in heels, for a set time with the
     phone tucked against the body; the MacroDroid "Still" macro (Keep Awake
-    on, Shake trigger) logs `vk:moved` to the training calendar, but only
-    catches jolts (tested 12 Dec: orientation and activity triggers miss
-    bending and walking). So holds are also checked by random "Photo" calls:
+    on; trigger: Linear acceleration magnitude above ~0.3; constraints
+    still = true and "macro not running" on itself; actions: add
+    `vk:moved`, wait 10 s) logs movement to the training calendar (tested
+    12 Dec: a lean was caught within seconds; Shake, orientation and
+    activity triggers were too coarse; the gyroscope read noise). So holds are also checked by random "Photo" calls:
     phone propped in front, the trainee takes the shot without moving (voice
     shutter or timer); out of position or missed = fail.
   - *Progress towards the real thing* (wanted MORE often): small concrete
