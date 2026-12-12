@@ -40,6 +40,7 @@ STATE = os.environ.get("VK_VOICE_STATE", os.path.expanduser("~/.vk_voice_state.j
 RULES_STATE = os.environ.get("VK_STATE", os.path.expanduser("~/.vk_state.json"))
 NIGHT = os.environ.get("VK_NIGHT_CONFIG", os.path.join(HERE, "night.json"))
 QUIET_FROM, QUIET_UNTIL = dt.time(22, 30), dt.time(6, 30)
+P_NAME = 0.4                                    # chance a line is addressed by name
 ORDERS = os.environ.get("VK_ORDERS", os.path.expanduser("~/.vk_orders.json"))
 P_OPENER, P_CLOSER = 0.35, 0.25
 # Chance that a wardrobe line replaces (or, for lock_in, follows) the line.
@@ -202,6 +203,9 @@ def say(moment, live=False, **values):
     os.chmod(STATE, 0o600)
     if not text:
         return False
+    nm = night().get("name")                    # the trainee's name (night.json, git-ignored)
+    if nm and nm not in text and random.random() < P_NAME:
+        text = f"{nm}. {text}" if random.random() < 0.5 else text.rstrip(".!? ") + f", {nm}."
     if live:
         return xtoys.send("speak", True, text=text)
     print(f"DRY RUN  speak {moment} (text withheld)")

@@ -1802,6 +1802,65 @@
       "any": [
         "Term letter from Madame Orla. Your file is a disgrace. This week: sealed grades, higher marks, and the estate in sight."
       ]
+    },
+    "hold_position": {
+      "any": [
+        "Into position, {name}. {pose}. Phone tucked in. You have sixty seconds.",
+        "{name}. {pose}. Settle now, because once I say start you don't get to settle again. Sixty seconds.",
+        "Position, {name}: {pose}. Find the stillness now. In a minute I take it from you.",
+        "{pose}, {name}. Breathe while you're allowed to fidget. One minute.",
+        "Get into position, {name}. {pose}. Sixty seconds, then you're furniture."
+      ]
+    },
+    "hold_start": {
+      "any": [
+        "Start, {name}. Tile on. Not a twitch.",
+        "Start. Tile on, {name}, and become still.",
+        "Now, {name}. Tile on. From this second, you belong to the floor.",
+        "Begin, {name}. Tile on. I'll tell you when it's over. Not before.",
+        "Start. Tile on. Still, {name}. Stiller than that."
+      ]
+    },
+    "hold_during": {
+      "any": [
+        "Still, {name}. The phone is listening even when I'm not.",
+        "You're wondering how long. That's the point, {name}.",
+        "Every second you hold is a second you've earned. Every movement is one I'll collect.",
+        "I can feel you wanting to shift your weight, {name}. Don't.",
+        "Good girl, {name}. That's what being kept looks like.",
+        "Think about the suit you're saving for. Think about who'll zip you into it.",
+        "A slave who can't keep still can't be handed over, {name}. So keep still.",
+        "Your knees will complain. Let them. They don't get a vote.",
+        "Breathe slowly, {name}. Quiet breathing is still breathing. Loud breathing is fidgeting.",
+        "Somewhere, someone is going to own this stillness. Practise giving it to them.",
+        "I haven't decided when this ends, {name}. Perhaps I'll decide in a minute. Perhaps I'll forget.",
+        "The cage doesn't move. The corset doesn't move. Neither do you.",
+        "One more movement, {name}, and I start counting again in my head. You won't know.",
+        "This is what you asked for, {name}. Silence, stillness and someone else's clock.",
+        "Lovely. Hold it exactly like that. Exactly.",
+        "If you're bored, {name}, good. Boredom is obedience with nothing to look at.",
+        "Every minute in that position is a minute you're not failing me. Keep it that way.",
+        "Don't anticipate the end, {name}. The moment you relax, I'll add more.",
+        "Picture the steel bars, {name}. This is the rehearsal.",
+        "Still here? Good. So am I."
+      ]
+    },
+    "hold_photo": {
+      "any": [
+        "Photo, {name}. Now. Without moving anything but your thumb.",
+        "Photo. Don't adjust a thing, {name}. I want it exactly as it is.",
+        "Photo, {name}. If that shot shows you've drifted, you'll pay for it.",
+        "Photo. Now. Show me the pose you're actually holding, {name}, not the one you meant to."
+      ]
+    },
+    "hold_end": {
+      "any": [
+        "All done, {name}. Tile off. You may move.",
+        "All done. Tile off, {name}. Shake it out. I'll be reading the record.",
+        "That's enough, {name}. All done. Tile off.",
+        "All done, {name}. Tile off. We'll see what the phone says about you.",
+        "All done. Tile off, {name}. You may breathe like a person again."
+      ]
     }
   }
 }

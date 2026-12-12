@@ -1464,6 +1464,13 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     the shortlist, drafting or sending a first message, measuring for the
     bodysuit, choosing breast forms, finding a munch date. Proof in chat.
     Never contact anyone on their behalf.
+  - *Voice-led holds* (trainee, 12 Dec): `vk_hold.py POSE` runs a hold by
+    voice: the pose and sixty seconds to settle, "Start" (Still tile on),
+    narration at random through a length the trainee never learns, perhaps a
+    "Photo" call, then "All done" (tile off). Start, end and photo times go
+    to the orders file; the calendar's `vk:moved` entries between the tile
+    taps are graded against them. MacroDroid only flips the tile and logs
+    movement; the clock is Madame Orla's.
   - *Hold variants* (trainee, 12 Dec): watching a chosen clip on the
     Chromebook while caged (phone tucked for the sensor); nose to a blank
     wall; standing in the dark in the shower with the water OFF and the
