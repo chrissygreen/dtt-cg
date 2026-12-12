@@ -1435,9 +1435,12 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   without warning, each with its cost stated in Madame Orla's voice:
   - *Spot checks* (already in use): "Show me, ten minutes", fresh code word.
   - *Stillness:* kneeling, or standing in heels, for a set time with the
-    phone tucked against the body; the MacroDroid "Still" macro logs
-    `vk:moved` events to the training calendar. Any movement restarts the
-    clock or costs debt.
+    phone tucked against the body; the MacroDroid "Still" macro (Keep Awake
+    on, Shake trigger) logs `vk:moved` to the training calendar, but only
+    catches jolts (tested 12 Dec: orientation and activity triggers miss
+    bending and walking). So holds are also checked by random "Photo" calls:
+    phone propped in front, the trainee takes the shot without moving (voice
+    shutter or timer); out of position or missed = fail.
   - *Progress towards the real thing* (wanted MORE often): small concrete
     steps on free evenings and training nights: profile updates, adding to
     the shortlist, drafting or sending a first message, measuring for the
@@ -1454,7 +1457,7 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   - *Time:* debt minutes, the graded dawn redemption, the lock into the
     working day.
   - *The uniform fund:* each failure costs money paid into a savings pot
-    the trainee keeps for the meeting uniform, named "Gym Kit" by
+    the trainee keeps for the meeting uniform, named "Lock-In" by
     Madame Orla; the items saved for are agreed with the trainee. Default rates: GBP 5 per failed session, photo or task, GBP 10
     for a failed or unpaid morning redemption; weekly cap GBP 50 (the
     trainee may change rates and cap). Paid within 24 hours, proof is a
