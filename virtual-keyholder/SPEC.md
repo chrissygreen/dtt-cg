@@ -1433,6 +1433,11 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   dawn, a lock that runs into the working day, a cage at their desk).
 - **Tasks, predicaments and punishments (trainee, 12 Dec).** Use these
   without warning, each with its cost stated in Madame Orla's voice:
+  - *Fitting order* (trainee, 12 Dec): in Bristol, straight after the
+    profile hour, 30 quiet minutes researching the uniform: two bodysuits
+    and one breastplate, each with link, maker and model, material, crotch
+    zip, feet, neck, price with delivery, sizing, and one line why. Madame
+    Orla picks the first target and sets the fund target from it.
   - *Spot checks* (already in use): "Show me, ten minutes", fresh code word.
   - *Stillness:* kneeling, or standing in heels, for a set time with the
     phone tucked against the body; the MacroDroid "Still" macro (Keep Awake
@@ -1457,7 +1462,7 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   - *Time:* debt minutes, the graded dawn redemption, the lock into the
     working day.
   - *The uniform fund:* each failure costs money paid into a savings pot
-    the trainee keeps for the meeting uniform, named "Lock-In" by
+    the trainee keeps for the meeting uniform, named "Lock In" by
     Madame Orla; the items saved for are agreed with the trainee. Default rates: GBP 5 per failed session, photo or task, GBP 10
     for a failed or unpaid morning redemption; weekly cap GBP 50 (the
     trainee may change rates and cap). Paid within 24 hours, proof is a
