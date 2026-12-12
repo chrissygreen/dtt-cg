@@ -1425,6 +1425,12 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   2 minutes. Planner ranges: 1 min 100-125, 2 min 95-120, 3 min 80-95,
   4 min 70-85, 5 min 65-75, 6-30 min 55-65, over 30 min 50-60
   (`FREEFORM_RPM`). No upper limit on length.
+- **Surprise and stakes (trainee, 12 Dec).** Plans are not announced:
+  the trainee is told only what they need to obey right now, never what is
+  coming later or whether a walk, a locked hood or a redemption will happen.
+  Madame Orla may decide on a whim. Every order and every failure states, in
+  her voice, what it costs and what that cost means for them (minutes at
+  dawn, a lock that runs into the working day, a cage at their desk).
 - **Sighted hooded training.** If the hood test shows the trainee can see
   the trainer with the eye covers off (trainee, 12 Dec), hooded sessions are
   built with the full planner, as varied as any other session: every style
