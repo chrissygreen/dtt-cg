@@ -9,7 +9,7 @@ file. Usage:
     python3 planner.py OUT.json --state standby|done
     python3 planner.py OUT.json --quiz [--pass-adj N]      # pop quiz
     python3 planner.py OUT.json --blind [--minutes LO-HI]  # hooded with eye covers on:
-    (freeform and holds only, each called out by vk_blind.py; hood rules: <= 12 min, holds <= 60 s)
+    (freeform and holds only, each called out by vk_blind.py)
     python3 planner.py OUT.json --blind-one [--kind freeform|endurance] [--minutes N]
     (one blind segment as a session; a blind block is several, described one by one)
     (--pass-adj N: the keyholder mood's pass-mark adjustment, not on redemptions)
@@ -27,19 +27,22 @@ DEPTH = 25  # fixed by decision
 LEVELS = {
     "repetition": {"speed": 118, "reps": (60, 90)},
     "bounce": {"speed": 105, "reps": (50, 80)},
-    "endurance": {"hold": (60, 120), "rare_hold": (150, 200)},
+    "endurance": {"hold": (60, 120), "rare_hold": (150, 200), "surprise_hold": (240, 300)},
     "freeform": {"rpm": (100, 120), "rare_rpm": (125, 135)},
 }
 SPEED_MAX = {"bounce": 115, "repetition": 135, "freeform": 138}  # trainer refuses faster (9 Dec)
 SEC_PER_REP = {"repetition": 1.8, "bounce": 2.3}
 # Freeform: the longer it runs, the slower it must be. The trainee (11 Dec):
 # 60 strokes a minute for long stretches, 120 for no more than 2 minutes.
+# No upper limit on length (trainee, 12 Dec: 30-minute freeforms are routine,
+# 60 minutes has been done); only the pace falls.
 FREEFORM_RPM = {1: (100, 125), 2: (95, 120), 3: (80, 95), 4: (70, 85), 5: (65, 75)}
-FREEFORM_RPM_LONG = (55, 65)          # 6 minutes and over
+FREEFORM_RPM_LONG = (55, 65)          # 6-30 minutes
+FREEFORM_RPM_VERY_LONG = (50, 60)     # over 30 minutes
 
 
 def freeform_rpm(r, minutes, hard=0):
-    lo, hi = FREEFORM_RPM.get(minutes, FREEFORM_RPM_LONG)
+    lo, hi = FREEFORM_RPM.get(minutes, FREEFORM_RPM_LONG if minutes <= 30 else FREEFORM_RPM_VERY_LONG)
     return min(r.randint(lo, hi) + hard * 3, hi)
 OVERHEAD_S = 12
 FAIL_TEXTS = ["Not good enough. Again.", "Again. Properly this time.", "Sloppy. Again.",
@@ -64,7 +67,10 @@ def segment(r, kind, hard=0, graded=True, pass_mark=None, allow_rare=True):
                "speed": lv["speed"] + hard * 6 + r.choice([-3, 0, 3])}
     elif kind == "endurance":
         rare = allow_rare and r.random() < 1 / 6
-        seg = {"type": kind, "duration": r.randint(*(lv["rare_hold"] if rare else lv["hold"])), "speed": 10}
+        rng = lv["rare_hold"] if rare else lv["hold"]
+        if allow_rare and r.random() < 1 / 15:   # the odd surprise long hold (trainee, 12 Dec)
+            rng = lv["surprise_hold"]
+        seg = {"type": kind, "duration": r.randint(*rng), "speed": 10}
     else:
         rare = allow_rare and r.random() < 1 / 6
         seg = {"type": kind, "duration": 1, "speed": r.randint(*(lv["rare_rpm"] if rare else lv["rpm"]))}
@@ -133,7 +139,7 @@ def styled(r, kind, hard, mark, style, i, n):
             seg["duration"] = r.choice([2, 3, 4])
             seg["speed"] = freeform_rpm(r, seg["duration"], hard)
         elif r.random() < 0.25:          # now and then a long, slow one
-            seg["duration"] = r.choice([3, 4, 5, 6])
+            seg["duration"] = r.choice([3, 4, 5, 6, 8, 10])
             seg["speed"] = freeform_rpm(r, seg["duration"], hard)
     if t == "endurance":
         seg["speed"] = 10
@@ -197,11 +203,10 @@ def blind(seed=None, pass_adj=0, span=None):
     """Hooded and blind (eye covers on): the trainee can't see the trainer, so
     only segments that can be followed by voice: freeform (time and strokes per
     minute called out) and endurance holds (time called out). Hood rules
-    (SPEC.md 11h): at most about 12 minutes, holds at most 60 s."""
+    (SPEC.md 11h). No cap on length or holds (trainee, 12 Dec)."""
     seed = seed if seed is not None else secrets.randbits(32)
     r = random.Random(seed)
-    minutes = r.randint(*span) if span else r.randint(6, 11)
-    minutes = min(minutes, 12)
+    minutes = r.randint(*span) if span else r.randint(6, 15)
 
     def hold(lo, hi, graded=True):
         seg = segment(r, "endurance", 0, graded, allow_rare=False)
@@ -219,7 +224,7 @@ def blind(seed=None, pass_adj=0, span=None):
     last = "freeform"
     while True:
         kind = "endurance" if last == "freeform" or r.random() < 0.35 else "freeform"
-        seg = hold(25, 60) if kind == "endurance" else free(r.choice([1, 1, 2, 3, 4]))
+        seg = hold(30, 120) if kind == "endurance" else free(r.choice([1, 1, 2, 3, 4, 5]))
         if used + seconds(seg) > minutes * 60:
             break
         segs.append(seg)
@@ -241,11 +246,12 @@ def blind_one(seed=None, pass_adj=0, kind=None, minutes=None):
     r = random.Random(seed)
     kind = kind or r.choice(["freeform", "freeform", "endurance"])
     seg = segment(r, kind, 0, True, allow_rare=False)
-    if kind == "freeform":
-        seg["duration"] = minutes or r.choice([1, 1, 2, 3, 4, 5])
+    if kind == "freeform":   # no cap on length: --minutes 30 (or a debt's minutes) is fine
+        seg["duration"] = minutes or r.choice([1, 1, 2, 2, 3, 5, 8, 10, 15, 20, 30])
         seg["speed"] = freeform_rpm(r, seg["duration"])
-    else:
-        seg["duration"] = r.randint(25, 60)
+    else:                    # holds mostly 30-120 s; now and then a surprise long one
+        seg["duration"] = minutes * 60 if minutes else (
+            r.randint(150, 300) if r.random() < 1 / 6 else r.randint(30, 120))
     thresholds = [{"order": 0, "type": kind, "threshold": seg.pop("_pass") + pass_adj}]
     template = {"name": "Session", "message": r.choice(DONE_TEXTS), "handsFreeMode": True,
                 "targetDepth": DEPTH, "targetWindow": round(r.uniform(2.3, 2.5), 1), "Segment": [seg]}

@@ -1423,11 +1423,12 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
 - **Freeform pace by length** (all sessions, trainee 11 Dec): about 60
   strokes a minute can be kept up for long stretches, 120 for no more than
   2 minutes. Planner ranges: 1 min 100-125, 2 min 95-120, 3 min 80-95,
-  4 min 70-85, 5 min 65-75, 6+ min 55-65 (`FREEFORM_RPM`).
+  4 min 70-85, 5 min 65-75, 6-30 min 55-65, over 30 min 50-60
+  (`FREEFORM_RPM`). No upper limit on length.
 - **Blind training (can't see the trainer).** The trainer gives no sound or
   vibration, and segments follow each other too quickly to be described in
   between (trainee, 12 Dec). So blind training is a BLOCK of single-segment
-  sessions (`planner.py OUT --blind-one`, freeform or a hold of 25-60 s,
+  sessions (`planner.py OUT --blind-one`, freeform (any length) or a hold (usually 30-120 s, now and then up to 5 minutes),
   freeform pace by length), run back to back by
   `vk_blind.py block S1 S2 ... --standby STANDBY --live`: each session is
   written to the slot and described by voice first ("Next: freeform, two
@@ -1444,9 +1445,15 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
 - **Locked means locked.** With the collar or padlock on and the key in the
   Lockbox, the hood stays on until the box opens; the only other ways out are
   the box's own emergency unlock and cutting the hood's latex.
-- **Shorter runs, longer breaks.** Hooded sessions are capped at about 12
-  minutes, with at least 5 minutes between them; no endurance hold longer
-  than 60 s while hooded; heat and breath are checked in every break.
+- **Debt freeform is uncapped.** Morning-debt and redemption freeform runs
+  as long as the debt it pays off, at the pace the table gives for that
+  length.
+- **Length and breaks.** No cap on hooded freeform or holds (trainee, 12
+  Dec: 30-minute freeforms are routine, 60 minutes has been done; holds of
+  5 minutes have been done). Pace falls with length (see the table). Most
+  holds are 30-120 s, with the odd surprise long one up to 5 minutes. At
+  least 5 minutes between hooded sessions; heat and breath are checked in
+  every break.
 - **Cutter test (14 Dec).** Without trauma shears, the trainee's own
   scissors must pass a test on the test night: one-handed, eyes shut, they
   cut cleanly through a latex scrap (a glove or balloon) in a few seconds.
