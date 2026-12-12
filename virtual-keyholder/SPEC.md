@@ -1454,7 +1454,7 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   - *Time:* debt minutes, the graded dawn redemption, the lock into the
     working day.
   - *The uniform fund:* each failure costs money paid into a savings pot
-    the trainee keeps for the meeting uniform, named "Trousseau" by
+    the trainee keeps for the meeting uniform, named "Made to Measure" by
     Madame Orla; the items saved for are agreed with the trainee. Default rates: GBP 5 per failed session, photo or task, GBP 10
     for a failed or unpaid morning redemption; weekly cap GBP 50 (the
     trainee may change rates and cap). Paid within 24 hours, proof is a
