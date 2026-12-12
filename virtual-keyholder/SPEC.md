@@ -1194,6 +1194,13 @@ spoken by Madame Orla and written in chat, and nothing new is added once
 they are out: navigation is in their ears and her voice cannot reach them
 reliably outside. The return deadline replaces any "home now" call.
 
+Risque stops (trainee, 12 Dec): a walk may include a licensed adult
+venue (a sex shop, or the outside of a fetish club) as a stop or errand
+without saying what the place is; the address is given before leaving like
+any other. Only legal, public places open to anyone; never a cruising or
+cottaging spot, nothing that draws another person into the game, and the
+route still fits the due-back time.
+
 Hood and walks (trainee, 12 Dec): a walk is never ordered while the hood is
 on or its key (or the collar key) is in the Lockbox. The hood, collar and
 any locked hood kit come off, and the box holds only the cage key, before
@@ -1604,6 +1611,15 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
 - **Locking the outer pieces.** Awake only: a lockable head harness or
   strap over the eye covers and gag may hold them on, key in the Lockbox,
   shears in reach, never with the gag in during a DTT run.
+- **Peephole** (trainee, 12 Dec): the door viewer's cover may be ordered
+  raised during a session. A viewer shows almost nothing from outside, so
+  it is a thrill of possibility, not exposure: the door stays shut and
+  nothing is staged at it.
+- **Overnight locks** (trainee, 12 Dec): only the cage key, and the corset
+  key if the corset is laced loose enough to sleep in, may stay in the box
+  overnight or past a failed morning redemption to 19:00, with the sealed
+  spare key in reach. Hood and collar keys are always released before bed
+  and never held through a work day.
 - **Collar.** A locking collar worn OVER the hood's neck, so the hood cannot
   come off until the collar does: a locked collar therefore counts as a
   locked hood, under every locked-hood rule (Lockbox test passed, key in the
