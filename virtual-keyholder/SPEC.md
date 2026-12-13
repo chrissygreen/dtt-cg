@@ -1524,7 +1524,7 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     amount, pot name and balance (account numbers hidden); unpaid fines
     double once. The pot is spent only on things that are not direct joy,
     when Madame Orla says: punishment kit (toys, anal and expanding toys
-    once anal play is agreed, lockable gear), used panties bought from an
+    (anal play agreed by the trainee on 13 Dec), lockable gear), used panties bought from an
     established seller to serve as a gag (worn over or held in the mouth
     with hands free, never stuffed deep, never while bound, hooded or
     asleep; nostrils always clear), and tributes to Dominants or creators
@@ -1537,6 +1537,28 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     and the creator's stated terms, giving nothing that identifies them.
     The receipt or platform record is the proof. Money never goes to
     Claude. Ledger: `fund` in ~/.vk_orders.json (private).
+  - *Research orders* (trainee, 13 Dec): every Bristol stay carries the
+    research towards the real thing, ordered by Madame Orla on a Bristol
+    evening of her choosing (never announced in advance), dressed and
+    locked in, words and proof in chat:
+    - *Profile and shortlist:* build or update the anonymous profile and
+      shortlist Dominants (criteria and red flags as in the profile order).
+    - *Fitting:* choose the uniform pieces (suit, leather corset, gloves)
+      with sizes and prices; Madame Orla approves and sets a deadline; the
+      trainee buys them with their own money, not from Lock In.
+    - *Creator study:* find, follow and engage one established creator
+      (e.g. a trans woman creator on Fansly) whose presentation fits the
+      goal. Purpose: inspiration. Proof: (1) the follow, screenshotted;
+      (2) a typed study of three takeaways: how she presents herself
+      anonymously or not (outfits, poses, lighting, framing), how she
+      writes about her kinks and limits (bio, captions), and one thing
+      to steal for the trainee's own profile, uniform or photos; (3) one
+      honest, respectful comment or message, drafted here first and
+      coached, then sent by the trainee within the creator's terms;
+      (4) where Madame Orla orders it and Lock In holds enough, a tribute
+      through the platform's own tip tool. The stolen idea becomes a
+      later photo or wardrobe order. Missing or thin proof = 15 min debt
+      and GBP 5 to Lock In.
   - *Losing what you love:* no heels, no stockings, or the hood withheld,
     for a session or a night.
   - *The ledger:* tally marks, clamps, a punishment session to open the
