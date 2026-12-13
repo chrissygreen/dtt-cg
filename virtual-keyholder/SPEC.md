@@ -1546,6 +1546,14 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     - *Fitting:* choose the uniform pieces (suit, leather corset, gloves)
       with sizes and prices; Madame Orla approves and sets a deadline; the
       trainee buys them with their own money, not from Lock In.
+    - *Measuring:* a full set of measurements with a tape (chest with and
+      without forms, underbust, uncorseted waist, hips, neck, wrist,
+      ankle, height, inside leg, shoe size), typed here; kept private.
+    - *Punishment kit research:* Madame Orla names one kind of item (only
+      the one being ordered); the trainee finds two or three candidates
+      from established shops with link, material, size, lock or safety
+      features, price with delivery, and one line why; she picks, and it
+      is bought from Lock In once the pot covers it.
     - *Creator study:* find, follow and engage one established creator
       (e.g. a trans woman creator on Fansly) whose presentation fits the
       goal. Purpose: inspiration. Proof: (1) the follow, screenshotted;
