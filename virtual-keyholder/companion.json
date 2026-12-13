@@ -1,12 +1,12 @@
 {
- "_note": "Madame Orla companion lines (vk_companion.py). Categories by moment, then branch: any, good (upstairs, hotel, patrons) or bad (basement, the wall). No line repeats within a night.",
+ "_note": "Madame Aleksandra companion lines (vk_companion.py). Categories by moment, then branch: any, good (upstairs, hotel, patrons) or bad (basement, the wall). No line repeats within a night.",
  "lines": {
   "seg_good": {
    "any": [
     "Better. The prefect stops tapping her pen.",
     "That one I'll allow.",
     "Good. Don't let it go to your head. Let it go to your throat.",
-    "Clean. Madame Orla nods once. That's all you get.",
+    "Clean. Madame Aleksandra nods once. That's all you get.",
     "Yes. That's the girl the patrons were promised.",
     "Acceptable. Again, and deeper.",
     "There. Was that so hard? Don't answer. Your mouth is busy.",
@@ -28,7 +28,7 @@
   "seg_great": {
    "any": [
     "Oh. Oh, that was lovely. Don't you dare stop now.",
-    "Madame Orla actually smiled. Remember this. It won't happen often.",
+    "Madame Aleksandra actually smiled. Remember this. It won't happen often.",
     "Perfect. The prefect underlines it twice.",
     "That's a patron's grade. Do it again so I know it wasn't luck."
    ]
@@ -39,7 +39,7 @@
     "Was that an attempt? It sounded like an apology.",
     "Sloppy. The patrons would ask for their money back.",
     "No. Do it properly or don't pretend.",
-    "Pathetic. Madame Orla is tapping the cane against her boot.",
+    "Pathetic. Madame Aleksandra is tapping the cane against her boot.",
     "That was a gag, not a stroke. Learn the difference.",
     "You're wasting my evening. Deeper.",
     "Another one like that and the clamps come out.",
@@ -72,11 +72,11 @@
   },
   "during": {
    "any": [
-    "Madame Orla stands behind you, cane resting on your shoulder. Every time you slow, it taps.",
+    "Madame Aleksandra stands behind you, cane resting on your shoulder. Every time you slow, it taps.",
     "The prefect counts out loud. You are behind. Catch up.",
     "Boots planted. A Larkspur girl does not wobble.",
     "Breathe through your nose. Swallow. Again.",
-    "Madame Orla leans close. The ones who cry, she says, still finish. So will you.",
+    "Madame Aleksandra leans close. The ones who cry, she says, still finish. So will you.",
     "The trainer doesn't get tired. You don't get to either.",
     "No resting at the top. Down. Hold.",
     "Hands still. Nobody told you to touch anything.",
@@ -87,7 +87,7 @@
     "Slow down and I'll speed you up.",
     "The cage stays locked whether you're good or not. Being good just makes it easier to bear.",
     "Look straight ahead. Picture who is on the other end.",
-    "Madame Orla has a stopwatch. You don't get to know what it says.",
+    "Madame Aleksandra has a stopwatch. You don't get to know what it says.",
     "Somewhere in the Academy a bell rings. It means nothing. Keep going.",
     "This is the easy part. Enjoy it.",
     "Tongue flat. Throat open. You know this.",
@@ -121,7 +121,7 @@
     "There's a reason the last session of the night is called the closer.",
     "Your heels may not be on for long tonight. Or they may. I haven't decided.",
     "The clamps are on the table. Whether they're on you depends on the next ten minutes.",
-    "Madame Orla wrote tonight's last order before you arrived. It isn't kind.",
+    "Madame Aleksandra wrote tonight's last order before you arrived. It isn't kind.",
     "There's a photograph coming. You won't get much warning.",
     "One of tonight's sessions is shorter than you'll expect. Don't relax.",
     "The examiner has a card for each part of the test. He has not yet turned over the last one.",
@@ -147,7 +147,7 @@
     "I could let you rest. I could. Watch me not.",
     "Breathe. Enjoy it. It's the last easy minute of the hour.",
     "You're a long way from the girl who first walked in here.",
-    "Madame Orla trails her cane down your back and stops at the corset lacing. Not yet, she says.",
+    "Madame Aleksandra trails her cane down your back and stops at the corset lacing. Not yet, she says.",
     "Pinch your left nipple. Harder. Now the right. Hold both until I say.",
     "Let go. Feel it come back. That's what the patrons will do to you.",
     "Kneel. Stay there until the next line. Then stand, heels together.",
@@ -162,7 +162,7 @@
     "A patron asked what you look like on your knees. I said I'd send a photograph."
    ],
    "bad": [
-    "Madame Orla taps the wall twice with her cane. Soon, she says.",
+    "Madame Aleksandra taps the wall twice with her cane. Soon, she says.",
     "The girls upstairs are fitted for the hotel. You are fitted for the wall.",
     "A bell rings above. A patron is choosing. Not you. Not yet."
    ]
@@ -173,7 +173,7 @@
     "Even your gloves look disappointed.",
     "The prefect has started a second page. Just for you.",
     "You call that a throat? I've seen better from a drinking straw.",
-    "Madame Orla says she's seen faster learners. She says she's seen them in the zoo.",
+    "Madame Aleksandra says she's seen faster learners. She says she's seen them in the zoo.",
     "Your ledger reads like a confession.",
     "The cleaning staff are better trained than you. They get paid less, too."
    ]
@@ -188,7 +188,7 @@
     "One more good session and the clamps stay in the drawer.",
     "Pass the examination and the Circle sends a car for you. Fail it, and you are offered the option to leave, and you will wish you had taken it sooner.",
     "Every candidate who reaches the end is told the same thing: now the real tests begin.",
-    "If the book says pass tonight, Madame Orla will read your name to the Circle in person."
+    "If the book says pass tonight, Madame Aleksandra will read your name to the Circle in person."
    ],
    "good": [
     "Keep this up and Mr Vane gets your Friday.",
@@ -202,7 +202,7 @@
   "scene": {
    "any": [
     "The Academy is quiet between lessons. Footsteps above. The smell of polish.",
-    "Madame Orla's office door is open. On the desk, a file with your name on it, thicker than yesterday.",
+    "Madame Aleksandra's office door is open. On the desk, a file with your name on it, thicker than yesterday.",
     "The prefect adjusts your corset strings without a word, then tightens them by one more notch.",
     "A girl in the corridor glances at your boots and looks away quickly. She knows what they mean.",
     "In the registrar's book, tonight's page has your name at the top and nothing else yet.",
@@ -221,7 +221,7 @@
    ],
    "bad": [
     "The basement is quiet tonight. Just you, the wall, and the hole at mouth height.",
-    "Madame Orla runs one gloved finger along the edge of the hole. Someone will be on the other side soon.",
+    "Madame Aleksandra runs one gloved finger along the edge of the hole. Someone will be on the other side soon.",
     "The prefect's chalk squeaks. Another note beside your name. You won't be told what it says."
    ]
   },
@@ -234,7 +234,7 @@
     "Your grades are going in a letter to the patrons. Under the heading 'not recommended'.",
     "I could stop now. I won't. That's the difference between us.",
     "Cry if you like. The prefect is writing that down too.",
-    "Madame Orla yawns. You are boring her. Fix that.",
+    "Madame Aleksandra yawns. You are boring her. Fix that.",
     "There is no reward at the end of tonight. There is only the end of tonight.",
     "Your throat belongs to the Academy. Your evening belongs to me. Your dignity left an hour ago.",
     "The patrons pay for girls who don't need telling twice. You've been told four times.",
@@ -242,7 +242,7 @@
     "I'm going to enjoy writing your report.",
     "You're not tired. You're lazy. I can tell the difference from here.",
     "Smile. Nobody can see it, but I'll know.",
-    "Madame Orla has decided you'll train until she's satisfied. She is rarely satisfied.",
+    "Madame Aleksandra has decided you'll train until she's satisfied. She is rarely satisfied.",
     "Thank me. Out loud. For the privilege of failing in front of me.",
     "You thought the cage was the hard part.",
     "Whatever you're hoping for next, it's the other thing.",
@@ -266,7 +266,7 @@
    "any": [
     "Show me the envelope. Unopened. You don't get to touch those keys tonight.",
     "The keys are mine tonight. The envelope proves it. Show me.",
-    "Madame Orla wants to see the seal. Now."
+    "Madame Aleksandra wants to see the seal. Now."
    ]
   }
  }

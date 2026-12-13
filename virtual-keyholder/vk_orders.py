@@ -197,7 +197,7 @@ def mods():
 
 
 def line(r, moment, **v):
-    """A line in Madame Orla's voice: shared, Academy and branch lines."""
+    """A line in Madame Aleksandra's voice: shared, Academy and branch lines."""
     sec = BANK[moment]
     pool = sec.get("any", []) + sec.get("academy", []) + sec.get("academy_" + branch(), [])
     return r.choice(pool).format(**v)

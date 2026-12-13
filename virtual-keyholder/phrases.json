@@ -1,5 +1,5 @@
 {
-  "_about": "Keyholder phrase bank (SPEC.md §11d). Voice: stern and teasing. Spoken by the laptop's 'VK voice'. Never states session contents, length or the hidden goal. Lines are picked by vk_voice.py from 'any' plus the night's mood, without repetition (shuffle bags kept across nights). Openers and closers are added to framed moments at random. {placeholders} are filled by the caller. Week messages (week_*, debrief_*) are written to the trainee's private calendar and the chat, not spoken; they are read only and ask for no action; orders and inspections (session window only) follow SPEC.md §11f. The voice is Madame Orla, principal of the Larkspur Academy (stories.json serial): 'academy' lines join every pool, 'academy_good' or 'academy_bad' join by the serial's current branch.",
+  "_about": "Keyholder phrase bank (SPEC.md §11d). Voice: stern and teasing. Spoken by the laptop's 'VK voice'. Never states session contents, length or the hidden goal. Lines are picked by vk_voice.py from 'any' plus the night's mood, without repetition (shuffle bags kept across nights). Openers and closers are added to framed moments at random. {placeholders} are filled by the caller. Week messages (week_*, debrief_*) are written to the trainee's private calendar and the chat, not spoken; they are read only and ask for no action; orders and inspections (session window only) follow SPEC.md §11f. The voice is Madame Aleksandra, principal of the Larkspur Academy (stories.json serial): 'academy' lines join every pool, 'academy_good' or 'academy_bad' join by the serial's current branch.",
   "framed": [
     "attempt_failed",
     "between_tease",
@@ -117,7 +117,7 @@
         "The Academy has you until morning. So do I.",
         "Locked. Larkspur rules apply from this second.",
         "Your probation resumes. Locked.",
-        "Madame Orla's student is locked in. Good."
+        "Madame Aleksandra's student is locked in. Good."
       ],
       "academy_good": [
         "Locked. The patrons are asking after you. Don't disappoint them.",
@@ -486,7 +486,7 @@
       ],
       "academy": [
         "The Academy is never far away.",
-        "Madame Orla is reading your file.",
+        "Madame Aleksandra is reading your file.",
         "The bell will ring again. You won't know when."
       ],
       "academy_good": [
@@ -1389,7 +1389,7 @@
       ],
       "academy": [
         "The Academy's timetable for {night} is written. You'll see it at eight.",
-        "Madame Orla has chosen your lessons for {night}."
+        "Madame Aleksandra has chosen your lessons for {night}."
       ],
       "academy_good": [
         "A patron has asked to hear about {night}. Give me something to tell him."
@@ -1427,7 +1427,7 @@
         "I'd frame last night's grades if I could."
       ],
       "academy": [
-        "Your file looks better this morning. Madame Orla smiled. Briefly."
+        "Your file looks better this morning. Madame Aleksandra smiled. Briefly."
       ]
     },
     "week_scorn": {
@@ -1675,7 +1675,7 @@
         "Wager: the skirt. Stakes: your modesty for the rest of the night."
       ],
       "academy": [
-        "Madame Orla's wager: your skirt, on this lesson. Win, and you choose. Lose, and it goes to the cloakroom."
+        "Madame Aleksandra's wager: your skirt, on this lesson. Win, and you choose. Lose, and it goes to the cloakroom."
       ]
     },
     "skirt_bet_won": {
@@ -1719,7 +1719,7 @@
       ],
       "academy": [
         "Lights out was a test. Back to class.",
-        "Madame Orla changed her mind. One more lesson."
+        "Madame Aleksandra changed her mind. One more lesson."
       ]
     },
     "knife_edge": {
@@ -1785,22 +1785,22 @@
     },
     "contract_relaxed": {
       "any": [
-        "Term letter from Madame Orla. Your file is good. The rules relax this week. Don't get used to it."
+        "Term letter from Madame Aleksandra. Your file is good. The rules relax this week. Don't get used to it."
       ]
     },
     "contract_standard": {
       "any": [
-        "Term letter from Madame Orla. The rules stand as they are. Earn better."
+        "Term letter from Madame Aleksandra. The rules stand as they are. Earn better."
       ]
     },
     "contract_strict": {
       "any": [
-        "Term letter from Madame Orla. Your file is poor. The rules tighten this week: short notice, wagers, double or nothing."
+        "Term letter from Madame Aleksandra. Your file is poor. The rules tighten this week: short notice, wagers, double or nothing."
       ]
     },
     "contract_severe": {
       "any": [
-        "Term letter from Madame Orla. Your file is a disgrace. This week: sealed grades, higher marks, and the estate in sight."
+        "Term letter from Madame Aleksandra. Your file is a disgrace. This week: sealed grades, higher marks, and the estate in sight."
       ]
     },
     "hold_position": {

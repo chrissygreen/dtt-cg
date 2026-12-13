@@ -166,10 +166,10 @@ def main():
     elif a.cmd == "run":
         run(a.palette, a.seconds, a.live)
     else:
-        lines = ["Madame Orla closes the basement door. The prefect chooses. It does not stop.",
+        lines = ["Madame Aleksandra closes the basement door. The prefect chooses. It does not stop.",
                  "Again. You thought that was the end.", "The prefect hasn't finished with you.",
                  "Hold still. Heels together.", "Not yet. Not nearly.",
-                 "Madame Orla says the basement girls learn faster this way."]
+                 "Madame Aleksandra says the basement girls learn faster this way."]
         r = random.Random()
         first, rest = lines[0], lines[1:]
         r.shuffle(rest)

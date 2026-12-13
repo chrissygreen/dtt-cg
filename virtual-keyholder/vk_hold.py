@@ -1,6 +1,6 @@
 """Voice-led stillness hold (SPEC.md 11h, "Stillness").
 
-Madame Orla gives the pose, allows sixty seconds to settle, says "Start"
+Madame Aleksandra gives the pose, allows sixty seconds to settle, says "Start"
 (the trainee taps the MacroDroid Still tile on), talks through a hold of
 a length the trainee never learns, then says
 "All done" (tile off). The calendar's vk:moved entries between the two

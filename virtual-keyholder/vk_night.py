@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The night's director: one process runs the whole evening.
 
-Madame Orla is a constant companion from the first session to bedtime: she
+Madame Aleksandra is a constant companion from the first session to bedtime: she
 reacts to every graded segment, chatters, hints and predicts (truthfully or
 not), teases, ridicules and promises, never repeating a line within a night,
 and the lines follow the story's branch (upstairs and the hotel after good
@@ -366,13 +366,13 @@ def twist(name, plan, voice):
     elif name == "spot":
         ok, line = tool("vk_orders.py", "request", "spot", "--speak")
     elif name == "drill":
-        voice.text("Madame Orla holds up a finger. One stroke on the trainer. Now. Two minutes.", "drill")
+        voice.text("Madame Aleksandra holds up a finger. One stroke on the trainer. Now. Two minutes.", "drill")
         ok, line = tool("vk_watch.py", "drill", "--seconds", "120", "--session", plan["standby"],
                         "--standby", plan["standby"], timeout=200)
     elif name == "wrist":
         # Break version. Tied training is the 'hands' heads-up twist (trainee's
         # informed choice, 9 Dec). Quick-release knot, scissors in reach.
-        voice.text("Madame Orla hands you the tie. Wrists behind your back, quick-release knot, "
+        voice.text("Madame Aleksandra hands you the tie. Wrists behind your back, quick-release knot, "
                    "scissors where your fingers can find them. Kneel and face the wall. No phone, no photos, "
                    "just you and the count.", "wrist tie on")
         time.sleep(r_wrist.randint(360, 600) if LIVE else 0)
@@ -456,7 +456,7 @@ def take_walk(walk, voice, stim):
         time.sleep(10 if LIVE else 0)
         if not LIVE:
             break
-    voice.text("Back inside. Coat off. Boots on. Madame Orla is waiting, and she has counted the minutes.", "walk back")
+    voice.text("Back inside. Coat off. Boots on. Madame Aleksandra is waiting, and she has counted the minutes.", "walk back")
 
 
 # ---------------------------------------------------------------- the night
@@ -500,7 +500,7 @@ def main():
     log(f"night: {len(plan['sessions'])} sessions, {len(twists)} twists, branch {voice.branch}")
     if plan.get("seal"):
         ok, line = tool("vk_orders.py", "order", "seal", "--minutes", "6", "--speak", "--text",
-                        "No Lockbox tonight, so Madame Orla keeps the keys another way. Every key to the cage and the "
+                        "No Lockbox tonight, so Madame Aleksandra keeps the keys another way. Every key to the cage and the "
                         "corset goes into an envelope. Seal it. Write {word} across the flap, over the seal. "
                         "Photograph the sealed envelope, word and flap in shot.")
         log(f"SEAL ordered: {line[:40]}")
