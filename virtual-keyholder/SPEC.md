@@ -1522,8 +1522,14 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     redemption; weekly cap GBP 50 (the trainee may change rates and cap).
     Paid within 24 hours; proof is a screenshot of the transfer showing
     amount, pot name and balance (account numbers hidden); unpaid fines
-    double once. The pot is spent only on things that are not direct joy,
-    when Madame Orla says: punishment kit (toys, anal and expanding toys
+    double once. The pot is spent on whatever Madame Orla chooses to make
+    the trainee into the object they want to become (trainee, 13 Dec:
+    "don't limit to this, remember the goal, make me into a deviant sex
+    object"): restraint, training, presentation, feminisation and
+    punishment kit from the private list, revealed one item at a time,
+    never beyond the pot's balance, never anything permanent, never breath
+    or neck restraint for solo use, "real thing only" items never used
+    solo. Examples: punishment kit (toys, anal and expanding toys
     (anal play agreed by the trainee on 13 Dec), lockable gear), used panties bought from an
     established seller to serve as a gag (worn over or held in the mouth
     with hands free, never stuffed deep, never while bound, hooded or
