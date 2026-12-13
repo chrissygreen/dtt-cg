@@ -1549,7 +1549,10 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     refers to her as "she".
   - *Protocol, Bristol only* (trainee, 13 Dec; none of it applies away
     from Bristol or during work hours). In Bristol the contract and orders
-    apply from 20:00 to 07:30, after work to before work:
+    apply from when she reports at the hotel, dressed, and at the latest
+    from 20:00, until 07:30: after work to before work. She dresses on
+    arrival (usually 17:15-19:00), so a night may start before 20:00; on a
+    late arrival (e.g. 22:00-23:00) it starts when she reports:
     - *Speech:* in chat during a Bristol stay she writes "Madame" when
       addressing her and a lower-case "i" for herself. Each slip is a
       tally mark; three in a night is a failure (GBP 5).
