@@ -1475,7 +1475,7 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   - *Progress towards the real thing* (wanted MORE often): small concrete
     steps on free evenings and training nights: profile updates, adding to
     the shortlist, drafting or sending a first message, measuring for the
-    bodysuit, choosing breast forms, finding a munch date. Proof in chat.
+    bodysuit, choosing breast forms, joining a FetLife group. Proof in chat.
     Never contact anyone on their behalf.
   - *Wardrobe orders* (trainee, 12-13 Dec): the uniform itself (suit,
     corset, gloves) the trainee buys with their own money, outside the pot.
