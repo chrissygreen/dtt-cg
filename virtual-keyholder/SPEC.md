@@ -1477,16 +1477,16 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     the shortlist, drafting or sending a first message, measuring for the
     bodysuit, choosing breast forms, finding a munch date. Proof in chat.
     Never contact anyone on their behalf.
-  - *Wardrobe orders* (trainee, 12 Dec): Madame Orla, not the trainee,
-    chooses what the trainee must buy, wear or prepare to become "the
-    perfect object", drawn from a private list (`~/.vk_wardrobe.json`, never
-    shown or committed) inspired by House of Gord and Bondage Café. Only one
-    item is revealed, when it is ordered. Money only from the Lock In pot and
-    never beyond its balance. Proof: the pot at target, the receipt (item
-    and price, address hidden), an unboxing photo, a wearing photo, then the
-    item worn in a session. Never anything permanent, never breath or neck
-    restraint for solo use, and items for the real meet are never used
-    alone.
+  - *Wardrobe orders* (trainee, 12-13 Dec): the uniform itself (suit,
+    corset, gloves) the trainee buys with their own money, outside the pot.
+    Madame Orla, not the trainee, chooses the punishment kit the pot buys,
+    drawn from a private list (`~/.vk_wardrobe.json`, never shown or
+    committed) inspired by House of Gord and Bondage Café. Only one item is
+    revealed, when it is ordered, and never beyond the pot's balance.
+    Proof: the pot at target, the receipt (item and price, address hidden),
+    an unboxing photo, a wearing photo, then the item in a session. Never
+    anything permanent, never breath or neck restraint for solo use, and
+    items for the real meet are never used alone.
   - *Selfie-friendly photos* (trainee, 12 Dec): every photo order must be
     possible as a hand-held selfie or with the phone propped on its timer.
     Poses with both hands behind the back use the timer; nothing needs a
@@ -1516,16 +1516,27 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     add minutes.
   - *Time:* debt minutes, the graded dawn redemption, the lock into the
     working day.
-  - *The uniform fund:* each failure costs money paid into a savings pot
-    the trainee keeps for the meeting uniform, named "Lock In" by
-    Madame Orla; the items saved for are agreed with the trainee. Default rates: GBP 5 per failed session, photo or task, GBP 10
-    for a failed or unpaid morning redemption; weekly cap GBP 50 (the
-    trainee may change rates and cap). Paid within 24 hours, proof is a
-    screenshot of the transfer showing amount, pot name and balance (account
-    numbers hidden); unpaid fines double once. The pot is spent only on
-    uniform items, when Madame Orla says a target is reached; the receipt is
-    the proof. Money never goes to Claude or anyone else. Ledger:
-    `fund` in ~/.vk_orders.json (private).
+  - *The punishment fund* (trainee, 12-13 Dec): each failure costs money
+    paid into a savings pot named "Lock In". Default rates: GBP 5 per
+    failed session, photo or task, GBP 10 for a failed or unpaid morning
+    redemption; weekly cap GBP 50 (the trainee may change rates and cap).
+    Paid within 24 hours; proof is a screenshot of the transfer showing
+    amount, pot name and balance (account numbers hidden); unpaid fines
+    double once. The pot is spent only on things that are not direct joy,
+    when Madame Orla says: punishment kit (toys, anal and expanding toys
+    once anal play is agreed, lockable gear), used panties bought from an
+    established seller to serve as a gag (worn over or held in the mouth
+    with hands free, never stuffed deep, never while bound, hooded or
+    asleep; nostrils always clear), and tributes to Dominants or creators
+    paid only through a platform's own tip or gift tools (Fansly and the
+    like), to established public accounts, never by bank transfer, gift
+    card or crypto, and never to someone met only by direct message. When
+    Madame Orla orders the trainee to follow and engage a creator (e.g. a
+    trans woman creator), the keyholder coaches what to write; the trainee
+    writes and sends it themselves, honestly, within the platform's rules
+    and the creator's stated terms, giving nothing that identifies them.
+    The receipt or platform record is the proof. Money never goes to
+    Claude. Ledger: `fund` in ~/.vk_orders.json (private).
   - *Losing what you love:* no heels, no stockings, or the hood withheld,
     for a session or a night.
   - *The ledger:* tally marks, clamps, a punishment session to open the
