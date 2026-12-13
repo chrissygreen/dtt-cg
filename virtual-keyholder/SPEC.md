@@ -1616,6 +1616,13 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     - *Fitting:* choose the uniform pieces (suit, leather corset, gloves)
       with sizes and prices; Madame Aleksandra approves and sets a deadline; the
       trainee buys them with their own money, not from Lock In.
+    - *Chastity research* (trainee, 13 Dec): a discreet long-term cage
+      with a flush, built-in lock and a fitted ring. Proof: her own
+      measurements (base and shaft circumference, length, the gap behind)
+      and two or three candidates compared (maker, model, material, lock
+      style, sizing method, price with delivery, lead time, metal-detector
+      note), with a reasoned choice. Bought with her own money, not Lock
+      In. Wearing one at work is always her own choice, never an order.
     - *Measuring:* a full set of measurements with a tape (chest with and
       without forms, underbust, uncorseted waist, hips, neck, wrist,
       ankle, height, inside leg, shoe size), typed here; kept private.
