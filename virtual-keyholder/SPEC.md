@@ -1560,6 +1560,15 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
       from established shops with link, material, size, lock or safety
       features, price with delivery, and one line why; she picks, and it
       is bought from Lock In once the pot covers it.
+    - *Inspiration study* (trainee, 13 Dec): choose a favourite image
+      from House of Gord or Bondage Cafe (or a similar studio), send its
+      link here (the image is not saved), and type why it grips them: the
+      restraint, the material, the pose, what the person has become.
+      Madame Orla reads it for insight. It may become a FetLife writing
+      post: their own words with a link and credit to the source, never
+      someone else's photo uploaded as their own (FetLife only allows
+      content the poster has rights to); or a recreation of the pose in
+      their own anonymous, no-skin photo, posted with the credit.
     - *Creator study:* find, follow and engage one established creator
       (e.g. a trans woman creator on Fansly) whose presentation fits the
       goal. Purpose: inspiration. Proof: (1) the follow, screenshotted;
