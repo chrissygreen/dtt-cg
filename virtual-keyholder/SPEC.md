@@ -1411,8 +1411,9 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   Conditions, all required: the Lockbox has passed the endDate test that
   night; open-mouth shell only (the penetrating insert never during a run);
   hands free while locked and hooded unless the release drill passed; trauma shears that cut the hood
-  within reach and the box's own emergency unlock known; the non-verbal stop
-  agreed; awake only, released before bed; total hooded-and-locked time
+  within reach and the box's own emergency unlock known; the trainee able to stop
+  herself (above); awake only, released before bed unless locked overnight
+  under the night-time hood rule; total hooded-and-locked time
   capped at 60 minutes a night. Cutting the hood or the emergency unlock is
   never penalised.
 - **Hooded, tied and locked.** Bound hooded DTT is the trainee's informed
@@ -1519,7 +1520,7 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   - *The punishment fund* (trainee, 12-13 Dec): each failure costs money
     paid into a savings pot named "Lock In". Default rates: GBP 5 per
     failed session, photo or task, GBP 10 for a failed or unpaid morning
-    redemption; weekly cap GBP 50 (the trainee may change rates and cap).
+    redemption; no cap (trainee, 13 Dec).
     Paid within 24 hours; proof is a screenshot of the transfer showing
     amount, pot name and balance (account numbers hidden); unpaid fines
     double once. The pot is spent on whatever Madame Aleksandra chooses to make
@@ -1547,25 +1548,26 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     the trainee by the name kept in night.json (never in the repo) and
     refers to her as "she".
   - *Protocol, Bristol only* (trainee, 13 Dec; none of it applies away
-    from Bristol or during work hours):
+    from Bristol or during work hours). In Bristol the contract and orders
+    apply from 20:00 to 07:30, after work to before work:
     - *Speech:* in chat during a Bristol stay she writes "Madame" when
       addressing her and a lower-case "i" for herself. Each slip is a
       tally mark; three in a night is a failure (GBP 5).
     - *The contract:* a written contract between her and Madame
       Aleksandra (rules, hard and soft limits, safewords and the stop
       signal, rewards, punishments, the emergency key, how it can be
-      changed), drafted with coaching, typed and signed with her name
-      in chat. Kept only in a private file outside the repo. It is
-      practice for progression rung 7, and can be revised at any time.
+      changed, and Schedule A: the activity list, added to over time),
+      written by Madame Aleksandra and signed with her name in chat.
+      Kept only in a private file outside the repo; practice for
+      progression rung 7. Once signed, changes she asks for carry a price
+      named by Madame; making anything safer or tightening a limit is
+      always free, and she may end it at any time without penalty.
     - *Rewards:* privileges earned by clean nights or streaks: choosing a
-      hold's clip, a twist cancelled, a punishment forgiven, a release
-      earned (below), praise she has to earn. Recorded in the ledger
+      hold's clip, a twist cancelled, a punishment forgiven, praise she has
+      to earn. Never a release. Recorded in the ledger
       like fines.
-    - *Orgasm control:* always on in Bristol. Denial is the default for
-      the whole stay; a release happens only when Madame Aleksandra
-      grants it, as a reward, and never on a night with an unpaid fine.
-      The ledger counts days since the last release. (Ruined or other
-      forms only if the trainee agrees them later.)
+    - *Orgasm control:* always on in Bristol: she never comes there
+      (trainee, 13 Dec). No release to earn; the ledger counts the days.
     - *Deportment drills:* walking a set line in heels, standing,
       sitting, kneeling and presenting (kneeling only in the pumps),
       proved by a timer photo or the movement log; graded.
@@ -1578,7 +1580,8 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   - *The progression thread* (trainee, 13 Dec: "keep pushing me on the
     progression thread, FetLife, Fansly, finding a dom, putting myself out
     there"). A standing priority, never left to drift: every Bristol stay
-    must move at least one rung, and words between stays keep the pressure
+    works on a rung, and the same rung may take many stays (trainee, 13
+    Dec: it will take time to ascend), and words between stays keep the pressure
     on (reminders, impatience, what is owed next). The ladder, recorded in
     `progression` in ~/.vk_orders.json (stage, dates, notes; private):
     1. Anonymous FetLife profile live (handle used nowhere else, no face,
@@ -1708,9 +1711,10 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   hooded runs.
 - **Cues are spoken only.** Blind under the hood, the trainee cannot see the
   trainer screen; every start, heads-up and order is spoken, and repeated.
-- **A non-verbal stop.** With the mouth gagged, "not safe" cannot be said:
-  dropping a held object (keys or a ball) or three taps on the trainer means
-  stop, and the hood comes off. Never penalised.
+- **Stopping while gagged.** The keyholder cannot see a signal, so there is
+  no drop or tap signal (trainee, 13 Dec): the trainee stops herself (trainer
+  off, wrist tie slipped, hood off, scissors or the emergency unlock if
+  locked) and types "not safe" once she can. Never penalised.
 - **Photos.** The hood's moulded face may be in shot (the trainee's own face
   is not); framing rules otherwise unchanged.
 - **Penetrating gag insert** (5-7 cm in the mouth): never during DTT runs;
@@ -1718,9 +1722,10 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   never while the hood is locked with its key out of reach of free hands.
 - **Night-time hood (trainee's request, 11 Dec).** Madame Aleksandra may order the
   hood, eye covers and invader gag (it has an air hole) for the night, on
-  performance or whim. Overnight everything stays unlocked and removable by
-  the trainee's own hands: no padlock, no Lockbox key, no wrist tie, no
-  collar lock, no clamps. Taking any of it off in the night is never
+  performance or whim. The hood may be padlocked for the night (trainee, 13
+  Dec) only with its key within reach of her free hands, never in the
+  Lockbox; the gag and covers stay removable by her own hands; no wrist tie,
+  no collar, no clamps overnight. Taking any of it off in the night is never
   penalised and needs no explanation. No overnight gag after a night with a
   sore throat or a failed "not safe" check.
 - **Locking the outer pieces.** Awake only: a lockable head harness or
@@ -1739,7 +1744,8 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   redemption the corset key comes out and the cage key alone goes straight
   back in on a new hidden lock set to 19:00 (doing so is part of the order;
   not doing it is a failure). The cage key's sealed spare stays in reach.
-  Hood and collar keys are never held overnight or through a work day.
+  Hood and collar keys are never in the box overnight or through a work
+  day (the hood may be padlocked overnight with its key in reach).
 - **Collar.** A locking collar worn OVER the hood's neck, so the hood cannot
   come off until the collar does: a locked collar therefore counts as a
   locked hood, under every locked-hood rule (Lockbox test passed, key in the
