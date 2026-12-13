@@ -1623,6 +1623,7 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
       style, sizing method, price with delivery, lead time, metal-detector
       note), with a reasoned choice. Bought with her own money, not Lock
       In. Wearing one at work is always her own choice, never an order.
+      On hold until she has tried a smaller Holy Trainer ring (13 Dec).
     - *Measuring:* a full set of measurements with a tape (chest with and
       without forms, underbust, uncorseted waist, hips, neck, wrist,
       ankle, height, inside leg, shoe size), typed here; kept private.
