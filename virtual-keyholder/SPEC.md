@@ -1558,8 +1558,9 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     4. Shortlist of at least three Dominants, rated against the criteria.
     5. First message to a Dominant, drafted and coached here, sent by the
        trainee; replies read together, red flags named.
-    6. A munch or public social (in ordinary clothes), or a voice/video
-       call with a vetted candidate, before anything private.
+    6. A voice or video call with a vetted candidate (camera optional,
+       hood allowed) before anything private. No munches (trainee, 13 Dec:
+       not interested).
     7. Negotiation in writing: limits, safewords, the emergency key, the
        safe-call friend, keeping details hidden if wanted.
     8. Remote keyholding by that Dominant (Lockbox handed over).
