@@ -1681,8 +1681,11 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   extra diameter closes her airway earlier, so she recalibrated shallower
   for the hood. Hooded sessions are gentler than bare ones: no more than
   110 strokes a minute, shorter reps and holds (holds 15-45 s), and marks
-  set from the hooded practice (about 30-60%), raised slowly over the
-  stays. The eye covers stay for photos, rest and sleep only.
+  set from the hooded practice, raised slowly over the stays. After the
+  second practice at the new depth (trainee, 14 Dec: repetition hard,
+  bounce very hard, endurance only just, freeform the best), hooded
+  sessions are freeform and holds only; freeform marks near 90%, holds
+  short (15-30 s to start) with marks near 90%. The eye covers stay for photos, rest and sleep only.
 - **Blind training (can't see the trainer).** The trainer gives no sound or
   vibration, and segments follow each other too quickly to be described in
   between (trainee, 12 Dec). So blind training is a BLOCK of single-segment
