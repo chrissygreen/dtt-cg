@@ -1673,6 +1673,16 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   built with the full planner, as varied as any other session: every style
   and segment type, any length. Blind blocks are only for covers on, or if
   the trainer can't be seen.
+- **Hood test results (14 Dec), these override what follows.** She can see
+  the trainer's screen through the slit with the eye covers off, so hooded
+  training is covers-off and sighted. The blind block did not work (the
+  spoken cues ran out of step with the trainer and the session never ran):
+  no covers-on training until it is redesigned and retested. The sheath's
+  extra diameter closes her airway earlier, so she recalibrated shallower
+  for the hood. Hooded sessions are gentler than bare ones: no more than
+  110 strokes a minute, shorter reps and holds (holds 15-45 s), and marks
+  set from the hooded practice (about 30-60%), raised slowly over the
+  stays. The eye covers stay for photos, rest and sleep only.
 - **Blind training (can't see the trainer).** The trainer gives no sound or
   vibration, and segments follow each other too quickly to be described in
   between (trainee, 12 Dec). So blind training is a BLOCK of single-segment
