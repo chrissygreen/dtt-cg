@@ -1188,6 +1188,11 @@ Nothing shows in public, no one else appears in any photo, no clamps or
 e-stim outside, and "not safe" (people, family, weather, footing) cancels
 it at any point for free.
 
+Meals (trainee, 15 Dec): she eats a light meal on arrival at the hotel,
+before dressing; the first DTT session starts at least two hours after it.
+Going out for food is never a walk, never ordered and never penalised; if
+she hasn't eaten, food comes first.
+
 Walk orders before leaving (trainee, 12 Dec): every walk task (route,
 errands, questions, deadline) is given in full before the trainee sets off,
 spoken by Madame Aleksandra and written in chat, and nothing new is added once
