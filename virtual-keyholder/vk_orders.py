@@ -763,6 +763,14 @@ def cmd_bet(a, s):
     the night (a photo order if it is on now). Either way the night's
     planned skirt changes stop. Evidence: the grade, then the next photo."""
     n, r = s.setdefault("night", {}), random.Random()
+    try:
+        outfit = json.load(open(NIGHT)).get("outfit", [])
+    except (OSError, ValueError):
+        outfit = []
+    if "skirt" not in outfit:                  # no skirt packed: no bet, nothing said
+        n.pop("bet", None)
+        n["skirt_locked"] = True
+        sys.exit("no skirt in tonight's outfit: no skirt bet")
     if a.action == "open":
         if n.get("skirt_locked") or n.get("bet"):
             sys.exit("skirt already settled or staked tonight")
