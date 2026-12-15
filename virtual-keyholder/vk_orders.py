@@ -706,13 +706,13 @@ def cmd_walk(a, s):
                            f"flat shoes on, code word {words[0]} on paper, face out")]
     if a.shop:
         item = r.choice(SHOP_ITEMS)
-        plan += [("shop", mins // 2 + 15, f"outside the supermarket entrance: code word {words[1]} on paper, "
-                                          f"the shop's sign behind it, nobody else in shot"),
+        plan += [("shop", mins // 2 + 15, f"outside the supermarket entrance: the shop's sign, no paper, "
+                                          f"nobody else in shot"),
                  ("receipt", mins // 2 + 20, f"the receipt for {item}, its time showing, code word {words[1]} "
                                              f"written on it")]
     else:
-        plan += [("far point", mins // 2 + 15, f"at the far point: code word {words[1]} on paper against a street "
-                                               f"sign or a landmark, nobody else in shot")]
+        plan += [("far point", mins // 2 + 15, f"at the far point: a close detail of the landmark, no paper, "
+                                               f"nobody else in shot")]
     plan += [("home", mins + 20, f"back inside: coat off, uniform in the mirror neck down, code word {words[2]}")]
     text = [line(r, "walk_order", minutes=mins),
             (f"To the supermarket. Buy {item}, nothing else, and keep the receipt. " if a.shop else "") +
