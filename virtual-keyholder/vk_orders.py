@@ -210,7 +210,21 @@ def new_word(r, s):
     return word
 
 
+def _order_prefix():
+    """Spoken before every order so it is never mistaken for narration."""
+    try:
+        name = json.load(open(os.environ.get("VK_NIGHT_CONFIG", os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "night.json")))).get("name")
+    except (OSError, ValueError):
+        name = None
+    return f"Order, {name}. " if name else "Order. "
+
+
+ORDER_PREFIX = _order_prefix()
+
+
 def speak(text):
+    text = ORDER_PREFIX + text       # orders are marked; narration is not (15 Dec)
     subprocess.run([sys.executable, os.path.join(HERE, "vk_events.py"), "speak", "--text", text, "--live"],
                    capture_output=True, text=True, timeout=60)
 

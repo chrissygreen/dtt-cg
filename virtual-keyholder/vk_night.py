@@ -110,6 +110,19 @@ def tool(*args, timeout=90):
 
 
 # ---------------------------------------------------------------- the voice
+def _order_prefix():
+    """Spoken before every order so it is never mistaken for narration."""
+    try:
+        name = json.load(open(os.environ.get("VK_NIGHT_CONFIG", os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "night.json")))).get("name")
+    except (OSError, ValueError):
+        name = None
+    return f"Order, {name}. " if name else "Order. "
+
+
+ORDER_PREFIX = _order_prefix()
+
+
 class Voice:
     def __init__(self, branch):
         self.branch = branch
@@ -170,7 +183,8 @@ class Voice:
         return ok
 
     def text(self, text, label):
-        post({"action": "speak", "text": text})
+        # An order, not narration (trainee, 15 Dec: say which is which).
+        post({"action": "speak", "text": ORDER_PREFIX + text})
         log(f"VOICE {label}")
         self.last = time.time()
 
