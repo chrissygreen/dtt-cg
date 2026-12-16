@@ -166,6 +166,13 @@ class Voice:
 
     def say(self, *cats):
         """Speak a line from the first category that still has one."""
+        # Narration can be switched off (trainee, 16 Dec: lines that are not
+        # orders confuse her); orders still go through text().
+        try:
+            if json.load(open(os.path.join(HERE, "night.json"))).get("narration") is False:
+                return True
+        except Exception:
+            pass
         for cat in cats:
             line = self.pick(cat)
             if line:
