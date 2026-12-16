@@ -268,7 +268,13 @@ def run_session(s, plan, voice, stim, force, events):
     grades, reacted, run_id = [], set(), None
     next_chat = time.time() + random.uniform(*LINE_GAP_DURING)
     voice.say("hint")
+    announced = False
     while th.is_alive():
+        # A plain spoken start cue once the session is in the slot
+        # (trainee, 16 Dec: she was left waiting by the trainer).
+        if not announced and run_id is None and any(m.startswith("ARMED at") for m in events):
+            voice.text("Your session is loaded. Start it now.", "start cue")
+            announced = True
         if run_id is None:
             run_id = next((int(m.split()[2]) for m in events if m.startswith("STARTED run")), None)
             if run_id:
