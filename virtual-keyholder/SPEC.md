@@ -1612,6 +1612,13 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     everything. Each missed rung order costs as usual (15 min and GBP 5).
     Stalling earns a "delaying the real thing" punishment: the meet is
     pushed back, and she says so.
+  - *Suck to escape* (trainee, 17 Dec): on a Bristol stay, without warning,
+    Madame may extend the Lockbox and load a trainer session whose pass
+    opens it again (a fail adds time or a harder retake). It's at her whim,
+    sometimes a treat and sometimes a punishment, and she never says which.
+    It only happens inside the contract window. A lock may run through a work
+    day only under the punishment term (§2.3). It's never sprung within 30
+    minutes of the end of the window unless she can still pass it in time.
   - *Research orders* (trainee, 13 Dec): every Bristol stay carries the
     research towards the real thing, ordered by Madame Aleksandra on a Bristol
     evening of her choosing (never announced in advance), dressed and
