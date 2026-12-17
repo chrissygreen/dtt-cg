@@ -1911,6 +1911,11 @@ keyholder account can lock the box during the 24-hour block.
     or a small relay on the laptop.
 11. Calendar scheduling (§11e): the decisions listed there.
 
+- **Locks through a working day (17 Dec, trainee's plain request).** As a punishment
+  for failed training, the cage and corset keys may stay locked until 17:30.
+  No orders or messages during work hours; spare key sealed in the wallet;
+  emergency unlock and kit off for safety never penalised; hood and collar
+  keys never locked through a work day.
 - **Chastity in transit and at work (11 Dec).** The trainee likes the idea but is not comfortable yet (travels straight into work). To explore later, gently and only on their initiative: a resin or polymer travel cage (no metal for detectors, flatter under trousers), trial wear on non-work days, then a light office day with no meetings, with "kit off" never penalised and no orders ever given during work hours.
   Trainee's wish (11 Dec): locked in with no choice, key in the Lockbox.
   Progression: (1) the evening walk/task with the cage locked and the key boxed;
