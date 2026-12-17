@@ -1916,6 +1916,11 @@ keyholder account can lock the box during the 24-hour block.
   No orders or messages during work hours; spare key sealed in the wallet;
   emergency unlock and kit off for safety never penalised; hood and collar
   keys never locked through a work day.
+- **Morning retakes past 07:30 (17 Dec, trainee's plain request).** After a
+  failed redemption the trainee may keep retaking (each harder, each failure
+  doubling the fine) until they pass or choose to go to work; choosing work
+  keeps the cage and corset keys locked until 17:30. The box is extended in
+  steps to cover each retake (it can only be extended, never shortened).
 - **Chastity in transit and at work (11 Dec).** The trainee likes the idea but is not comfortable yet (travels straight into work). To explore later, gently and only on their initiative: a resin or polymer travel cage (no metal for detectors, flatter under trousers), trial wear on non-work days, then a light office day with no meetings, with "kit off" never penalised and no orders ever given during work hours.
   Trainee's wish (11 Dec): locked in with no choice, key in the Lockbox.
   Progression: (1) the evening walk/task with the cage locked and the key boxed;
