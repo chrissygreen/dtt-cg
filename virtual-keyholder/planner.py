@@ -243,11 +243,24 @@ def plan(redemption=False, punishment=False, seed=None, pass_adj=0, style=None, 
         at = r.randint(0, len(body))
         body[at:at] = t if isinstance(t, list) else [t]
     segs = warm + body + ([cool] if cool else [])
+    # Depth progression and target window are set once per session by the
+    # dashboard. Vary them from session to session (trainee, 17 Dec). The
+    # firmware already deepens the target through every rep/bounce segment
+    # and narrows the endurance window through each hold, in proportion to
+    # depth (30 = 100%).
+    if redemption:
+        depth, window = DEPTH, round(r.uniform(2.2, 2.5), 1)
+    else:
+        depth = r.choice([20, 22, 25, 25, 28, 30])
+        window = round(r.uniform(1.8, 3.0), 1)
+        if style in ("sprint", "chaos", "intervals", "ambush") and r.random() < 0.5:
+            window = round(r.uniform(1.8, 2.2), 1)   # tighter on the hard styles
     thresholds = [{"order": i, "type": s["type"], "threshold": s.pop("_pass") + (0 if redemption else pass_adj)}
                   for i, s in enumerate(segs) if "_pass" in s]
     template = {"name": "Session", "message": r.choice(DONE_TEXTS), "handsFreeMode": True,
-                "targetDepth": DEPTH, "targetWindow": round(r.uniform(2.2, 2.5), 1), "Segment": segs}
-    return template, {"seed": seed, "style": style, "thresholds": thresholds, "planned_seconds": int(used)}
+                "targetDepth": depth, "targetWindow": window, "Segment": segs}
+    return template, {"seed": seed, "style": style, "thresholds": thresholds, "planned_seconds": int(used),
+                      "depth": depth, "window": window}
 
 
 def blind(seed=None, pass_adj=0, span=None):

@@ -1626,6 +1626,14 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     a burst at the trainer's top speed, a hold well past the usual, a hold
     followed straight away by a fast set, or a long slow freeform. Pass marks
     now run 86-92 per segment, and the traps are graded higher.
+  - *Depth and window* (17 Dec). The dashboard holds one depth-progression
+    value (0-30, where 30 is 100%) and one target window (cm) per session,
+    not per segment. The planner varies them from session to session:
+    depth 20-30 and window 1.8-3.0 cm, tighter on the hard styles.
+    Redemptions keep 25 and 2.2-2.5. Within a segment, the firmware already
+    deepens the rep and bounce target rep by rep and narrows the endurance
+    window across the hold, in proportion to depth. Raising and lowering
+    either value within a segment would need a firmware change.
   - *Suck to escape* (trainee, 17 Dec): on a Bristol stay, without warning,
     Madame may extend the Lockbox and load a trainer session whose pass
     opens it again (a fail adds time or a harder retake). It's at her whim,
