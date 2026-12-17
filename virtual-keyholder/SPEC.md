@@ -1678,6 +1678,12 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
   built with the full planner, as varied as any other session: every style
   and segment type, any length. Blind blocks are only for covers on, or if
   the trainer can't be seen.
+- **Hooded re-lube (16 Dec).** The sheath has no natural lubrication and a
+  session's segments play straight through, so lube dried out by the second
+  to last segment of a 21-minute hooded session. Hooded sessions are at most
+  about 10 minutes each; longer hooded work is split into separate sessions
+  with a spoken "Order: re-lube the sheath and the trainer" and at least
+  2 minutes between them.
 - **Hood test results (14 Dec), these override what follows.** She can see
   the trainer's screen through the slit with the eye covers off, so hooded
   training is covers-off and sighted. The blind block did not work (the
