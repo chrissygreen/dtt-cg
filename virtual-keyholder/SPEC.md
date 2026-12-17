@@ -1612,6 +1612,20 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     everything. Each missed rung order costs as usual (15 min and GBP 5).
     Stalling earns a "delaying the real thing" punishment: the meet is
     pushed back, and she says so.
+  - *Evidence or it didn't happen* (trainee, 17 Dec: "tasks without evidence
+    are low value because there is no possible punishment"). Every task
+    carries proof that can fail, and a stated cost if it does. Proof can be
+    a timer photo (no face), a screenshot, typed work judged on content, a
+    Still Switch log for holds, or the trainer's own record. A task whose
+    proof can't fail isn't set.
+  - *Session variety* (trainee, 17 Dec: too easy, too predictable). The
+    planner has three new styles. Intervals alternates bursts and slow sets.
+    Ambush is gentle and then brutal. Marathon is a few very long sets.
+    Warm-up and cool-down are sometimes skipped, so a session can open hard.
+    Up to three traps are dropped in at random. A trap is one of four:
+    a burst at the trainer's top speed, a hold well past the usual, a hold
+    followed straight away by a fast set, or a long slow freeform. Pass marks
+    now run 86-92 per segment, and the traps are graded higher.
   - *Suck to escape* (trainee, 17 Dec): on a Bristol stay, without warning,
     Madame may extend the Lockbox and load a trainer session whose pass
     opens it again (a fail adds time or a harder retake). It's at her whim,

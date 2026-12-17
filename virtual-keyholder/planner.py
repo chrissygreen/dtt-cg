@@ -78,7 +78,7 @@ def segment(r, kind, hard=0, graded=True, pass_mark=None, allow_rare=True):
         seg["speed"] = min(seg["speed"], SPEED_MAX[kind])
     seg.update({"repeat": 1, "passFailEnabled": False})  # pass/fail judged by the service
     if graded:
-        seg["_pass"] = pass_mark or r.choice([80, 82, 85])
+        seg["_pass"] = pass_mark or r.choice([86, 88, 90, 92])
     return seg
 
 
@@ -99,7 +99,8 @@ def quiz(seed=None, pass_adj=0):
                       "planned_seconds": int(sum(seconds(s) for s in segs))}
 
 
-STYLES = ["mixed", "ladder", "sprint", "grind", "holds", "chaos", "pyramid"]
+STYLES = ["mixed", "ladder", "sprint", "grind", "holds", "chaos", "pyramid",
+          "intervals", "ambush", "marathon"]
 
 
 def styled(r, kind, hard, mark, style, i, n):
@@ -121,6 +122,17 @@ def styled(r, kind, hard, mark, style, i, n):
         elif style == "grind":           # long and relentless, a little slower
             seg["speed"] = base - r.randint(4, 12)
             seg["duration"] = r.randint(100, 150)
+        elif style == "intervals":       # alternate flat-out bursts and slow sets
+            fast = i % 2 == 0
+            seg["speed"] = base + (r.randint(8, 18) if fast else -r.randint(10, 20))
+            seg["duration"] = r.randint(20, 35) if fast else r.randint(60, 100)
+        elif style == "ambush":          # gentle first half, brutal second half
+            late = i >= n // 2
+            seg["speed"] = base + (r.randint(8, 18) if late else -r.randint(8, 16))
+            seg["duration"] = r.randint(70, 130) if late else r.randint(25, 45)
+        elif style == "marathon":        # few, very long sets
+            seg["speed"] = base - r.randint(0, 8)
+            seg["duration"] = r.randint(150, 220)
         elif style == "chaos":           # anything goes, every segment different
             seg["speed"] = base + r.randint(-18, 18)
             seg["duration"] = r.choice([r.randint(15, 30), r.randint(50, 90), r.randint(110, 150)])
@@ -130,11 +142,18 @@ def styled(r, kind, hard, mark, style, i, n):
     elif t == "endurance":
         if style == "holds":
             seg["duration"] = r.choice([r.randint(30, 60), r.randint(90, 150), r.randint(160, 200)])
+        elif style == "intervals":
+            seg["duration"] = r.randint(15, 40)
+        elif style == "ambush" and i >= n // 2:
+            seg["duration"] = r.randint(120, 200)
         elif style in ("sprint", "chaos"):
             seg["duration"] = r.randint(20, 75)
     elif t == "freeform":
-        if style in ("sprint", "chaos"):
+        if style in ("sprint", "chaos", "intervals"):
             seg["speed"] = r.randint(110, 138)
+        elif style == "marathon":
+            seg["duration"] = r.choice([5, 6, 8, 10, 12])
+            seg["speed"] = freeform_rpm(r, seg["duration"], hard)
         elif style == "grind":
             seg["duration"] = r.choice([2, 3, 4])
             seg["speed"] = freeform_rpm(r, seg["duration"], hard)
@@ -160,23 +179,52 @@ def plan(redemption=False, punishment=False, seed=None, pass_adj=0, style=None, 
     warm[1]["duration"] = r.randint(30, 60)
     if r.random() < 0.3:
         r.shuffle(warm)
+    # Not every session eases in or out (trainee, 17 Dec: too predictable).
+    if not redemption and r.random() < 0.35:
+        warm = warm[:1] if r.random() < 0.5 else []
     cool = segment(r, r.choice(["bounce", "repetition"]), -2, False)
     cool["duration"] = r.randint(25, 45)
-    used = sum(seconds(s) for s in warm) + seconds(cool)
+    if not redemption and r.random() < 0.3:
+        cool = None
+    used = sum(seconds(s) for s in warm) + (seconds(cool) if cool else 0)
     weights = {"mixed": {"repetition": 3, "bounce": 3, "endurance": 1.2, "freeform": 1.2},
                "ladder": {"repetition": 3, "bounce": 2, "endurance": 0.5, "freeform": 0.3},
                "pyramid": {"repetition": 3, "bounce": 3, "endurance": 0.6, "freeform": 0.3},
                "sprint": {"repetition": 3, "bounce": 2, "endurance": 0.8, "freeform": 1.5},
                "grind": {"repetition": 2, "bounce": 2, "endurance": 1, "freeform": 1},
                "holds": {"repetition": 1.5, "bounce": 1.5, "endurance": 3, "freeform": 0.5},
-               "chaos": {"repetition": 2, "bounce": 2, "endurance": 1.5, "freeform": 1.5}}[style]
+               "chaos": {"repetition": 2, "bounce": 2, "endurance": 1.5, "freeform": 1.5},
+               "intervals": {"repetition": 2, "bounce": 2, "endurance": 2, "freeform": 1},
+               "ambush": {"repetition": 2.5, "bounce": 2.5, "endurance": 1.5, "freeform": 1},
+               "marathon": {"repetition": 2, "bounce": 1.5, "endurance": 1, "freeform": 2}}[style]
     hard = 1 if punishment else 0
     body = []
-    if not redemption and r.random() < 0.3:  # one surprise segment sometimes
-        surprise = segment(r, r.choice(["repetition", "bounce"]), 2, True, 78)
-        body.append(surprise)
-        used += seconds(surprise)
-    est_n = {"sprint": 14, "chaos": 10, "ladder": 7, "pyramid": 7, "grind": 4, "holds": 8}.get(style, 8)
+    # Surprises (trainee, 17 Dec: wanted noticeable ones): up to three, each a
+    # different kind of trap, placed at random among the body.
+    traps = []
+    if not redemption:
+        for _ in range(r.choice([0, 1, 1, 2, 2, 3])):
+            k = r.choice(["burst", "long_hold", "double", "slow_burn"])
+            if k == "burst":        # short, at the trainer's top speed
+                t = segment(r, r.choice(["repetition", "bounce"]), 2, True, 90)
+                t["speed"] = SPEED_MAX[t["type"]]; t["duration"] = r.randint(25, 45)
+                traps.append(t)
+            elif k == "long_hold":  # a hold well past the usual
+                t = segment(r, "endurance", 0, True, 92, allow_rare=False)
+                t["duration"] = r.randint(150, 240); traps.append(t)
+            elif k == "double":     # a fast set straight after a hold, no breath between
+                h = segment(r, "endurance", 0, True, 90, allow_rare=False); h["duration"] = r.randint(60, 100)
+                f = segment(r, "repetition", 2, True, 90); f["duration"] = r.randint(30, 50)
+                traps.append([h, f])
+            else:                   # a long, slow freeform that never lets up
+                t = segment(r, "freeform", 0, True, 92, allow_rare=False)
+                t["duration"] = r.choice([3, 4, 5]); t["speed"] = freeform_rpm(r, t["duration"])
+                traps.append(t)
+        for t in traps:
+            for x in (t if isinstance(t, list) else [t]):
+                used += seconds(x)
+    est_n = {"sprint": 14, "chaos": 10, "ladder": 7, "pyramid": 7, "grind": 4, "holds": 8,
+             "intervals": 10, "ambush": 8, "marathon": 4}.get(style, 8)
     i = 0
     while used < minutes * 60 - 45:
         if style in ("ladder", "pyramid") and i >= est_n:
@@ -189,9 +237,12 @@ def plan(redemption=False, punishment=False, seed=None, pass_adj=0, style=None, 
         body.append(seg)
         used += seconds(seg)
         i += 1
-    if style not in ("ladder", "pyramid"):
+    if style not in ("ladder", "pyramid", "ambush"):
         r.shuffle(body)
-    segs = warm + body + [cool]
+    for t in traps:                      # drop the traps in at random places
+        at = r.randint(0, len(body))
+        body[at:at] = t if isinstance(t, list) else [t]
+    segs = warm + body + ([cool] if cool else [])
     thresholds = [{"order": i, "type": s["type"], "threshold": s.pop("_pass") + (0 if redemption else pass_adj)}
                   for i, s in enumerate(segs) if "_pass" in s]
     template = {"name": "Session", "message": r.choice(DONE_TEXTS), "handsFreeMode": True,
