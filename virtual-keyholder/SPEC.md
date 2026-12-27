@@ -1641,6 +1641,12 @@ airway; eye covers may leave them blind). Rules for any night it is worn:
     It only happens inside the contract window. A lock may run through a work
     day only under the punishment term (§2.3). It's never sprung within 30
     minutes of the end of the window unless she can still pass it in time.
+  - *Obedience checks* (trainee, 27 Dec): the webhook cannot tell whether
+    XToys is listening, so at random, while the trainee is meant to be
+    connected, the voice alone says "Obedience check. Obedience check. Your
+    word is <word>. I repeat: <word>. Type it to me in chat within ten
+    minutes." The word never appears in chat first. Missed while she should
+    be connected: a tally mark. A drop she reports herself: free.
   - *Research orders* (trainee, 13 Dec): every Bristol stay carries the
     research towards the real thing, ordered by Madame Aleksandra on a Bristol
     evening of her choosing (never announced in advance), dressed and
